@@ -11,12 +11,12 @@
 
 ## Changed files
 
-- `apps/api/app/validation/rules.py` (created): `Finding` (the existing `PlanFinding` of `app/schemas/ai.py`, which already has every field of step 1), `CATALOGUE` with the 13 codes and severities of §8.12, `ValidationContext`, the `PlanDay` and `PlanItem` protocols, the rules `overlap` and `transfer_too_short`, and `RULES`, their fixed order.
-- `apps/api/app/validation/validator.py` (created): `validate(plan, ctx) -> list[Finding]`.
-- `apps/api/app/validation/README.md` (created): OVERLAP and TRANSFER_TOO_SHORT with their boundary cases.
-- `apps/api/.importlinter`: `app.validation.rules` and `app.validation.validator` added to the Pure domain contract, as §4.4 lists them.
-- `apps/api/tests/unit/validation/test_rules_schedule.py` (created).
-- `apps/api/app/schemas/ai.py`: not changed; `PlanFinding` and `FindingCode` were already there.
+- `apps/backend/app/validation/rules.py` (created): `Finding` (the existing `PlanFinding` of `app/schemas/ai.py`, which already has every field of step 1), `CATALOGUE` with the 13 codes and severities of §8.12, `ValidationContext`, the `PlanDay` and `PlanItem` protocols, the rules `overlap` and `transfer_too_short`, and `RULES`, their fixed order.
+- `apps/backend/app/validation/validator.py` (created): `validate(plan, ctx) -> list[Finding]`.
+- `apps/backend/app/validation/README.md` (created): OVERLAP and TRANSFER_TOO_SHORT with their boundary cases.
+- `apps/backend/.importlinter`: `app.validation.rules` and `app.validation.validator` added to the Pure domain contract, as §4.4 lists them.
+- `apps/backend/tests/unit/validation/test_rules_schedule.py` (created).
+- `apps/backend/app/schemas/ai.py`: not changed; `PlanFinding` and `FindingCode` were already there.
 
 ## Commands and results
 
@@ -29,7 +29,7 @@
 | `make lint` | exit 0 (`All matched files use Prettier code style!`) |
 | `make typecheck` | `Success: no issues found in 107 source files` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test-api`, `make test-authz` | not run to a result: no PostgreSQL or Docker on this machine (`connection to server at "127.0.0.1", port 5432 failed: Connection refused`); this part touches no database code. Evidence comes from the CI `api` job |
 
 ## Acceptance criteria

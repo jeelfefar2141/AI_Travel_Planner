@@ -2,7 +2,7 @@
 #   db  - PostgreSQL 16 with pgvector (IMP-311, IMD-115) for the backend test suites
 #         (TEST_DATABASE_URL); started by make db-up.
 #   api - the production API image for the local container smoke (IMP-112, IMP-218). Its env file
-#         is optional, so it works on a fresh clone with no apps/api/.env. make db-up starts only
+#         is optional, so it works on a fresh clone with no apps/backend/.env. make db-up starts only
 #         db; no service sits behind a profile, so docker compose down stops them all.
 #   web - the production web image for the local container smoke (IMP-218). The NEXT_PUBLIC_*
 #         values are inlined at build time, so they are build arguments; the defaults are public
@@ -29,11 +29,11 @@ services:
   api:
     build:
       context: .
-      dockerfile: apps/api/Dockerfile
+      dockerfile: apps/backend/Dockerfile
       args:
         BUILD_VERSION: ${BUILD_VERSION:-dev}
     env_file:
-      - path: apps/api/.env
+      - path: apps/backend/.env
         required: false
     # Fixed local values: inside the container only the compose database is reachable.
     environment:
@@ -50,7 +50,7 @@ services:
 
   web:
     build:
-      context: apps/web
+      context: apps/frontend-sample
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://127.0.0.1:54321}

@@ -9,20 +9,20 @@
 
 ## Changed files
 
-- `apps/api/app/places/schemas.py` (modified): `PlaceSummary` gains `source_name: str | None = None` and `from_row(row, source_name=None)`. Additive: every other use of `PlaceSummary` (API-17 detail, API-21, alternatives, the shortlist) is unchanged and sends `null`; API-16 always sets it.
-- `apps/api/app/places/repository.py` (modified): `search_places` joins `data_sources` and returns `(place, source name)` pairs; filters, ordering (name, then id) and paging are unchanged. Places the quality gate rejected are never loaded or are deactivated (§5.6), so the existing `is_active` filter keeps them out.
-- `apps/api/app/places/service.py` (modified, not in the card's file list): three lines pass the source name into `PlaceSummary.from_row`. The router only calls the service, so the field cannot reach API-16 without this. The 404 for an inactive or unknown destination (IMD-127) is unchanged.
-- `apps/api/app/places/router.py` (modified): docstring only. The limit (1 to 50, default 20), offset and 401 behaviour were already built in IMP-205.
-- `apps/api/tests/api/test_places.py` (modified): `PLACE_FIELDS` now includes `source_name`. Five new `places_list` tests: TC-092 (three pages cover all 30 places once, ordered by name then id, empty page past the end), TC-093 (every item has its source name and a vocabulary verification status), TC-094 (Sampleton labels are estimate or unavailable, never curated), limit=51 answers 422 VALIDATION_ERROR and a missing token answers 401 UNAUTHENTICATED, and a test that results stay within one destination and inactive places are hidden.
-- `apps/web/lib/api/queries.ts` (modified, appended block `// IMP-509`): `EXPLORE_PAGE_SIZE = 20` and `usePlacesPage(destinationId, offset)` (API-16, key `['places', destinationId, {limit, offset}]`).
-- `apps/web/components/places/PlaceCard.tsx` (created): name, category and duration, tags, then the price (SourceBadge; an unavailable price is never shown as a value), hours (SourceBadge `kind="hours"`), verification status in words, and source name. SourceBadge is used without changes. `Place` is `PlaceSummary & { source_name?: string | null }`, so it compiles before and after the types are regenerated.
-- `apps/web/app/(app)/trips/[tripId]/explore/page.tsx` (created): the trip (API-10) gives the destination; places come from API-16 20 at a time, shown as a PlaceCard grid with Previous and Next buttons and "Page N of M · T places". It has LoadingSkeleton (cards), EmptyState, ErrorState with retry, and a trip-not-found screen. A notice "Sample data; prices and hours are estimates unless marked Curated." shows when `destination.is_sample`. Otherwise "Prices and hours are estimates unless marked Curated." shows when a listed place has an estimate label or the status `estimated`.
-- `apps/web/tests/unit/places/PlaceCard.test.tsx` (created): 10 cases, 3 for PlaceCard (source and verification, SourceBadge labels, unavailable price) and 7 for ExplorePage (sample banner, estimates notice, no notice, paging with destination_id and offset, empty, error with retry, not found).
+- `apps/backend/app/places/schemas.py` (modified): `PlaceSummary` gains `source_name: str | None = None` and `from_row(row, source_name=None)`. Additive: every other use of `PlaceSummary` (API-17 detail, API-21, alternatives, the shortlist) is unchanged and sends `null`; API-16 always sets it.
+- `apps/backend/app/places/repository.py` (modified): `search_places` joins `data_sources` and returns `(place, source name)` pairs; filters, ordering (name, then id) and paging are unchanged. Places the quality gate rejected are never loaded or are deactivated (§5.6), so the existing `is_active` filter keeps them out.
+- `apps/backend/app/places/service.py` (modified, not in the card's file list): three lines pass the source name into `PlaceSummary.from_row`. The router only calls the service, so the field cannot reach API-16 without this. The 404 for an inactive or unknown destination (IMD-127) is unchanged.
+- `apps/backend/app/places/router.py` (modified): docstring only. The limit (1 to 50, default 20), offset and 401 behaviour were already built in IMP-205.
+- `apps/backend/tests/api/test_places.py` (modified): `PLACE_FIELDS` now includes `source_name`. Five new `places_list` tests: TC-092 (three pages cover all 30 places once, ordered by name then id, empty page past the end), TC-093 (every item has its source name and a vocabulary verification status), TC-094 (Sampleton labels are estimate or unavailable, never curated), limit=51 answers 422 VALIDATION_ERROR and a missing token answers 401 UNAUTHENTICATED, and a test that results stay within one destination and inactive places are hidden.
+- `apps/frontend-sample/lib/api/queries.ts` (modified, appended block `// IMP-509`): `EXPLORE_PAGE_SIZE = 20` and `usePlacesPage(destinationId, offset)` (API-16, key `['places', destinationId, {limit, offset}]`).
+- `apps/frontend-sample/components/places/PlaceCard.tsx` (created): name, category and duration, tags, then the price (SourceBadge; an unavailable price is never shown as a value), hours (SourceBadge `kind="hours"`), verification status in words, and source name. SourceBadge is used without changes. `Place` is `PlaceSummary & { source_name?: string | null }`, so it compiles before and after the types are regenerated.
+- `apps/frontend-sample/app/(app)/trips/[tripId]/explore/page.tsx` (created): the trip (API-10) gives the destination; places come from API-16 20 at a time, shown as a PlaceCard grid with Previous and Next buttons and "Page N of M · T places". It has LoadingSkeleton (cards), EmptyState, ErrorState with retry, and a trip-not-found screen. A notice "Sample data; prices and hours are estimates unless marked Curated." shows when `destination.is_sample`. Otherwise "Prices and hours are estimates unless marked Curated." shows when a listed place has an estimate label or the status `estimated`.
+- `apps/frontend-sample/tests/unit/places/PlaceCard.test.tsx` (created): 10 cases, 3 for PlaceCard (source and verification, SourceBadge labels, unavailable price) and 7 for ExplorePage (sample banner, estimates notice, no notice, paging with destination_id and offset, empty, error with retry, not found).
 - `docs/progress/parts/IMP-509-whole-task.md` (this record).
 
 ## Commands run
 
-Run from the worktree, with Python tools run from `apps/api` with `PYTHONPATH=.`.
+Run from the worktree, with Python tools run from `apps/backend` with `PYTHONPATH=.`.
 
 | Command | Result line |
 | --- | --- |
@@ -41,7 +41,7 @@ Run from the worktree, with Python tools run from `apps/api` with `PYTHONPATH=.`
 ## Not run
 
 - `make test-api ARGS='-k places_list'` and the rest of `tests/api/test_places.py`: these need PostgreSQL, which this run does not have, so they are left for integration.
-- `make openapi` and `make openapi-check`: the lead regenerates `contracts/openapi.v1.json` and `apps/web/lib/api/schema.d.ts` after integration.
+- `make openapi` and `make openapi-check`: the lead regenerates `contracts/openapi.v1.json` and `apps/frontend-sample/lib/api/schema.d.ts` after integration.
 - `make e2e`, `make check`, the explore-page screenshot (completion evidence): no dev server or stack in this run.
 
 ## Acceptance criteria
@@ -57,7 +57,7 @@ Run from the worktree, with Python tools run from `apps/api` with `PYTHONPATH=.`
 ## Proposed decisions
 
 - PD-IMP-509-1: §6.5 PlaceSummary gains an optional `source_name` (string or null), always set by API-16 and null elsewhere until a card fills it. The card asks for the source name in the summary, but the §6.5 table lists `source` only on the detail.
-- PD-IMP-509-2: `apps/api/app/places/service.py` is added to the IMP-509 file list (three lines), because the router reaches the repository only through the service.
+- PD-IMP-509-2: `apps/backend/app/places/service.py` is added to the IMP-509 file list (three lines), because the router reaches the repository only through the service.
 
 ## Open issues
 

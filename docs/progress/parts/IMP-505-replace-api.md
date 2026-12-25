@@ -10,8 +10,8 @@
 
 ## Changed files
 
-- `apps/api/app/generation/ranking.py`: `rank(candidates, ctx)` is the score sort that was inline in `rank_shortlist`: best first, ties broken by place ID. `rank_shortlist` now calls it. There is no second copy of the formula, and the shortlist behaviour is unchanged (the existing ranking tests pass).
-- `apps/api/app/itinerary/edits.py`:
+- `apps/backend/app/generation/ranking.py`: `rank(candidates, ctx)` is the score sort that was inline in `rank_shortlist`: best first, ties broken by place ID. `rank_shortlist` now calls it. There is no second copy of the formula, and the shortlist behaviour is unchanged (the existing ranking tests pass).
+- `apps/backend/app/itinerary/edits.py`:
   - `alternatives` (API-28) builds the candidate set:
     - candidates are the trip's places that pass the IMP-304 hard filters (`generation.retrieval.retrieve_candidates`);
     - a must-visit place that fails a filter is dropped, and so are places already in the plan;
@@ -31,8 +31,8 @@
   - The replace keeps `start_time`, takes the new place's `typical_duration_min`, sets `origin user` and clears `note` and `source_chunk_ids` (A1 §6.10). It then recalculates, revalidates and returns `EditResultOut`.
   - The IMP-407 core `Replace` without `ranked` is unchanged.
   - The IMD-11 switch `alternatives`: when it is off, both routes raise 404 NOT_FOUND before any read.
-- `apps/api/app/itinerary/router.py`: API-28 and API-29 are wired (they answered 501). The IMD-158 501 for `is_locked` on API-26 is untouched.
-- `apps/api/tests/api/test_edits.py`:
+- `apps/backend/app/itinerary/router.py`: API-28 and API-29 are wired (they answered 501). The IMD-158 501 for `is_locked` on API-26 is untouched.
+- `apps/backend/tests/api/test_edits.py`:
   - TC-208 (at most three, not in the plan, same family, money strings, repeatable, read only);
   - TC-209 (start kept, typical duration, `origin user`, sources cleared, equal to API-24);
   - a place that is not an alternative gives 422, and a stale revision gives 409, with nothing changed;
@@ -40,13 +40,13 @@
   - a locked item gives an empty list and a 422 replace;
   - another user's item gives 404 on both routes;
   - TC-372, API side: with `FEATURES_DISABLED=alternatives` both routes give 404, and removing an item and adding a place still work.
-- `apps/api/tests/unit/generation/test_ranking.py`: the unit check on equal inputs. `rank` returns each candidate with its `score`, in the shortlist's order.
-- `apps/api/tests/authz/route_matrix.py`: API-28 and API-29 entries (TC-065 needs every built owned route in the matrix). This file is outside the card's list.
-- `apps/api/app/itinerary/schemas.py`: unchanged. `AlternativesOut`, `Alternative` and `ReplaceIn` are already contract v1. The card's `duration_delta_min` is the contract's `time_delta_min`. The exported OpenAPI was diffed against `contracts/`, with no difference.
+- `apps/backend/tests/unit/generation/test_ranking.py`: the unit check on equal inputs. `rank` returns each candidate with its `score`, in the shortlist's order.
+- `apps/backend/tests/authorization/route_matrix.py`: API-28 and API-29 entries (TC-065 needs every built owned route in the matrix). This file is outside the card's list.
+- `apps/backend/app/itinerary/schemas.py`: unchanged. `AlternativesOut`, `Alternative` and `ReplaceIn` are already contract v1. The card's `duration_delta_min` is the contract's `time_delta_min`. The exported OpenAPI was diffed against `contracts/`, with no difference.
 
 ## Commands and results
 
-Python tools were run from the worktree's `apps/api` with `PYTHONPATH=.`.
+Python tools were run from the worktree's `apps/backend` with `PYTHONPATH=.`.
 
 | Command | Result |
 | --- | --- |
@@ -55,14 +55,14 @@ Python tools were run from the worktree's `apps/api` with `PYTHONPATH=.`.
 | `.venv/bin/mypy app` | `Success: no issues found in 118 source files` |
 | `.venv/bin/lint-imports` | `Contracts: 6 kept, 0 broken.` |
 | `pytest -q tests/unit/generation/test_ranking.py` | `31 passed in 0.05s` |
-| `pytest -q tests/authz/test_ownership.py -k tc_065` | `2 passed, 36 deselected in 0.24s` |
+| `pytest -q tests/authorization/test_ownership.py -k tc_065` | `2 passed, 36 deselected in 0.24s` |
 | `pytest -q tests/contract/test_openapi_contract.py` | `7 passed, 1 warning in 0.65s` |
 | `pytest -q --collect-only tests/api/test_edits.py -k alternative` | `8/45 tests collected (37 deselected) in 0.03s` |
 | `python -m app.openapi_export` diffed with `contracts/` | no difference |
 
 ### Integration fix (RUN-068, after the lead's run)
 
-The lead's run found `tests/authz/test_ownership.py::test_the_same_request_reaches_user_a[API-29 ...]` failing with 422 INVALID_EDIT ("This item already visits that place."). Root cause: this part's matrix entry for API-29 sent `owned.place_id`. That is A's must-visit place, which A's first item already visits, and `Owned` names no alternative. The entry now sends `plan_revision: 0`. A's control call gets 409 STALE_PLAN, which shows the request is well formed and reaches A's item. B still gets 404 from the item lookup, which runs before the revision check. The product code is unchanged.
+The lead's run found `tests/authorization/test_ownership.py::test_the_same_request_reaches_user_a[API-29 ...]` failing with 422 INVALID_EDIT ("This item already visits that place."). Root cause: this part's matrix entry for API-29 sent `owned.place_id`. That is A's must-visit place, which A's first item already visits, and `Owned` names no alternative. The entry now sends `plan_revision: 0`. A's control call gets 409 STALE_PLAN, which shows the request is well formed and reaches A's item. B still gets 404 from the item lookup, which runs before the revision check. The product code is unchanged.
 
 With `TEST_DATABASE_URL` pointing at the lead's PostgreSQL 16 + pgvector (database `travel_test_504`):
 
@@ -70,9 +70,9 @@ With `TEST_DATABASE_URL` pointing at the lead's PostgreSQL 16 + pgvector (databa
 | --- | --- |
 | `pytest -q tests/api/test_edits.py -k alternative` | `8 passed, 37 deselected in 4.64s` |
 | `pytest -q tests/api/test_edits.py` | `45 passed in 23.63s` |
-| `pytest -q tests/authz` | `47 passed in 21.91s` |
+| `pytest -q tests/authorization` | `47 passed in 21.91s` |
 | `pytest -q tests/api/test_itinerary.py` | `23 passed in 14.61s` |
-| `pytest -q tests/api/test_edits.py tests/authz tests/api/test_itinerary.py` | `115 passed in 58.71s` |
+| `pytest -q tests/api/test_edits.py tests/authorization tests/api/test_itinerary.py` | `115 passed in 58.71s` |
 | `ruff check app tests` / `ruff format --check app tests` | `All checks passed!` / `205 files already formatted` |
 | `mypy app` / `lint-imports` | `Success: no issues found in 118 source files` / `Contracts: 6 kept, 0 broken.` |
 

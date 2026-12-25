@@ -5,15 +5,15 @@
 | Course document | 03 of the IT314 set ([index](README.md)), IMD-221 |
 | Owner | Malhar Mer (RUN-138 final refresh); first written by Het Lathiya |
 | Scope | The combined architecture of Sprints 1 to 8: the MVP (specification v1.3), AWS hosting and RAG (Amendment A1) and any-city mode (Amendment A2) |
-| Final refresh | RUN-138, 2 December 2026, `main` at `7b3658d`: migrations to `0010`, the Overpass backup endpoint (IMD-226), Wikimedia Commons photos (IMD-230), notability (IMD-229), the AI chain (IMD-222, IMD-223) and `apps/demo-web` as the final web tier (IMD-225). §10 summarises the final state |
-| Built from | `main` at `77e52ba`: `apps/api/app/`, `apps/web/`, `apps/api/migrations/sql/`, `infra/aws/services/*.tmpl`, `.github/workflows/`, and [docs/architecture.md](../architecture.md), which gives the deployment, RAG and ER details |
+| Final refresh | RUN-138, 2 December 2026, `main` at `7b3658d`: migrations to `0010`, the Overpass backup endpoint (IMD-226), Wikimedia Commons photos (IMD-230), notability (IMD-229), the AI chain (IMD-222, IMD-223) and `apps/frontend` as the final web tier (IMD-225). §10 summarises the final state |
+| Built from | `main` at `77e52ba`: `apps/backend/app/`, `apps/frontend-sample/`, `apps/backend/migrations/sql/`, `infrastructure/aws/services/*.tmpl`, `.github/workflows/`, and [docs/architecture.md](../architecture.md), which gives the deployment, RAG and ER details |
 
 ## 1. Overview
 
 The system is a modular monolith with two deployable containers:
 
-- **Web**: a Next.js App Router application. The final deployed frontend is `apps/demo-web` (IMD-225, the team's design); `apps/web` is kept as the tested reference. The deploy workflows build the directory named by `<ENV>_WEB_APP_DIR` (default `apps/web`). Either app serves pages, holds no secret and never computes prices, totals, times or travel gaps (the project rules §4 rule 5). §9 describes the `apps/demo-web` tier.
-- **API**: a FastAPI application in `apps/api`. It is the only component that reaches the database, the AI provider, routing and the live-data providers.
+- **Web**: a Next.js App Router application. The final deployed frontend is `apps/frontend` (IMD-225, the team's design); `apps/frontend-sample` is kept as the tested reference. The deploy workflows build the directory named by `<ENV>_WEB_APP_DIR` (default `apps/frontend-sample`). Either app serves pages, holds no secret and never computes prices, totals, times or travel gaps (the project rules §4 rule 5). §9 describes the `apps/frontend` tier.
+- **API**: a FastAPI application in `apps/backend`. It is the only component that reaches the database, the AI provider, routing and the live-data providers.
 
 Supabase Auth is used for sign-in only (IMD-100, IMD-101). Data lives in PostgreSQL 16 with pgvector: Amazon RDS in staging and production, and the Supabase CLI stack locally (IMD-115).
 
@@ -87,22 +87,22 @@ flowchart LR
 
 | Component | Code or resource | Notes |
 | --- | --- | --- |
-| Web (final, IMD-225) | `apps/demo-web/app/`, `apps/demo-web/components/`, `apps/demo-web/lib/api.ts` (typed `fetch` client); built when `<ENV>_WEB_APP_DIR=apps/demo-web` | Same-origin `/api/*` and `/health/*` rewritten to `API_ORIGIN` (`next.config.ts`); only `NEXT_PUBLIC_*` values reach the browser |
-| Web (reference) | `apps/web/app/`, `apps/web/components/`, `apps/web/lib/api/client.ts` (openapi-fetch over the generated `schema.d.ts`) | Default when the variable is unset; rollback target |
-| API | `apps/api/app/main.py` `create_app()`; routers mounted under `/api/v1` with the `current_user` dependency | `/health` (API-01) and `/health/ready` (API-02) are outside the prefix |
-| Database | Migrations `0001_helpers` to `0010_place_images` in `apps/api/migrations/sql/` | 17 tables. `0008` adds live columns to `destinations` (A2 §4), `0009` allows `GROQ` on `ai_generations` (IMD-223), and `0010` adds the OSM link, `guide_mentioned` and photo columns to `places` (IMD-229, IMD-230). No later migration adds a table |
+| Web (final, IMD-225) | `apps/frontend/app/`, `apps/frontend/components/`, `apps/frontend/lib/api.ts` (typed `fetch` client); built when `<ENV>_WEB_APP_DIR=apps/frontend` | Same-origin `/api/*` and `/health/*` rewritten to `API_ORIGIN` (`next.config.ts`); only `NEXT_PUBLIC_*` values reach the browser |
+| Web (reference) | `apps/frontend-sample/app/`, `apps/frontend-sample/components/`, `apps/frontend-sample/lib/api/client.ts` (openapi-fetch over the generated `schema.d.ts`) | Default when the variable is unset; rollback target |
+| API | `apps/backend/app/main.py` `create_app()`; routers mounted under `/api/v1` with the `current_user` dependency | `/health` (API-01) and `/health/ready` (API-02) are outside the prefix |
+| Database | Migrations `0001_helpers` to `0010_place_images` in `apps/backend/migrations/sql/` | 17 tables. `0008` adds live columns to `destinations` (A2 §4), `0009` allows `GROQ` on `ai_generations` (IMD-223), and `0010` adds the OSM link, `guide_mentioned` and photo columns to `places` (IMD-229, IMD-230). No later migration adds a table |
 | Auth | `app/auth/tokens.py` `TokenVerifier`, `app/auth/deps.py` `current_user` | JWKS on hosted Supabase (IMD-123); the user ID comes only from the verified token |
 | AI provider | `app/ai/providers/base.py` `ModelProvider`; `app/ai/factory.py` `get_provider` picks `GEMINI`, `MOCK` or `FINETUNED_MODEL` from `AI_PROVIDER`; `get_groq_provider` builds the optional `GroqProvider` (`app/ai/providers/groq.py`) | `google-genai` is imported only in `gemini.py`. Generation order: Gemini primary → Gemini fallback model (IMD-222, inside `GeminiProvider`, once after a 429 or 503) → Groq (IMD-223, `pipeline.try_groq`, after Gemini ends unavailable, rate-limited, quota-exhausted or timed out) → labelled rule-based plan. Either Groq value unset turns Groq off. Embeddings stay Gemini only |
 | Rule-based fallback | `app/generation/fallback_planner.py` `plan_rule_based` | Used when the model fails or its answer stays unusable (§8 of the specification) |
 | Routing | `app/routing/service.py` `RoutingService`, `app/routing/client.py` `OrsClient`, `app/routing/estimate.py` | Host `api.heigit.org/openrouteservice` (the old `api.openrouteservice.org` was retired on 24 November 2026); route cache in `route_cache`; distance estimate when ORS is down |
 | Live data (A2) | `app/livedata/` (MOD-B19): `NominatimGeocoder`, `OverpassPlaces`, `MediaWikiGuides`, `WikimediaPhotos`, fakes, `throttle.py` | Mounted only when the switch `any_city_mode` is ON (`main.py`); `LIVE_DATA_PROVIDER` is `FAKE` or `LIVE`. Overpass retries the main endpoint for up to `OVERPASS_RETRY_BUDGET_S` (120 s), then tries each `OVERPASS_FALLBACK_URLS` entry once (IMD-226). Photos come only from Commons hosts, with `WIKI_USER_AGENT`, in a 30 s budget per import (IMD-230) |
-| Hosting | `infra/aws/` (run only by the AWS account owner), `.github/workflows/deploy-staging.yml`, `deploy-production.yml` | Release task runs `sh scripts/release.sh` before any service update |
+| Hosting | `infrastructure/aws/` (run only by the AWS account owner), `.github/workflows/deploy-staging.yml`, `deploy-production.yml` | Release task runs `sh scripts/release.sh` before any service update |
 
 The detailed AWS resource table, environment table and deploy sequence are in [architecture.md §2](../architecture.md).
 
 ## 3. Layers and rules
 
-Every backend module follows routers → services → domain and repositories → clients and adapters (the project rules §4). `make imports` enforces it with the contracts in `apps/api/.importlinter`.
+Every backend module follows routers → services → domain and repositories → clients and adapters (the project rules §4). `make imports` enforces it with the contracts in `apps/backend/.importlinter`.
 
 | Layer | Example files | Rule |
 | --- | --- | --- |
@@ -132,7 +132,7 @@ Modules may call only modules of a lower rank (specification §3.9, A1 §8.1, A2
 | 4 | MOD-B09 budget | `app/budget` | `budget_settings` |
 | 4 | MOD-B07 validation | `app/validation` | none (findings written through MOD-B08) |
 | 5 | MOD-B06 generation | `app/generation` | `ai_generations` |
-| 6 | MOD-B15 evaluation | `app/evaluation` | files under `eval/` only |
+| 6 | MOD-B15 evaluation | `app/evaluation` | files under `evaluation/` only |
 
 The extension modules prep, weather and context are cut (IMD-65); `app/` has no such folders.
 
@@ -274,9 +274,9 @@ sequenceDiagram
 
 [architecture.md §11](../architecture.md) lists 13 differences between the documented design and the built system, A-01 to A-13. Any-city mode adds one fact. Whether production runs with the switch ON is decided at IMP-801 by the IMD-220 conditions. That result is still not recorded at `7b3658d`: the repository holds no production deployment record, so the production switch state and the production web directory are **not verified in repo**.
 
-## 9. Web tier: the final frontend `apps/demo-web` (IMD-225)
+## 9. Web tier: the final frontend `apps/frontend` (IMD-225)
 
-`apps/demo-web` is a Next.js 16 App Router app (React 19, Tailwind CSS 4, `motion`, `@supabase/supabase-js`). It calls the same API as `apps/web` and adds no endpoint. The browser only calls same-origin `/api/v1/...`; `next.config.ts` rewrites `/api/*` and `/health/*` to `API_ORIGIN`, so the API's `ALLOWED_ORIGINS` is unchanged. Trip pages read the trip id from the address bar (`lib/session.tsx` `useTripId`).
+`apps/frontend` is a Next.js 16 App Router app (React 19, Tailwind CSS 4, `motion`, `@supabase/supabase-js`). It calls the same API as `apps/frontend-sample` and adds no endpoint. The browser only calls same-origin `/api/v1/...`; `next.config.ts` rewrites `/api/*` and `/health/*` to `API_ORIGIN`, so the API's `ALLOWED_ORIGINS` is unchanged. Trip pages read the trip id from the address bar (`lib/session.tsx` `useTripId`).
 
 ```mermaid
 flowchart LR
@@ -328,25 +328,25 @@ flowchart LR
     api -->|Bearer token from Supabase session| proxy --> apiS
 ```
 
-![Rendered diagram: 9. Web tier: the final frontend `apps/demo-web` (IMD-225)](img/03-system-design-flowchart-3.png)
+![Rendered diagram: 9. Web tier: the final frontend `apps/frontend` (IMD-225)](img/03-system-design-flowchart-3.png)
 
-| Concern | `apps/demo-web` | Notes |
+| Concern | `apps/frontend` | Notes |
 | --- | --- | --- |
 | API access | `lib/api.ts`: one `call()` adds `Authorization: Bearer` and `X-Request-ID`, maps the §6.3 error envelope to `ApiError`, retries once after a session refresh | Types are hand-copied from `contracts/openapi.v1.json` and `openapi.any-city.v1.json`, not generated |
-| Any-city switch | `lib/flags.ts` `anyCityOn`: ON only when `NEXT_PUBLIC_FEATURES_DISABLED` holds `!any_city_mode` (same rule as `apps/web`, A2 §3.1) | OFF hides the city search, source badges and the attribution footer |
-| Deployment | `apps/demo-web/Dockerfile` (`node:22-slim`, `next start`, port 3000); deploy workflows pick it with `<ENV>_WEB_APP_DIR` and pass `API_ORIGIN` and `NEXT_PUBLIC_API_BASE_URL=/api/v1` | [deployment guide](../guides/deployment.md); rollback unsets the variable |
-| Map | `components/map.tsx` `TripMap`: MapLibre GL with the OpenFreeMap `liberty` style (`584045d`) | Same tile service as `apps/web` |
+| Any-city switch | `lib/flags.ts` `anyCityOn`: ON only when `NEXT_PUBLIC_FEATURES_DISABLED` holds `!any_city_mode` (same rule as `apps/frontend-sample`, A2 §3.1) | OFF hides the city search, source badges and the attribution footer |
+| Deployment | `apps/frontend/Dockerfile` (`node:22-slim`, `next start`, port 3000); deploy workflows pick it with `<ENV>_WEB_APP_DIR` and pass `API_ORIGIN` and `NEXT_PUBLIC_API_BASE_URL=/api/v1` | [deployment guide](../guides/deployment.md); rollback unsets the variable |
+| Map | `components/map.tsx` `TripMap`: MapLibre GL with the OpenFreeMap `liberty` style (`584045d`) | Same tile service as `apps/frontend-sample` |
 | Photos | `components/place-photo.tsx`: `PlacePhoto`, `PhotoCredit`, `PhotoRow` on explore, itinerary and summary | Shows a Commons photo only with its credit and licence; otherwise a neutral category picture (IMD-230, D-F5) |
-| Tests | 235 Vitest tests in 14 files (`tests/unit/`, run in RUN-138), 6 Playwright tests with axe in 2 spec files (`e2e/`), CI job `demo-web` | `apps/web` keeps its larger suite |
+| Tests | 235 Vitest tests in 14 files (`tests/unit/`, run in RUN-138), 6 Playwright tests with axe in 2 spec files (`e2e/`), CI job `demo-web` | `apps/frontend-sample` keeps its larger suite |
 
 ## 10. Final state at `7b3658d` (RUN-138)
 
 | Concern | Final state | Proof |
 | --- | --- | --- |
-| Hosting | AWS ap-south-1: ECS Express Mode on Fargate runs the web and API containers; images in ECR; secrets in SSM Parameter Store, passed as ECS `secrets`; logs in CloudWatch; GitHub Actions deploys through an OIDC role | A1 §3 and §4; IMD-99, IMD-102; `infra/aws/services/*.tmpl`, `deploy-staging.yml`, `deploy-production.yml` |
+| Hosting | AWS ap-south-1: ECS Express Mode on Fargate runs the web and API containers; images in ECR; secrets in SSM Parameter Store, passed as ECS `secrets`; logs in CloudWatch; GitHub Actions deploys through an OIDC role | A1 §3 and §4; IMD-99, IMD-102; `infrastructure/aws/services/*.tmpl`, `deploy-staging.yml`, `deploy-production.yml` |
 | Data | Amazon RDS PostgreSQL 16 with pgvector; the vectors are in `rag_chunks` in the same database | IMD-105, IMD-115; migration `0007_rag_store` |
 | Auth | Supabase Auth for sign-in only; the API verifies tokens (JWKS) and takes the user ID only from the token | IMD-100, IMD-101, IMD-204 |
-| Web | `apps/demo-web` (TripBook) is the final frontend; `apps/web` stays as the tested reference and the rollback target | IMD-225 |
+| Web | `apps/frontend` (TripBook) is the final frontend; `apps/frontend-sample` stays as the tested reference and the rollback target | IMD-225 |
 | AI chain | Gemini `GEMINI_MODEL_ID` → `GEMINI_FALLBACK_MODEL_ID` once after a 429 or 503 → optional Groq → labelled rule-based plan; at most one repair call overall; embeddings stay with Gemini, with lexical fallback | IMD-222, IMD-223, IMD-112, IMD-33 |
 | Live data | Nominatim (search), Overpass (places; backup endpoint after 120 s), Wikivoyage and Wikipedia (guides), Wikimedia Commons (photos), OpenRouteService (routes, distance fallback) | A2; IMD-226; IMD-230 |
 | Ranking of live cities | Shortlist reserves min(2 × days, 8) slots for the most notable non-food places | IMD-229 |

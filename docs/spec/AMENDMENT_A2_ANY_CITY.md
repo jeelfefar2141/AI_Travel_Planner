@@ -78,7 +78,7 @@ These items are in scope, but are dropped without replacement if they do not fit
 
 The switch is **`any_city_mode`**. It uses the existing variables `FEATURES_DISABLED` (API) and `NEXT_PUBLIC_FEATURES_DISABLED` (web) of IMD-11 and IMD-47, so no new environment variable and no fifth `NEXT_PUBLIC_*` name is added.
 
-The existing mechanism is a disable list: a listed name is OFF, and an empty value means every feature is ON (`apps/api/app/core/flags.py:10-20`, `apps/web/lib/flags.ts:32-50`). Every environment ships an empty value today. A plain new name would therefore be ON everywhere, and changing the defaults would break the tests that pin them (`apps/api/tests/unit/core/test_config.py:50-55`, `apps/web/tests/unit/lib/flags.test.ts:13-16,28-32`). So `any_city_mode` is a **default-off switch**:
+The existing mechanism is a disable list: a listed name is OFF, and an empty value means every feature is ON (`apps/backend/app/core/flags.py:10-20`, `apps/frontend-sample/lib/flags.ts:32-50`). Every environment ships an empty value today. A plain new name would therefore be ON everywhere, and changing the defaults would break the tests that pin them (`apps/backend/tests/unit/core/test_config.py:50-55`, `apps/frontend-sample/tests/unit/lib/flags.test.ts:13-16,28-32`). So `any_city_mode` is a **default-off switch**:
 
 | Value of the variable | `any_city_mode` |
 | --- | --- |
@@ -89,7 +89,7 @@ The existing mechanism is a disable list: a listed name is OFF, and an empty val
 Rules for the code (IMP-722, IMP-728):
 
 - `app/core/flags.py` gains `DEFAULT_OFF: Final = frozenset({"any_city_mode"})`. `is_enabled(settings, name)` for a name in `DEFAULT_OFF` returns true only when the parsed set contains `"!" + name` and not `name`. For every other name it behaves exactly as today. `parse_features_disabled` and `Settings.features_disabled` stay unchanged: `!any_city_mode` is just another token to them.
-- `apps/web/lib/flags.ts` gains `DEFAULT_OFF_FEATURES = ["any_city_mode"] as const`, kept **outside** `FEATURE_NAMES`. `flags.test.ts:28-32` iterates `FEATURE_NAMES`, and `playwright.config.ts:19` takes `FEATURE_NAMES.slice(0, 9)`, so both stay unchanged. `isEnabled` accepts `FeatureName | DefaultOffFeatureName`, with the same token rule.
+- `apps/frontend-sample/lib/flags.ts` gains `DEFAULT_OFF_FEATURES = ["any_city_mode"] as const`, kept **outside** `FEATURE_NAMES`. `flags.test.ts:28-32` iterates `FEATURE_NAMES`, and `playwright.config.ts:19` takes `FEATURE_NAMES.slice(0, 9)`, so both stay unchanged. `isEnabled` accepts `FeatureName | DefaultOffFeatureName`, with the same token rule.
 - The API and the web read their own variable. Both must carry the token for the feature to be visible and usable. The web shows no any-city control unless its own value turns the switch ON.
 - `.env.example` documents the token in the comment of both variables. Values stay empty, so the default is OFF.
 
@@ -106,24 +106,24 @@ Rules for the code (IMP-722, IMP-728):
 
 With the switch OFF:
 
-- The any-city router is **not mounted**: `create_app()` includes it only when `is_enabled(settings, "any_city_mode")`. Its paths answer 404 `NOT_FOUND` through the existing handler (`apps/api/app/core/errors.py:136`). `contracts/openapi.v1.json` and `apps/web/lib/api/schema.d.ts` stay byte-identical.
+- The any-city router is **not mounted**: `create_app()` includes it only when `is_enabled(settings, "any_city_mode")`. Its paths answer 404 `NOT_FOUND` through the existing handler (`apps/backend/app/core/errors.py:136`). `contracts/openapi.v1.json` and `apps/frontend-sample/lib/api/schema.d.ts` stay byte-identical.
 - The import reaper is not started, no live provider is built, and no outbound call is made.
 - API-06 lists `data_tier = 'curated'` destinations only. No live rows exist while OFF, so the response is identical (TC-069 unchanged).
-- Migration 0008 is applied in every environment, because one schema serves both states. It only adds nullable or defaulted columns to `destinations` (§4.1). The drift test compares columns from the models, so its code is unchanged (`apps/api/tests/api/test_schema_drift.py:39,88`: the table set does not change). `app/core/health.py:34` `MIGRATION_HEAD` becomes `"0008"` (code, not a test).
+- Migration 0008 is applied in every environment, because one schema serves both states. It only adds nullable or defaulted columns to `destinations` (§4.1). The drift test compares columns from the models, so its code is unchanged (`apps/backend/tests/api/test_schema_drift.py:39,88`: the table set does not change). `app/core/health.py:34` `MIGRATION_HEAD` becomes `"0008"` (code, not a test).
 - `make imports` gains one contract (§8.2), so its summary line reads `Contracts: 7 kept, 0 broken.`
 
 ### 3.4 Switch ON
 
-- **Contract.** `make openapi` also writes `contracts/openapi.any-city.v1.json` and `apps/web/lib/api/any-city-schema.d.ts`. These come from an app built with `features_disabled="!any_city_mode"` (`app/openapi_export.py`). `make openapi-check` checks all four files (IMP-722). The web calls API-76 to API-79 through a second `openapi-fetch` client typed by `any-city-schema.d.ts`.
+- **Contract.** `make openapi` also writes `contracts/openapi.any-city.v1.json` and `apps/frontend-sample/lib/api/any-city-schema.d.ts`. These come from an app built with `features_disabled="!any_city_mode"` (`app/openapi_export.py`). `make openapi-check` checks all four files (IMP-722). The web calls API-76 to API-79 through a second `openapi-fetch` client typed by `any-city-schema.d.ts`.
 - **Existing tests with the switch ON.** Every existing unit, API, contract, authz and web test passes with `FEATURES_DISABLED=!any_city_mode`, except four inventory tests that by design pin the OFF route set:
   - `tests/contract/test_openapi_contract.py::test_committed_contract_is_current`, `::test_every_mvp_endpoint_maps_to_exactly_one_operation` and `::test_no_path_outside_the_mvp_set`, which render or read the contract of the OFF app;
-  - `tests/authz/test_ownership.py::test_tc_065_every_implemented_owned_route_is_in_the_matrix`, which walks the app through `unlisted_routes` (`tests/authz/route_matrix.py:212-219`).
-  - in addition, for the switch-ON run only (IMD-219): `tests/authz/test_ownership.py::test_tc_065_an_unlisted_route_fails_the_check` and `tests/authz/test_route_inventory.py::test_inventory_docs_companions_are_only_fastapi_doc_pages`, which also pin the OFF route set; the OFF run is unchanged.
+  - `tests/authorization/test_ownership.py::test_tc_065_every_implemented_owned_route_is_in_the_matrix`, which walks the app through `unlisted_routes` (`tests/authorization/route_matrix.py:212-219`).
+  - in addition, for the switch-ON run only (IMD-219): `tests/authorization/test_ownership.py::test_tc_065_an_unlisted_route_fails_the_check` and `tests/authorization/test_route_inventory.py::test_inventory_docs_companions_are_only_fastapi_doc_pages`, which also pin the OFF route set; the OFF run is unchanged.
 
   `test_route_inventory.py::test_tc_344_…` reads the committed OFF contract, so it is not affected.
 
-  Their ON counterparts are `tests/contract/test_any_city_contract.py` (API-76 to API-79 exactly, `API-NN` summaries, no forbidden path word) and `tests/authz/test_any_city_routes.py` (TC-487). The switch-ON run deselects only these (IMP-730 records the exact command).
-- **Test markers.** The pytest marker `live` already means "real provider, run only by `make live-smoke`" (`apps/api/pyproject.toml:95-96`), so it is not reused. New switch-ON backend tests use the marker **`any_city`**. They build the app with the switch ON through a settings override, and run in the normal suites with fake providers. The Playwright tag for switch-ON journeys is **`@live`** (no spec uses it today).
+  Their ON counterparts are `tests/contract/test_any_city_contract.py` (API-76 to API-79 exactly, `API-NN` summaries, no forbidden path word) and `tests/authorization/test_any_city_routes.py` (TC-487). The switch-ON run deselects only these (IMP-730 records the exact command).
+- **Test markers.** The pytest marker `live` already means "real provider, run only by `make live-smoke`" (`apps/backend/pyproject.toml:95-96`), so it is not reused. New switch-ON backend tests use the marker **`any_city`**. They build the app with the switch ON through a settings override, and run in the normal suites with fake providers. The Playwright tag for switch-ON journeys is **`@live`** (no spec uses it today).
 - **CI** (IMP-730). The existing jobs run with the switch OFF (the full suite). One added job runs `make test-api ARGS='-m any_city'`, `make test-unit ARGS='-m any_city'` and the E2E `@live` subset with `!any_city_mode` and `LIVE_DATA_PROVIDER=FAKE`. A one-time full switch-ON run of the existing suites (minus §3.4's deselected tests) is recorded for acceptance (d) (TC-490).
 
 ## 4. Data model: migration `0008_live_destinations`
@@ -157,14 +157,14 @@ Constraints:
 
 ### 4.2 Files and checks (IMP-721)
 
-- `apps/api/migrations/sql/0008_live_destinations.sql`, `migrations/sql/down/0008_live_destinations.down.sql` (drops the indexes, constraints and columns), `migrations/versions/0008_live_destinations.py` (`revision = "0008"`, `down_revision = "0007"`).
-- The ORM `Destination` model (`apps/api/app/db/models/places.py:31-56`) gains the columns in the same change.
+- `apps/backend/migrations/sql/0008_live_destinations.sql`, `migrations/sql/down/0008_live_destinations.down.sql` (drops the indexes, constraints and columns), `migrations/versions/0008_live_destinations.py` (`revision = "0008"`, `down_revision = "0007"`).
+- The ORM `Destination` model (`apps/backend/app/db/models/places.py:31-56`) gains the columns in the same change.
 - `app/core/health.py:34` becomes `"0008"`.
 - The CI round trip (`upgrade head`, `downgrade base`, `upgrade head`) passes. `alembic heads` prints exactly one head, `0008 (head)`. The drift test passes with unchanged code (TC-463).
 
 ## 5. API (switch ON only; mounted under `/api/v1` with the bearer dependency)
 
-The four routes live in `apps/api/app/places/live_router.py`. `create_app()` includes it only when the switch is ON (§3.3). Each operation's summary starts with its API ID. Request and response shapes are defined once in `app/places/live_schemas.py`. No new error code is added. `/destinations/search` is declared before `/destinations/{destination_id}`. No path contains a word forbidden by `test_openapi_contract.py:101-107`.
+The four routes live in `apps/backend/app/places/live_router.py`. `create_app()` includes it only when the switch is ON (§3.3). Each operation's summary starts with its API ID. Request and response shapes are defined once in `app/places/live_schemas.py`. No new error code is added. `/destinations/search` is declared before `/destinations/{destination_id}`. No path contains a word forbidden by `test_openapi_contract.py:101-107`.
 
 | ID | Method and path | Request | Response | Errors | Auth |
 | --- | --- | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ Behaviour:
 - **Destinations are reference data**, readable by every signed-in user, like API-06 and API-16 (authz `REFERENCE`). A live destination is shared by every user who resolves the same settlement. `import_requested_by` only counts the daily cap and is never returned.
 - **API-06** returns `data_tier = 'curated'` only, unchanged in shape. Live destinations are reached through API-76, API-77 and API-79.
 - **API-16 and API-17** work unchanged for an active live destination. A live destination stays `is_active = false` until its import is `completed`, so API-16 answers 404 before that, as today for an inactive destination.
-- **Trip create (API-10).** It accepts a live destination only when it is active, and that only happens when the import is `completed`. The "supported destinations" list in the 422 message names curated destinations only (`apps/api/app/trips/domain.py:180-190`). IMD-128 is unchanged: the trip form takes the currency from `LiveDestinationOut.currency`.
+- **Trip create (API-10).** It accepts a live destination only when it is active, and that only happens when the import is `completed`. The "supported destinations" list in the 422 message names curated destinations only (`apps/backend/app/trips/domain.py:180-190`). IMD-128 is unchanged: the trip form takes the currency from `LiveDestinationOut.currency`.
 
 ## 6. Services and rules
 
@@ -278,7 +278,7 @@ Behaviour:
   - `curated_by`: `not checked by the team (live import)`.
 
   The text is stored as fetched, apart from dropped paragraphs. Nobody rewrites it, and no tool writes guide prose. Amendment A1 §6.3's rule that members write real-destination guides applies to curated guides; for live guides it is replaced by this section.
-- **Indexing.** The guide and place documents of the live destination are written through the same `_write` path as file guides, and embedded through `ModelProvider.embed_texts`. `index()` and the release task (`apps/api/scripts/release.sh:18-25`) index `data_tier = 'curated'` destinations only. `deactivate_missing` never touches live documents (`app/rag/service.py:196-211`).
+- **Indexing.** The guide and place documents of the live destination are written through the same `_write` path as file guides, and embedded through `ModelProvider.embed_texts`. `index()` and the release task (`apps/backend/scripts/release.sh:18-25`) index `data_tier = 'curated'` destinations only. `deactivate_missing` never touches live documents (`app/rag/service.py:196-211`).
 - **Corpus cap (IMD-107).** At most 400 chunks per live destination (place documents first, then guide sections in page order). When active chunks of all destinations would pass 5,000, the oldest expired live destination's chunks are deactivated first. If that is not enough, the import stores places without guides and logs it. No ANN index is added.
 - **Lexical guide passages ("cut if late").** When the destination has no embeddings, `app/rag/repository.py` may return up to 3 guide passages ranked by term overlap with the trip query, still marked `lexical_fallback`. If cut, live plans without embeddings cite no guide passage, as IMD-112 does today.
 
@@ -364,18 +364,18 @@ Unit, API, contract, authz and E2E tests use `LIVE_DATA_PROVIDER=FAKE` or overri
 
 | Path | Card |
 | --- | --- |
-| `apps/api/migrations/sql/0008_live_destinations.sql`, `sql/down/0008_live_destinations.down.sql`, `versions/0008_live_destinations.py`; `app/db/models/places.py`; `app/core/health.py` | IMP-721 |
+| `apps/backend/migrations/sql/0008_live_destinations.sql`, `sql/down/0008_live_destinations.down.sql`, `versions/0008_live_destinations.py`; `app/db/models/places.py`; `app/core/health.py` | IMP-721 |
 | `app/core/flags.py`, `app/core/config.py`, `app/main.py` (conditional router and reaper), `app/openapi_export.py`, `Makefile` (`openapi`, `openapi-check`), `.env.example` | IMP-722 |
 | `app/livedata/` (providers, factory, throttle), `.importlinter`, `tests/conftest.py` (`PROVIDER_HOSTS`), `tests/fixtures/livedata/` | IMP-723 |
 | `app/livedata/normalise.py`, `app/livedata/countries.py` | IMP-724 |
 | `app/places/live_router.py`, `live_schemas.py`, `live_service.py`, `live_jobs.py`, `live_import.py`, `repository.py`; `app/places/service.py` (API-06 curated filter); `app/trips/domain.py` (curated list in the message); `contracts/openapi.any-city.v1.json` | IMP-725 |
-| `app/rag/live_guides.py`, `app/rag/service.py` (curated-only indexing), `app/rag/repository.py` (lexical guide passages, "cut if late"), `apps/api/scripts/release.sh` | IMP-726 |
+| `app/rag/live_guides.py`, `app/rag/service.py` (curated-only indexing), `app/rag/repository.py` (lexical guide passages, "cut if late"), `apps/backend/scripts/release.sh` | IMP-726 |
 | `app/ai/prompts/templates/itinerary_generate/v4/`, `tests/fixtures/prompt_hashes.json` | IMP-727 |
-| `apps/web/lib/flags.ts`, `apps/web/lib/api/any-city-schema.d.ts`, `apps/web/lib/api/anyCityClient.ts`, `apps/web/lib/api/queries.ts`, `apps/web/components/trips/CitySearch.tsx`, `ImportProgress.tsx`, `TripDetailsStep.tsx`, `PlacesStep.tsx` | IMP-728 |
-| `apps/web/components/labels/TierBadge.tsx`, `components/labels/SourceBadge.tsx`, `components/labels/LiveAttribution.tsx`, explore, itinerary and costs pages, `components/costs/CostBreakdown.tsx`, warnings panel | IMP-729 |
-| `apps/web/e2e/live-city.spec.ts`, `.github/workflows/ci.yml` and `e2e.yml` (switch-ON job) | IMP-730 |
+| `apps/frontend-sample/lib/flags.ts`, `apps/frontend-sample/lib/api/any-city-schema.d.ts`, `apps/frontend-sample/lib/api/anyCityClient.ts`, `apps/frontend-sample/lib/api/queries.ts`, `apps/frontend-sample/components/trips/CitySearch.tsx`, `ImportProgress.tsx`, `TripDetailsStep.tsx`, `PlacesStep.tsx` | IMP-728 |
+| `apps/frontend-sample/components/labels/TierBadge.tsx`, `components/labels/SourceBadge.tsx`, `components/labels/LiveAttribution.tsx`, explore, itinerary and costs pages, `components/costs/CostBreakdown.tsx`, warnings panel | IMP-729 |
+| `apps/frontend-sample/e2e/live-city.spec.ts`, `.github/workflows/ci.yml` and `e2e.yml` (switch-ON job) | IMP-730 |
 
-### 8.2 Import contracts (`apps/api/.importlinter`)
+### 8.2 Import contracts (`apps/backend/.importlinter`)
 
 - **New contract `livedata-isolation`.** `httpx` may be imported in `app.livedata.providers.osm` and `app.livedata.providers.wiki` only, among `app.livedata`, `app.places` and `app.rag`. Existing httpx users stay as they are.
 - `app.livedata.normalise` and `app.livedata.countries` join the `pure-domain` list.
@@ -434,7 +434,7 @@ Firecrawl, Google Maps and Google Search are cut (§1.2), so no Google content i
 - **Untrusted text.** OSM names, addresses and Wikivoyage or Wikipedia text are untrusted. They reach the model only as quoted passage or shortlist data. An instruction inside them changes neither the place set nor the costs (TC-481, TC-488, extending the TC-357 corpus). Names are stored as text, never rendered as HTML.
 - **Query safety.** The search text goes only to Nominatim, URL-encoded, without the user's identity. Overpass queries are built from numbers and a fixed tag list (TC-469). Logs keep result counts and destination ids, never the query text.
 - **Links.** `website_url` and source URLs are `https://` only, and open with `noopener noreferrer`.
-- **Socket guard.** `PROVIDER_HOSTS` (`apps/api/tests/conftest.py:27-33`) adds `nominatim.openstreetmap.org`, `overpass-api.de`, `*.wikivoyage.org` and `*.wikipedia.org`, and the host of any configured mirror.
+- **Socket guard.** `PROVIDER_HOSTS` (`apps/backend/tests/conftest.py:27-33`) adds `nominatim.openstreetmap.org`, `overpass-api.de`, `*.wikivoyage.org` and `*.wikipedia.org`, and the host of any configured mirror.
 - **Abuse.** API-76 uses the existing `expensive_request` limiter. API-77 has the daily caps of §6.1. Imports are serialised (one at a time).
 - **Authorization.** Every new route requires a bearer token. Destinations are reference data, and no route returns `import_requested_by`. The route checks are in TC-487.
 - **Account deletion.** `import_requested_by` is set to null.
@@ -454,7 +454,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Malhar — migration SQL, down file and Alembic revision (lead); Jeel — ORM model, `MIGRATION_HEAD`, migration tests. 0 points.
 - **Prerequisites:** IMD-210, IMD-215, this amendment §4.
-- **Files:** §8.1 IMP-721 row; `apps/api/tests/api/test_live_destinations_schema.py` (create).
+- **Files:** §8.1 IMP-721 row; `apps/backend/tests/api/test_live_destinations_schema.py` (create).
 - **Steps:**
   1. Write the SQL of §4.1 with its constraints and indexes, and the down file.
   2. Add revision `0008`.
@@ -472,7 +472,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Het — whole card. 0 points.
 - **Prerequisites:** IMP-721.
-- **Files:** §8.1 IMP-722 row; `apps/api/tests/unit/core/test_any_city_switch.py`, `tests/contract/test_any_city_contract.py` (create).
+- **Files:** §8.1 IMP-722 row; `apps/backend/tests/unit/core/test_any_city_switch.py`, `tests/contract/test_any_city_contract.py` (create).
 - **Steps:**
   1. Add `DEFAULT_OFF` and the token rule (§3.1).
   2. Add the settings of §7.2 and the start-up checks.
@@ -491,7 +491,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Manal — protocols, real adapters, fakes and factory (lead); Junaid — throttle, socket-guard hosts, `livedata-isolation` contract, query-safety tests, and the usage-policy check of §7.3. 0 points.
 - **Prerequisites:** IMP-722.
-- **Files:** §8.1 IMP-723 row; `apps/api/tests/unit/livedata/test_clients.py`, `test_fakes.py`, `test_throttle.py` (create).
+- **Files:** §8.1 IMP-723 row; `apps/backend/tests/unit/livedata/test_clients.py`, `test_fakes.py`, `test_throttle.py` (create).
 - **Steps:**
   1. Write the protocols and the exceptions.
   2. Write the httpx adapters on the ORS conventions, with the User-Agent header.
@@ -514,7 +514,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Jeel — normaliser, dedupe, cap and gate (lead); Malhar — country table, time-zone choice, bbox clipping and the capital fallback. 0 points.
 - **Prerequisites:** IMP-723 (dataclasses).
-- **Files:** `app/livedata/normalise.py`, `app/livedata/countries.py`; `apps/api/tests/unit/livedata/test_normalise.py`, `test_countries.py` (create).
+- **Files:** `app/livedata/normalise.py`, `app/livedata/countries.py`; `apps/backend/tests/unit/livedata/test_normalise.py`, `test_countries.py` (create).
 - **Steps:**
   1. Write the mapping table of §6.3.
   2. Write the field rules.
@@ -536,7 +536,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Het — service, routes, schemas, API-06 filter and trip-create message (lead); Manal — job runner, claim, reaper, repository writes and the import CLI. 0 points.
 - **Prerequisites:** IMP-721 to IMP-724.
-- **Files:** §8.1 IMP-725 row; `apps/api/tests/api/test_live_destinations.py`, `test_live_import_jobs.py` (create).
+- **Files:** §8.1 IMP-725 row; `apps/backend/tests/api/test_live_destinations.py`, `test_live_import_jobs.py` (create).
 - **Steps:**
   1. Write the resolve flow of §6.1, including the search cache and the daily caps.
   2. Write the import job of §6.2, storing through the places service and indexing through the RAG service.
@@ -561,7 +561,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Nidhi — whole card. 0 points.
 - **Prerequisites:** IMP-723, IMP-725.
-- **Files:** §8.1 IMP-726 row; `apps/api/tests/unit/rag/test_live_guides.py`, `tests/api/test_live_guides_index.py` (create).
+- **Files:** §8.1 IMP-726 row; `apps/backend/tests/unit/rag/test_live_guides.py`, `tests/api/test_live_guides_index.py` (create).
 - **Steps:**
   1. Fetch the sections through `GuideSourceProvider`.
   2. Apply the section split and the content-rule dropping.
@@ -582,7 +582,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Manya — whole card. 0 points.
 - **Prerequisites:** IMP-725, IMP-726.
-- **Files:** §8.1 IMP-727 row; `apps/api/tests/unit/generation/test_live_requests.py`, `tests/api/test_live_generation.py` (create).
+- **Files:** §8.1 IMP-727 row; `apps/backend/tests/unit/generation/test_live_requests.py`, `tests/api/test_live_generation.py` (create).
 - **Steps:**
   1. Request-builder tests for live places (null prices, `unavailable` labels, hours unavailable).
   2. MOCK and rule-based generation for a live city.
@@ -601,7 +601,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Manasvi — whole card. 0 points.
 - **Prerequisites:** IMP-722 (any-city contract and web types); IMP-725 for the live run.
-- **Files:** §8.1 IMP-728 row; `apps/web/tests/unit/trips/CitySearch.test.tsx`, `ImportProgress.test.tsx`, `apps/web/tests/unit/lib/flags.default-off.test.ts` (create).
+- **Files:** §8.1 IMP-728 row; `apps/frontend-sample/tests/unit/trips/CitySearch.test.tsx`, `ImportProgress.test.tsx`, `apps/frontend-sample/tests/unit/lib/flags.default-off.test.ts` (create).
 - **Steps:**
   1. Add the `DEFAULT_OFF_FEATURES` token rule.
   2. Add the any-city client and the query hooks (`useCitySearch`, `useResolveCity`, `useImportStatus`).
@@ -620,7 +620,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Krrish — whole card. 0 points.
 - **Prerequisites:** IMP-725 (API-79); IMP-728.
-- **Files:** §8.1 IMP-729 row; `apps/web/tests/unit/labels/TierBadge.test.tsx`, `LiveAttribution.test.tsx`, `apps/web/tests/unit/costs/CostBreakdown.live.test.tsx` (create).
+- **Files:** §8.1 IMP-729 row; `apps/frontend-sample/tests/unit/labels/TierBadge.test.tsx`, `LiveAttribution.test.tsx`, `apps/frontend-sample/tests/unit/costs/CostBreakdown.live.test.tsx` (create).
 - **Steps:** build the §9.2 table and the exact texts of §9.3.
 - **Acceptance:**
   - Live pages show the tier badge, source badges, "Price unknown" and "Hours unknown", the grouped hours warning, the known-costs note and the attribution footer.
@@ -635,7 +635,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Krrish — whole card. 0 points.
 - **Prerequisites:** IMP-725, IMP-728, IMP-729.
-- **Files:** `apps/web/e2e/live-city.spec.ts` (create); `.github/workflows/ci.yml`, `e2e.yml` (modify: one switch-ON job); `docs/test-reports/any-city-switch.md` (create).
+- **Files:** `apps/frontend-sample/e2e/live-city.spec.ts` (create); `.github/workflows/ci.yml`, `e2e.yml` (modify: one switch-ON job); `docs/test-reports/any-city-switch.md` (create).
 - **Steps:**
   1. Spec E2E-10, tagged `@live`: search the fake "Liveton (SAMPLE)" → resolve → progress → trip → generate → itinerary with the "Live data" badge, OSM badges, "Price unknown" and the attribution.
   2. Spec: "Tinyham (SAMPLE)" → not-enough-data with the nearby city.
@@ -653,7 +653,7 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Junaid — whole card. 0 points.
 - **Prerequisites:** IMP-725, IMP-726.
-- **Files:** `apps/api/tests/authz/test_any_city_routes.py` (create); `apps/api/tests/fixtures/injection_corpus.json`, `tests/api/test_injection.py` (add cases); `docs/test-reports/security-any-city.md` (create).
+- **Files:** `apps/backend/tests/authorization/test_any_city_routes.py` (create); `apps/backend/tests/fixtures/injection_corpus.json`, `tests/api/test_injection.py` (add cases); `docs/test-reports/security-any-city.md` (create).
 - **Steps:**
   1. Authz with the switch ON: 401 without a token on API-76 to API-79; reference access for any user; `import_requested_by` never returned; daily cap per user.
   2. Hostile OSM names and wiki paragraphs in the injection corpus.
@@ -669,14 +669,14 @@ Every card has the specification card shape:
 
 - **Owners and parts:** Manya — whole card. 0 points.
 - **Prerequisites:** IMP-727.
-- **Files:** `eval/datasets/trips/live-v1/` (create: cases with unknown prices and hours and OSM-like SAMPLE names, `manifest.json`); `eval/reports/live-v1-*.md` (create); `.github/workflows/ci.yml` (add the MOCK live dataset run).
+- **Files:** `evaluation/datasets/trips/live-v1/` (create: cases with unknown prices and hours and OSM-like SAMPLE names, `manifest.json`); `evaluation/reports/live-v1-*.md` (create); `.github/workflows/ci.yml` (add the MOCK live dataset run).
 - **Steps:**
   1. Build the dataset (6 to 10 cases); `trips/v1` is never edited.
   2. Run MOCK and RULE_BASED.
   3. Report validity, the hallucinated-place rate (0 by construction, measured), the unknown-price share, citation coverage and latency.
   4. Compare with `trips/v1` ("cut if late").
   5. One GEMINI run for v4 only if quota allows (IMD-195, rule 16).
-- **Acceptance:** the report is committed with its run metadata; every number comes from `eval/results/` or `eval/reports/`.
+- **Acceptance:** the report is committed with its run metadata; every number comes from `evaluation/results/` or `evaluation/reports/`.
 - **Tests:** TC-489 — `make eval PROVIDER=MOCK DATASET=trips/live-v1`.
 - **Evidence:** the report.
 
@@ -770,109 +770,109 @@ Every card has the specification card shape:
 
 A read-only survey of the code at `c23d78b`, made for this amendment. Each row is one assumption. "Required change" states the decision of this amendment where it differs from the obvious change. Owner and batch come from the cards of §12. Test files are listed only where a test pins behaviour. Literal counts of `ahmedabad|INR|Asia/Kolkata|sampleton` in tests and data are context only:
 
-- api/tests/unit 58, api/tests/api 450, api/tests/authz 3, api/tests/fixtures 1;
+- api/tests/unit 58, api/tests/api 450, api/tests/authorization 3, api/tests/fixtures 1;
 - web/tests 62, web/e2e 25;
 - eval 68;
 - data/fixtures 17, data/places 159, data/guides 60;
 - infra 1, Makefile 2.
 
-App code has no destination literal except example texts ("such as INR") in `apps/api/app/auth/service.py:67` and `apps/web/components/profile/ProfileForm.tsx:41,166`, and the guide gate's currency-code pattern (`apps/api/app/rag/guides.py:33`).
+App code has no destination literal except example texts ("such as INR") in `apps/backend/app/auth/service.py:67` and `apps/frontend-sample/components/profile/ProfileForm.tsx:41,166`, and the guide gate's currency-code pattern (`apps/backend/app/rag/guides.py:33`).
 
 | # | file:line | Assumption today | Required change | Owner | Batch |
 | --- | --- | --- | --- | --- | --- |
-| 1 | apps/api/app/places/seed.py:3-4; app/places/service.py:4-6 | The reference tables have one writer: the file-based seed (plus `ensure_data_source` for guides) | The live import must live in the places module (MOD-B04) and reuse `import_pipeline.prepare/load` with an in-memory `Prepared` built from Overpass rows; other modules call places service only | Het (IMP-725) | C1 |
-| 2 | apps/api/app/places/import_pipeline.py:212-250 | Destination facts (timezone, currency, bbox, min_usable_places) come only from `destination.json` | A resolve step builds the destination row from Nominatim plus the country table; `min_usable_places` becomes a code constant or setting for live | Het (IMP-725) | C1 |
-| 3 | (none) — grep finds no country table in apps/api/app | No country→currency/time-zone data exists | Add a pure module (e.g. `app/places/countries.py`) mapping ISO 3166 → ISO 4217 and IANA zone; add it to the import-linter pure-domain list | Malhar (IMP-724) | C1 |
-| 4 | apps/api/migrations/sql/0002_reference_data.sql:13 + app/validation/rules.py:257 | One IANA time zone per destination, always valid | Multi-zone countries (US, CA, MX, BR, RU, AU, ID, KZ…) take the zone of the nearest `zone1970.tab` representative point (IMD-216); `ZoneInfo()` must never receive an invalid name | Malhar (IMP-724) | C1 |
-| 5 | infra/aws/services/api.staging.json.tmpl:42; apps/api/scripts/release.sh:13-16 | Staging data arrives only by `SEED_DIRS` (Ahmedabad) at release | The "pre-imported live cities" of IMD-215 need an import CLI (e.g. `python -m app.places.live_import <query>`) that the release task or operator can run, idempotent per OSM id | Manal (IMP-725) | C1 |
-| 6 | apps/api/app/places/import_pipeline.py:98,337-345 | `is_sample` is the only tier flag; SAMPLE is refused outside local/test | Add the `data_tier` (curated/live) column and set it on load; live import never sets `is_sample` | Het (IMP-725) | C1 |
-| 7 | apps/api/migrations/sql/0002_reference_data.sql:6-26 | No `data_tier`, provider, external_ref, imported_at, expires_at or import status on destinations | Migration 0008 adds the columns of §4.1 to `destinations` (no new table), with the ORM in the same change | Malhar (IMP-721) | C1 |
-| 8 | apps/api/migrations/sql/0002_reference_data.sql:8-9 | Slugs are hand-made ASCII kebab-case, unique | Live slugs need transliteration (e.g. "München", "東京") plus a collision suffix (OSM relation id); the slug also feeds `rag_documents.doc_key` | Het (IMP-725) | C1 |
-| 9 | apps/api/migrations/sql/0002_reference_data.sql:15-20,25 | Centre and bbox are curated, small and valid (min<max) | Validate and **cap** the Nominatim bbox (admin areas can span hundreds of km); handle point-like boxes | Malhar (IMP-724) | C1 |
-| 10 | apps/api/migrations/sql/0002_reference_data.sql:31-32 | `source_type` has `osm_import` but no MediaWiki type | No CHECK change: Wikivoyage and Wikipedia sources use `source_type = other` (§6.5) | Malhar (IMP-721) | C1 |
-| 11 | apps/api/migrations/sql/0002_reference_data.sql:44,79-80 | `(source_id, external_ref)` is unique across **all** destinations | No index change: live `external_ref` = `<destination external_ref>:<n|w|r><id>` (§6.3) | Jeel (IMP-724) | C1 |
-| 12 | apps/api/migrations/sql/0002_reference_data.sql:47-49; app/places/quality_gate.py:287-292 | Category and tags are the curated vocabulary; the gate rejects others | The OSM tag→category/tag mapping must emit vocabulary values only; unmapped elements are dropped and counted in the import report | Jeel (IMP-724) | C1 |
-| 13 | apps/api/migrations/sql/0002_reference_data.sql:55; app/places/quality_gate.py:256,294-297 | `typical_duration_min` NOT NULL 15-480, typed by a curator | Category default durations of §6.3; the live tier hint says visit lengths are typical values | Jeel (IMP-724) | C1 |
-| 14 | apps/api/migrations/sql/0002_reference_data.sql:51 | `description` is "curated, human-written" | Live places leave description NULL (or the OSM `description` tag verbatim); never Wikipedia text or model text | Jeel (IMP-724) | C1 |
-| 15 | apps/api/migrations/sql/0002_reference_data.sql:61-63,84-100 | Hours rows are curated or estimated, with hours_label set | C-lite stores no hours for live places: no rows, `hours_label = unavailable`; `opening_hours` parsing is cut (§1.2) | Jeel (IMP-724) | C1 |
-| 16 | apps/api/migrations/sql/0003_accounts_trips.sql:21,61; 0004_ai_and_plan.sql:72 | Destinations and places are never removed (FK ON DELETE RESTRICT) | Live refresh or expiry must deactivate (`is_active=false`, as `import_pipeline.py:578-582`), never delete | Manal (IMP-725) | C1 |
-| 17 | apps/api/app/core/health.py:34 | `MIGRATION_HEAD = "0007"` | Bump to "0008" in the migration PR, or readiness reports `degraded` | Jeel (IMP-721) | C1 |
-| 18 | apps/api/migrations/sql/0004_ai_and_plan.sql:6-47 | The only job table is trip-scoped `ai_generations` | Import state lives on `destinations` (§4.1); no new job table, so the drift test code is unchanged | Malhar (IMP-721) | C1 |
-| 19 | apps/api/app/generation/jobs.py:28,34 | One module-level semaphore of 2 slots | Import jobs get their own semaphore so a slow Overpass import never blocks generations | Manal (IMP-725) | C1 |
-| 20 | apps/api/app/generation/jobs.py:29-30 | 120 s pipeline timeout, 150 s staleness | Separate import timeout and staleness (Nominatim 1 req/s + Overpass + MediaWiki), set as constants | Manal (IMP-725) | C1 |
-| 21 | apps/api/app/generation/jobs.py:88-114; app/main.py:57 | The reaper only fails stale `ai_generations` | Add an import-row round (restart leaves imports `running`) or a second reaper task in the lifespan | Manal (IMP-725) | C1 |
-| 22 | apps/api/app/generation/jobs.py:1-2; app/core/rate_limit.py:1 | One API process (IMD-12) | Claim by conditional UPDATE plus `ux_destinations_provider_ref`; the limiter is per process, one API task (IMD-12) (§6.2) | Manal (IMP-725) | C1 |
-| 23 | apps/api/app/routing/client.py:22,43-99 | Only ORS has an HTTP client | New `client` modules for Nominatim, Overpass and MediaWiki on the ORS pattern (URL constant, settings timeout, one attempt, domain exception, `lru_cache` singleton, no body in logs, identifying User-Agent header) | Manal (IMP-723) | C1 |
-| 24 | apps/api/app/routing/service.py:41-78 | Cache-then-call-then-fallback exists only for routes | GeocodingService: geocode cache → Nominatim → typed "not found / ambiguous" result; the import service drives Overpass with the breaker | Manal (IMP-723) | C1 |
-| 25 | apps/api/app/ai/factory.py:55-100 | The real/fake switch exists only for ModelProvider | Factory for live-data providers chosen by a setting (FAKE default in local/test, as `AI_PROVIDER=MOCK`), with a FastAPI dependency tests can override | Manal (IMP-723) | C1 |
-| 26 | apps/api/.importlinter (vendor-adapters contract) | `app.*.providers.mock` (wildcard) is protected; only `app.ai.factory` may import it | A fake at `app/places/providers/mock.py` would match the wildcard and fail `make imports`: name it `fake.py` or use another package name | Junaid (IMP-723) | C1 |
-| 27 | apps/api/.importlinter (routing-isolation, pure-domain) | httpx isolation covers only `app.routing` | Add a "live-data isolation" contract (httpx only in the new client modules) and list the normaliser/dedupe/country modules under pure-domain | Junaid (IMP-723) | C1 |
-| 28 | apps/api/app/ai/breaker.py:29-65 | The breaker is used only for generation | Reuse `CircuitBreaker` for Overpass/Nominatim (an open breaker makes import fail fast with a clear status) | Manal (IMP-723) | C1 |
-| 29 | apps/api/app/core/flags.py:10-20 | A disable list only; empty = all ON | Default-off token `!any_city_mode` in the existing variables (§3.1) | Het (IMP-722) | C1 |
-| 30 | apps/api/app/core/config.py:52; tests/unit/core/test_config.py:55 | The `features_disabled` default is "" and a test pins it | Settings default unchanged; the rule lives in `flags.py` (§3.1) | Het (IMP-722) | C1 |
-| 31 | apps/api/app/core/config.py:86-88,124-173 | `WIKI_USER_AGENT` exists but is unchecked; no Nominatim/Overpass settings | Settings of §7.2; start-up refuses FAKE, or LIVE with an empty or placeholder `WIKI_USER_AGENT`, in staging or production with the switch ON (TC-462) | Het (IMP-722) | C1 |
-| 32 | apps/api/app/places/router.py:29-35 | Only API-06 list; no read-one, search, resolve or import-status route | API-76 to API-79 in `places/live_router.py`, mounted only when the switch is ON (§3.3, §5) | Het (IMP-725) | C1 |
-| 33 | apps/api/app/places/service.py:26-28; app/places/repository.py:22-28 | API-06 lists every active destination (a few curated ones) | API-06 lists `data_tier = curated` only, shape unchanged (§5) | Het (IMP-725) | C1 |
-| 34 | apps/api/app/trips/domain.py:180-190; app/trips/service.py:124-135 | Trip create checks the id against all active destinations and lists them all in the error | A live destination is active only after a completed import; the 422 message lists curated destinations only (§5) | Het (IMP-725) | C1 |
-| 35 | apps/api/app/trips/domain.py:126-143 | IMD-128 budget currency = destination currency, from curated JSON | Holds unchanged; the resolve response must return the currency from the country table before the trip form submits | Het (IMP-725) | C1 |
-| 36 | apps/api/app/places/service.py:67-69 | API-16 answers 404 for an inactive destination | Keep a live destination inactive until import plus gate succeed; the web shows progress or "not enough data" instead of the 404 | Het (IMP-725) | C1 |
-| 37 | apps/api/tests/contract/test_openapi_contract.py:101-107 | Paths with `context`, `today`, `weather`, `compare`… are forbidden | Name new paths without those words (e.g. `/destinations/search`, `/destinations/resolve`, `/destinations/{id}/import`) | Het (IMP-725) | C1 |
-| 38 | apps/api/app/core/rate_limit.py:14-53 | Only a per-user, per-minute inbound limiter | Add an outbound limiter (≤1 req/s to Nominatim, polite Overpass spacing) and a per-user daily cap on new imports | Junaid (IMP-723) | C1 |
+| 1 | apps/backend/app/places/seed.py:3-4; app/places/service.py:4-6 | The reference tables have one writer: the file-based seed (plus `ensure_data_source` for guides) | The live import must live in the places module (MOD-B04) and reuse `import_pipeline.prepare/load` with an in-memory `Prepared` built from Overpass rows; other modules call places service only | Het (IMP-725) | C1 |
+| 2 | apps/backend/app/places/import_pipeline.py:212-250 | Destination facts (timezone, currency, bbox, min_usable_places) come only from `destination.json` | A resolve step builds the destination row from Nominatim plus the country table; `min_usable_places` becomes a code constant or setting for live | Het (IMP-725) | C1 |
+| 3 | (none) — grep finds no country table in apps/backend/app | No country→currency/time-zone data exists | Add a pure module (e.g. `app/places/countries.py`) mapping ISO 3166 → ISO 4217 and IANA zone; add it to the import-linter pure-domain list | Malhar (IMP-724) | C1 |
+| 4 | apps/backend/migrations/sql/0002_reference_data.sql:13 + app/validation/rules.py:257 | One IANA time zone per destination, always valid | Multi-zone countries (US, CA, MX, BR, RU, AU, ID, KZ…) take the zone of the nearest `zone1970.tab` representative point (IMD-216); `ZoneInfo()` must never receive an invalid name | Malhar (IMP-724) | C1 |
+| 5 | infrastructure/aws/services/api.staging.json.tmpl:42; apps/backend/scripts/release.sh:13-16 | Staging data arrives only by `SEED_DIRS` (Ahmedabad) at release | The "pre-imported live cities" of IMD-215 need an import CLI (e.g. `python -m app.places.live_import <query>`) that the release task or operator can run, idempotent per OSM id | Manal (IMP-725) | C1 |
+| 6 | apps/backend/app/places/import_pipeline.py:98,337-345 | `is_sample` is the only tier flag; SAMPLE is refused outside local/test | Add the `data_tier` (curated/live) column and set it on load; live import never sets `is_sample` | Het (IMP-725) | C1 |
+| 7 | apps/backend/migrations/sql/0002_reference_data.sql:6-26 | No `data_tier`, provider, external_ref, imported_at, expires_at or import status on destinations | Migration 0008 adds the columns of §4.1 to `destinations` (no new table), with the ORM in the same change | Malhar (IMP-721) | C1 |
+| 8 | apps/backend/migrations/sql/0002_reference_data.sql:8-9 | Slugs are hand-made ASCII kebab-case, unique | Live slugs need transliteration (e.g. "München", "東京") plus a collision suffix (OSM relation id); the slug also feeds `rag_documents.doc_key` | Het (IMP-725) | C1 |
+| 9 | apps/backend/migrations/sql/0002_reference_data.sql:15-20,25 | Centre and bbox are curated, small and valid (min<max) | Validate and **cap** the Nominatim bbox (admin areas can span hundreds of km); handle point-like boxes | Malhar (IMP-724) | C1 |
+| 10 | apps/backend/migrations/sql/0002_reference_data.sql:31-32 | `source_type` has `osm_import` but no MediaWiki type | No CHECK change: Wikivoyage and Wikipedia sources use `source_type = other` (§6.5) | Malhar (IMP-721) | C1 |
+| 11 | apps/backend/migrations/sql/0002_reference_data.sql:44,79-80 | `(source_id, external_ref)` is unique across **all** destinations | No index change: live `external_ref` = `<destination external_ref>:<n|w|r><id>` (§6.3) | Jeel (IMP-724) | C1 |
+| 12 | apps/backend/migrations/sql/0002_reference_data.sql:47-49; app/places/quality_gate.py:287-292 | Category and tags are the curated vocabulary; the gate rejects others | The OSM tag→category/tag mapping must emit vocabulary values only; unmapped elements are dropped and counted in the import report | Jeel (IMP-724) | C1 |
+| 13 | apps/backend/migrations/sql/0002_reference_data.sql:55; app/places/quality_gate.py:256,294-297 | `typical_duration_min` NOT NULL 15-480, typed by a curator | Category default durations of §6.3; the live tier hint says visit lengths are typical values | Jeel (IMP-724) | C1 |
+| 14 | apps/backend/migrations/sql/0002_reference_data.sql:51 | `description` is "curated, human-written" | Live places leave description NULL (or the OSM `description` tag verbatim); never Wikipedia text or model text | Jeel (IMP-724) | C1 |
+| 15 | apps/backend/migrations/sql/0002_reference_data.sql:61-63,84-100 | Hours rows are curated or estimated, with hours_label set | C-lite stores no hours for live places: no rows, `hours_label = unavailable`; `opening_hours` parsing is cut (§1.2) | Jeel (IMP-724) | C1 |
+| 16 | apps/backend/migrations/sql/0003_accounts_trips.sql:21,61; 0004_ai_and_plan.sql:72 | Destinations and places are never removed (FK ON DELETE RESTRICT) | Live refresh or expiry must deactivate (`is_active=false`, as `import_pipeline.py:578-582`), never delete | Manal (IMP-725) | C1 |
+| 17 | apps/backend/app/core/health.py:34 | `MIGRATION_HEAD = "0007"` | Bump to "0008" in the migration PR, or readiness reports `degraded` | Jeel (IMP-721) | C1 |
+| 18 | apps/backend/migrations/sql/0004_ai_and_plan.sql:6-47 | The only job table is trip-scoped `ai_generations` | Import state lives on `destinations` (§4.1); no new job table, so the drift test code is unchanged | Malhar (IMP-721) | C1 |
+| 19 | apps/backend/app/generation/jobs.py:28,34 | One module-level semaphore of 2 slots | Import jobs get their own semaphore so a slow Overpass import never blocks generations | Manal (IMP-725) | C1 |
+| 20 | apps/backend/app/generation/jobs.py:29-30 | 120 s pipeline timeout, 150 s staleness | Separate import timeout and staleness (Nominatim 1 req/s + Overpass + MediaWiki), set as constants | Manal (IMP-725) | C1 |
+| 21 | apps/backend/app/generation/jobs.py:88-114; app/main.py:57 | The reaper only fails stale `ai_generations` | Add an import-row round (restart leaves imports `running`) or a second reaper task in the lifespan | Manal (IMP-725) | C1 |
+| 22 | apps/backend/app/generation/jobs.py:1-2; app/core/rate_limit.py:1 | One API process (IMD-12) | Claim by conditional UPDATE plus `ux_destinations_provider_ref`; the limiter is per process, one API task (IMD-12) (§6.2) | Manal (IMP-725) | C1 |
+| 23 | apps/backend/app/routing/client.py:22,43-99 | Only ORS has an HTTP client | New `client` modules for Nominatim, Overpass and MediaWiki on the ORS pattern (URL constant, settings timeout, one attempt, domain exception, `lru_cache` singleton, no body in logs, identifying User-Agent header) | Manal (IMP-723) | C1 |
+| 24 | apps/backend/app/routing/service.py:41-78 | Cache-then-call-then-fallback exists only for routes | GeocodingService: geocode cache → Nominatim → typed "not found / ambiguous" result; the import service drives Overpass with the breaker | Manal (IMP-723) | C1 |
+| 25 | apps/backend/app/ai/factory.py:55-100 | The real/fake switch exists only for ModelProvider | Factory for live-data providers chosen by a setting (FAKE default in local/test, as `AI_PROVIDER=MOCK`), with a FastAPI dependency tests can override | Manal (IMP-723) | C1 |
+| 26 | apps/backend/.importlinter (vendor-adapters contract) | `app.*.providers.mock` (wildcard) is protected; only `app.ai.factory` may import it | A fake at `app/places/providers/mock.py` would match the wildcard and fail `make imports`: name it `fake.py` or use another package name | Junaid (IMP-723) | C1 |
+| 27 | apps/backend/.importlinter (routing-isolation, pure-domain) | httpx isolation covers only `app.routing` | Add a "live-data isolation" contract (httpx only in the new client modules) and list the normaliser/dedupe/country modules under pure-domain | Junaid (IMP-723) | C1 |
+| 28 | apps/backend/app/ai/breaker.py:29-65 | The breaker is used only for generation | Reuse `CircuitBreaker` for Overpass/Nominatim (an open breaker makes import fail fast with a clear status) | Manal (IMP-723) | C1 |
+| 29 | apps/backend/app/core/flags.py:10-20 | A disable list only; empty = all ON | Default-off token `!any_city_mode` in the existing variables (§3.1) | Het (IMP-722) | C1 |
+| 30 | apps/backend/app/core/config.py:52; tests/unit/core/test_config.py:55 | The `features_disabled` default is "" and a test pins it | Settings default unchanged; the rule lives in `flags.py` (§3.1) | Het (IMP-722) | C1 |
+| 31 | apps/backend/app/core/config.py:86-88,124-173 | `WIKI_USER_AGENT` exists but is unchecked; no Nominatim/Overpass settings | Settings of §7.2; start-up refuses FAKE, or LIVE with an empty or placeholder `WIKI_USER_AGENT`, in staging or production with the switch ON (TC-462) | Het (IMP-722) | C1 |
+| 32 | apps/backend/app/places/router.py:29-35 | Only API-06 list; no read-one, search, resolve or import-status route | API-76 to API-79 in `places/live_router.py`, mounted only when the switch is ON (§3.3, §5) | Het (IMP-725) | C1 |
+| 33 | apps/backend/app/places/service.py:26-28; app/places/repository.py:22-28 | API-06 lists every active destination (a few curated ones) | API-06 lists `data_tier = curated` only, shape unchanged (§5) | Het (IMP-725) | C1 |
+| 34 | apps/backend/app/trips/domain.py:180-190; app/trips/service.py:124-135 | Trip create checks the id against all active destinations and lists them all in the error | A live destination is active only after a completed import; the 422 message lists curated destinations only (§5) | Het (IMP-725) | C1 |
+| 35 | apps/backend/app/trips/domain.py:126-143 | IMD-128 budget currency = destination currency, from curated JSON | Holds unchanged; the resolve response must return the currency from the country table before the trip form submits | Het (IMP-725) | C1 |
+| 36 | apps/backend/app/places/service.py:67-69 | API-16 answers 404 for an inactive destination | Keep a live destination inactive until import plus gate succeed; the web shows progress or "not enough data" instead of the 404 | Het (IMP-725) | C1 |
+| 37 | apps/backend/tests/contract/test_openapi_contract.py:101-107 | Paths with `context`, `today`, `weather`, `compare`… are forbidden | Name new paths without those words (e.g. `/destinations/search`, `/destinations/resolve`, `/destinations/{id}/import`) | Het (IMP-725) | C1 |
+| 38 | apps/backend/app/core/rate_limit.py:14-53 | Only a per-user, per-minute inbound limiter | Add an outbound limiter (≤1 req/s to Nominatim, polite Overpass spacing) and a per-user daily cap on new imports | Junaid (IMP-723) | C1 |
 | 39 | (new) Overpass query builder | No user text reaches an external query language today | Build Overpass QL only from the numeric bbox and a fixed tag list, never from the user's city text; the geocode query is URL-encoded | Junaid (IMP-723) | C1 |
-| 40 | apps/api/migrations/sql/0005_mvp_security.sql:24-44,73-76; 0007_rag_store.sql:62-65 | Every table has RLS on and browser roles revoked | No new table, so no new RLS statement; `destinations` keeps its RLS and grants (§4.1) | Malhar (IMP-721) | C1 |
-| 41 | apps/api/app/places/schemas.py:45-75 | The Destination response has `is_sample`, no tier, attribution or import state | API-06 shape unchanged (TC-069); tier and attribution come from the new API-79 (§5) | Het (IMP-725) | C1 |
-| 42 | apps/api/app/trips/schemas.py:50-55 | `TripDestination` carries `is_sample` only | `TripDestination` unchanged; the web reads the tier from API-79 (§5, §9.2) | Het (IMP-725) | C1 |
-| 43 | apps/api/app/places/schemas.py:128-129 | `Category(row.category)` / `Tag(tag)` never fail (curated data) | Unknown values would raise → 500; the normaliser and gate guarantee vocabulary values (add a unit test) | Jeel (IMP-724) | C1 |
-| 44 | apps/api/app/places/vocabulary.py:41-80 | The tag vocabulary comes from the SAMPLE fixture plus pricing tags | The OSM mapping is limited to these tags; adding tags changes the OpenAPI enum (regenerate the contract and web types) | Jeel (IMP-724) | C1 |
-| 45 | apps/api/app/places/schemas.py:153-159 | `PlaceSource.source_type` Literal mirrors the 0002 CHECK | Keep in step with finding 10 if a new source type is added | Malhar (IMP-721) | C1 |
-| 46 | apps/api/app/validation/rules.py:245-305 | `HOURS_UNVERIFIED` (info) per item is rare with curated hours | For live plans every item gets one, so consider one aggregated message per day or tier-level copy in the UI (severity stays info, so no repair) | Krrish (IMP-729) | C2 |
-| 47 | apps/api/app/validation/rules.py:334-381 | `COST_INCOMPLETE` is occasional | For live plans it is always raised; the message must read "prices unknown" for live data, and the item references stay | Krrish (IMP-729) | C2 |
-| 48 | apps/api/app/budget/engine.py:13-14,214-219 | B6: a missing price counts 0; status from the priced total | Engine unchanged; the web shows "Known costs only" and "covers known costs only" on the live tier (§6.6, §9.2) | Krrish (IMP-729) | C2 |
-| 49 | apps/api/app/budget/engine.py:128-133; app/schemas/common.py:22-24 | Minor unit = 1/100; Money has two decimals (IMD-05) | The country table gives every country its ISO 4217 currency; money stays two decimals (IMD-05), so zero-decimal currencies show `.00` and three-decimal ones are rounded to two (IMD-216) | Malhar (IMP-724) | C1 |
-| 50 | apps/api/app/budget/engine.py:147-151 | Prices come only from curated `price_*` columns | The normaliser never turns OSM `fee`/`charge` text into prices (PR-02): price fields stay NULL with label `unavailable` | Jeel (IMP-724) | C1 |
-| 51 | apps/api/app/generation/fallback_planner.py:37,72,111-145 | Lunch slots need `food` places; durations are curated | The OSM mapping must give `food` (restaurant, cafe, fast_food…) and sane default durations, or every day says "No food place found nearby" | Jeel (IMP-724) | C1 |
-| 52 | apps/api/app/generation/fallback_planner.py:163-166 | Curated cities always have enough places | `NoPlanError` when nothing fits: the minimum-places gate must make sure a live city survives the hard filters for typical trips | Jeel (IMP-724) | C1 |
-| 53 | apps/api/app/generation/retrieval.py:118; app/trips/preference_mapping.py:122-130 | Curated places mostly have `step_free` set | Warn in the trip form on the live tier; no filter change (§6.6, §9.2) | Krrish (IMP-729) | C2 |
-| 54 | apps/api/app/generation/retrieval.py:94-106; app/generation/ranking.py:183-185 | Most places have prices → the price component matters | Accept the neutral 0.5 and document it on the live tier (§6.6) | Manya (IMP-727) | C2 |
-| 55 | apps/api/app/generation/ranking.py:159-173 | The distance radius is half the curated bbox diagonal | A huge Nominatim bbox flattens the distance score; use the capped bbox (finding 9) | Malhar (IMP-724) | C1 |
-| 56 | apps/api/app/generation/ranking.py:34-36,219-221 | Shortlist 12-40 (8 per day) is always satisfiable | Set the minimum-places gate to at least the 12-place shortlist minimum plus food for meal slots after filters | Jeel (IMP-724) | C1 |
-| 57 | apps/api/app/places/repository.py:233-249 | `candidates` loads every active place (curated ≈ dozens) | A large Overpass city could store thousands: cap at import (rank by tag richness or popularity) to keep generation and RAG bounded | Jeel (IMP-724) | C1 |
-| 58 | apps/api/app/ai/prompts/templates/itinerary_generate/v2/system.txt:8 (and v3:8) | "context_passages are reference data from curated sources" | Template v4 with source-neutral wording ("cut if late"); v2 and v3 never edited (§6.7) | Manya (IMP-727) | C2 |
-| 59 | apps/api/app/schemas/ai.py:121-130 | gr-1/gr-2 `TripContext` has no destination name or tier | No gr-3: the tier reaches the model only through source-prefixed passage titles (§6.7) | Manya (IMP-727) | C2 |
-| 60 | apps/api/app/core/config.py:73; infra/aws/services/api.staging.json.tmpl:35; app/ai/factory.py:115-124 | One `PROMPT_TEMPLATE_VERSION` per process, checked at start-up | One process-wide version: v4 covers both tiers; activation only through IMD-195 (§6.7) | Manya (IMP-727) | C2 |
-| 61 | apps/api/app/rag/service.py:115-118,121-148 | Guides are read only from `data/guides/<slug>` (or the fixture) files | MediaWiki ingestion needs a non-file source: build `Guide` objects in memory and write them through the same `_write` path | Nidhi (IMP-726) | C2 |
-| 62 | apps/api/app/rag/service.py:196-211 | `deactivate_missing(keys)` deactivates anything not in this run's files | Any index run over a live destination deactivates its DB-ingested guides; exclude live destinations or include their stored keys | Nidhi (IMP-726) | C2 |
-| 63 | apps/api/app/rag/service.py:238-261; apps/api/scripts/release.sh:18-25 | `index()` covers all active destinations; the release runs `--strict` | Every deploy would re-index and re-embed every live city; restrict release indexing to `data_tier='curated'` and index live cities inside the import job | Nidhi (IMP-726) | C2 |
-| 64 | apps/api/app/rag/guides.py:33-46 | Guide text is team-written, so price/clock/hours patterns are rare | Wikivoyage "Eat/Sleep/Get around" sections hit `currency_amount`, `clock_time_range` and hours phrases: drop those sections or paragraphs before chunking; never strict-fail a live import | Nidhi (IMP-726) | C2 |
-| 65 | apps/api/app/rag/guides.py:16-27,110-131 | Front matter written by a member (title, source_name, source_type, url, licence, attribution for CC BY, retrieved_on, curated_by) | Synthesise the fields for MediaWiki pages: `licence="CC BY-SA 4.0"`, attribution naming the contributors and page URL, `retrieved_on`, and `curated_by` marked "not checked by the team" | Nidhi (IMP-726) | C2 |
-| 66 | apps/api/app/rag/guides.py:200-212 | One licence and attribution text per source name | Keep one generic attribution per wiki source (`Wikivoyage`, `Wikipedia`) and put the page URL per document | Nidhi (IMP-726) | C2 |
-| 67 | apps/api/app/rag/constants.py:16-17 | Guides are 300-6,000 characters | Wikivoyage articles exceed 6,000: split per section into several documents, with `doc_key` `guide:<slug>/<wiki>-<pageid>-<section>` (unique, `0007_rag_store.sql:17-18`) | Nidhi (IMP-726) | C2 |
-| 68 | apps/api/app/rag/service.py:301-323 | Lexical fallback returns **no** guide passages | Lexical guide passages in `rag/repository.py` are "cut if late" (§6.5) | Nidhi (IMP-726) | C2 |
-| 69 | apps/api/migrations/sql/0007_rag_store.sql:51; rag/constants.py:5 | Exact cosine search, the corpus kept under 5,000 chunks (IMD-107) | At most 400 chunks per live destination and expiry-first deactivation above 5,000 active chunks; no ANN index (§6.5) | Nidhi (IMP-726) | C2 |
-| 70 | apps/web/lib/flags.ts:7-28,44-50 | Typed disable list; empty enables all | Add `DEFAULT_OFF_FEATURES=["any_city_mode"]` outside `FEATURE_NAMES` (keeps `flags.test.ts:28-32` and `playwright.config.ts:19` unchanged) with the `!any_city_mode` token | Manasvi (IMP-728) | C2 |
-| 71 | apps/web/components/trips/TripDetailsStep.tsx:66,140-153 | Destination is a `<select>` over API-06 | Keep the select; add the switch-ON search field below it (§9.1) | Manasvi (IMP-728) | C2 |
-| 72 | apps/web/components/trips/TripDetailsStep.tsx:79-86,120-121,294-303 | Currency auto-set from the destination; only a SAMPLE hint | Use the resolve response currency; add a tier hint ("Live data: not checked by our team") | Manasvi (IMP-728) | C2 |
-| 73 | apps/web/components/trips/PlacesStep.tsx:38 | The must-visit picker searches API-16 right away | Block or disable the step until the import completes (API-16 is 404 while inactive) | Manasvi (IMP-728) | C2 |
-| 74 | apps/web/lib/api/queries.ts:75-80,142,148-172 | `useDestinations` only; polling exists for generations | `useCitySearch`, `useResolveCity`, `useImportStatus` through the any-city client (§9.1) | Manasvi (IMP-728) | C2 |
-| 75 | apps/web/app/(app)/trips/[tripId]/explore/page.tsx:34-36,40-46,93-97 | Notice only for SAMPLE or `estimate` labels | Live places (labels `unavailable`, `imported_osm`) get no notice: add a tier banner plus ODbL attribution from `data_tier` | Krrish (IMP-729) | C2 |
-| 76 | apps/web/components/labels/SourceBadge.tsx:7-18; components/places/PlaceCard.tsx:31-45,113 | Labels are Curated / Estimate / Unavailable | Add a tier badge (Curated / Live) and "Price unknown" / "Hours unknown" wording for live (A2 copy) | Krrish (IMP-729) | C2 |
-| 77 | apps/web/app/(public)/page.tsx:43-45 | Landing copy: "Plans are drafts built from curated sample data" | Tier-neutral copy (or switch-dependent) when any-city is ON | Krrish (IMP-729) | C2 |
-| 78 | apps/web/components/map/MapPanel.tsx:30,94-97 | Attribution covers the OSM *tiles* only | ODbL attribution for live *place data* must also show on explore and itinerary (not only inside the map) | Krrish (IMP-729) | C2 |
-| 79 | apps/web/app/(app)/trips/[tripId]/costs/page.tsx:44-73; components/costs/CostBreakdown.tsx:100-103 | Planning total plus "Some costs are unavailable" | With every price unknown, show an explicit "Prices unknown for live places" state and per-item chips rather than a near-zero estimate | Krrish (IMP-729) | C2 |
-| 80 | apps/api/tests/conftest.py:27-33 | The socket guard blocks only Gemini and ORS | Add the four hosts of §11 to `PROVIDER_HOSTS` | Junaid (IMP-723) | C1 |
-| 81 | apps/api/tests/api/test_schema_drift.py:39,88 | Fixed table set (MVP + RAG) | No new table: the drift test passes with unchanged code (§3.3) | Jeel (IMP-721) | C1 |
-| 82 | apps/api/tests/contract/test_openapi_contract.py:89,93,98-100 | Exactly 36 MVP endpoints, no other path | The any-city router is mounted only when the switch is ON; ON counterparts in `test_any_city_contract.py` (§3.4) | Het (IMP-722) | C1 |
-| 83 | apps/api/tests/authz/route_matrix.py:97-179,212-219 | Every implemented /api/v1 route is in MATRIX or REFERENCE | New `tests/authz/test_any_city_routes.py` with the switch ON; `route_matrix.py` unchanged (§3.4, TC-487) | Junaid (IMP-731) | C3 |
-| 84 | apps/api/tests/api/test_places.py:154-171 | TC-069 pins the exact API-06 field set | API-06 unchanged, so TC-069 is unchanged (§5) | Het (IMP-725) | C1 |
+| 40 | apps/backend/migrations/sql/0005_mvp_security.sql:24-44,73-76; 0007_rag_store.sql:62-65 | Every table has RLS on and browser roles revoked | No new table, so no new RLS statement; `destinations` keeps its RLS and grants (§4.1) | Malhar (IMP-721) | C1 |
+| 41 | apps/backend/app/places/schemas.py:45-75 | The Destination response has `is_sample`, no tier, attribution or import state | API-06 shape unchanged (TC-069); tier and attribution come from the new API-79 (§5) | Het (IMP-725) | C1 |
+| 42 | apps/backend/app/trips/schemas.py:50-55 | `TripDestination` carries `is_sample` only | `TripDestination` unchanged; the web reads the tier from API-79 (§5, §9.2) | Het (IMP-725) | C1 |
+| 43 | apps/backend/app/places/schemas.py:128-129 | `Category(row.category)` / `Tag(tag)` never fail (curated data) | Unknown values would raise → 500; the normaliser and gate guarantee vocabulary values (add a unit test) | Jeel (IMP-724) | C1 |
+| 44 | apps/backend/app/places/vocabulary.py:41-80 | The tag vocabulary comes from the SAMPLE fixture plus pricing tags | The OSM mapping is limited to these tags; adding tags changes the OpenAPI enum (regenerate the contract and web types) | Jeel (IMP-724) | C1 |
+| 45 | apps/backend/app/places/schemas.py:153-159 | `PlaceSource.source_type` Literal mirrors the 0002 CHECK | Keep in step with finding 10 if a new source type is added | Malhar (IMP-721) | C1 |
+| 46 | apps/backend/app/validation/rules.py:245-305 | `HOURS_UNVERIFIED` (info) per item is rare with curated hours | For live plans every item gets one, so consider one aggregated message per day or tier-level copy in the UI (severity stays info, so no repair) | Krrish (IMP-729) | C2 |
+| 47 | apps/backend/app/validation/rules.py:334-381 | `COST_INCOMPLETE` is occasional | For live plans it is always raised; the message must read "prices unknown" for live data, and the item references stay | Krrish (IMP-729) | C2 |
+| 48 | apps/backend/app/budget/engine.py:13-14,214-219 | B6: a missing price counts 0; status from the priced total | Engine unchanged; the web shows "Known costs only" and "covers known costs only" on the live tier (§6.6, §9.2) | Krrish (IMP-729) | C2 |
+| 49 | apps/backend/app/budget/engine.py:128-133; app/schemas/common.py:22-24 | Minor unit = 1/100; Money has two decimals (IMD-05) | The country table gives every country its ISO 4217 currency; money stays two decimals (IMD-05), so zero-decimal currencies show `.00` and three-decimal ones are rounded to two (IMD-216) | Malhar (IMP-724) | C1 |
+| 50 | apps/backend/app/budget/engine.py:147-151 | Prices come only from curated `price_*` columns | The normaliser never turns OSM `fee`/`charge` text into prices (PR-02): price fields stay NULL with label `unavailable` | Jeel (IMP-724) | C1 |
+| 51 | apps/backend/app/generation/fallback_planner.py:37,72,111-145 | Lunch slots need `food` places; durations are curated | The OSM mapping must give `food` (restaurant, cafe, fast_food…) and sane default durations, or every day says "No food place found nearby" | Jeel (IMP-724) | C1 |
+| 52 | apps/backend/app/generation/fallback_planner.py:163-166 | Curated cities always have enough places | `NoPlanError` when nothing fits: the minimum-places gate must make sure a live city survives the hard filters for typical trips | Jeel (IMP-724) | C1 |
+| 53 | apps/backend/app/generation/retrieval.py:118; app/trips/preference_mapping.py:122-130 | Curated places mostly have `step_free` set | Warn in the trip form on the live tier; no filter change (§6.6, §9.2) | Krrish (IMP-729) | C2 |
+| 54 | apps/backend/app/generation/retrieval.py:94-106; app/generation/ranking.py:183-185 | Most places have prices → the price component matters | Accept the neutral 0.5 and document it on the live tier (§6.6) | Manya (IMP-727) | C2 |
+| 55 | apps/backend/app/generation/ranking.py:159-173 | The distance radius is half the curated bbox diagonal | A huge Nominatim bbox flattens the distance score; use the capped bbox (finding 9) | Malhar (IMP-724) | C1 |
+| 56 | apps/backend/app/generation/ranking.py:34-36,219-221 | Shortlist 12-40 (8 per day) is always satisfiable | Set the minimum-places gate to at least the 12-place shortlist minimum plus food for meal slots after filters | Jeel (IMP-724) | C1 |
+| 57 | apps/backend/app/places/repository.py:233-249 | `candidates` loads every active place (curated ≈ dozens) | A large Overpass city could store thousands: cap at import (rank by tag richness or popularity) to keep generation and RAG bounded | Jeel (IMP-724) | C1 |
+| 58 | apps/backend/app/ai/prompts/templates/itinerary_generate/v2/system.txt:8 (and v3:8) | "context_passages are reference data from curated sources" | Template v4 with source-neutral wording ("cut if late"); v2 and v3 never edited (§6.7) | Manya (IMP-727) | C2 |
+| 59 | apps/backend/app/schemas/ai.py:121-130 | gr-1/gr-2 `TripContext` has no destination name or tier | No gr-3: the tier reaches the model only through source-prefixed passage titles (§6.7) | Manya (IMP-727) | C2 |
+| 60 | apps/backend/app/core/config.py:73; infrastructure/aws/services/api.staging.json.tmpl:35; app/ai/factory.py:115-124 | One `PROMPT_TEMPLATE_VERSION` per process, checked at start-up | One process-wide version: v4 covers both tiers; activation only through IMD-195 (§6.7) | Manya (IMP-727) | C2 |
+| 61 | apps/backend/app/rag/service.py:115-118,121-148 | Guides are read only from `data/guides/<slug>` (or the fixture) files | MediaWiki ingestion needs a non-file source: build `Guide` objects in memory and write them through the same `_write` path | Nidhi (IMP-726) | C2 |
+| 62 | apps/backend/app/rag/service.py:196-211 | `deactivate_missing(keys)` deactivates anything not in this run's files | Any index run over a live destination deactivates its DB-ingested guides; exclude live destinations or include their stored keys | Nidhi (IMP-726) | C2 |
+| 63 | apps/backend/app/rag/service.py:238-261; apps/backend/scripts/release.sh:18-25 | `index()` covers all active destinations; the release runs `--strict` | Every deploy would re-index and re-embed every live city; restrict release indexing to `data_tier='curated'` and index live cities inside the import job | Nidhi (IMP-726) | C2 |
+| 64 | apps/backend/app/rag/guides.py:33-46 | Guide text is team-written, so price/clock/hours patterns are rare | Wikivoyage "Eat/Sleep/Get around" sections hit `currency_amount`, `clock_time_range` and hours phrases: drop those sections or paragraphs before chunking; never strict-fail a live import | Nidhi (IMP-726) | C2 |
+| 65 | apps/backend/app/rag/guides.py:16-27,110-131 | Front matter written by a member (title, source_name, source_type, url, licence, attribution for CC BY, retrieved_on, curated_by) | Synthesise the fields for MediaWiki pages: `licence="CC BY-SA 4.0"`, attribution naming the contributors and page URL, `retrieved_on`, and `curated_by` marked "not checked by the team" | Nidhi (IMP-726) | C2 |
+| 66 | apps/backend/app/rag/guides.py:200-212 | One licence and attribution text per source name | Keep one generic attribution per wiki source (`Wikivoyage`, `Wikipedia`) and put the page URL per document | Nidhi (IMP-726) | C2 |
+| 67 | apps/backend/app/rag/constants.py:16-17 | Guides are 300-6,000 characters | Wikivoyage articles exceed 6,000: split per section into several documents, with `doc_key` `guide:<slug>/<wiki>-<pageid>-<section>` (unique, `0007_rag_store.sql:17-18`) | Nidhi (IMP-726) | C2 |
+| 68 | apps/backend/app/rag/service.py:301-323 | Lexical fallback returns **no** guide passages | Lexical guide passages in `rag/repository.py` are "cut if late" (§6.5) | Nidhi (IMP-726) | C2 |
+| 69 | apps/backend/migrations/sql/0007_rag_store.sql:51; rag/constants.py:5 | Exact cosine search, the corpus kept under 5,000 chunks (IMD-107) | At most 400 chunks per live destination and expiry-first deactivation above 5,000 active chunks; no ANN index (§6.5) | Nidhi (IMP-726) | C2 |
+| 70 | apps/frontend-sample/lib/flags.ts:7-28,44-50 | Typed disable list; empty enables all | Add `DEFAULT_OFF_FEATURES=["any_city_mode"]` outside `FEATURE_NAMES` (keeps `flags.test.ts:28-32` and `playwright.config.ts:19` unchanged) with the `!any_city_mode` token | Manasvi (IMP-728) | C2 |
+| 71 | apps/frontend-sample/components/trips/TripDetailsStep.tsx:66,140-153 | Destination is a `<select>` over API-06 | Keep the select; add the switch-ON search field below it (§9.1) | Manasvi (IMP-728) | C2 |
+| 72 | apps/frontend-sample/components/trips/TripDetailsStep.tsx:79-86,120-121,294-303 | Currency auto-set from the destination; only a SAMPLE hint | Use the resolve response currency; add a tier hint ("Live data: not checked by our team") | Manasvi (IMP-728) | C2 |
+| 73 | apps/frontend-sample/components/trips/PlacesStep.tsx:38 | The must-visit picker searches API-16 right away | Block or disable the step until the import completes (API-16 is 404 while inactive) | Manasvi (IMP-728) | C2 |
+| 74 | apps/frontend-sample/lib/api/queries.ts:75-80,142,148-172 | `useDestinations` only; polling exists for generations | `useCitySearch`, `useResolveCity`, `useImportStatus` through the any-city client (§9.1) | Manasvi (IMP-728) | C2 |
+| 75 | apps/frontend-sample/app/(app)/trips/[tripId]/explore/page.tsx:34-36,40-46,93-97 | Notice only for SAMPLE or `estimate` labels | Live places (labels `unavailable`, `imported_osm`) get no notice: add a tier banner plus ODbL attribution from `data_tier` | Krrish (IMP-729) | C2 |
+| 76 | apps/frontend-sample/components/labels/SourceBadge.tsx:7-18; components/places/PlaceCard.tsx:31-45,113 | Labels are Curated / Estimate / Unavailable | Add a tier badge (Curated / Live) and "Price unknown" / "Hours unknown" wording for live (A2 copy) | Krrish (IMP-729) | C2 |
+| 77 | apps/frontend-sample/app/(public)/page.tsx:43-45 | Landing copy: "Plans are drafts built from curated sample data" | Tier-neutral copy (or switch-dependent) when any-city is ON | Krrish (IMP-729) | C2 |
+| 78 | apps/frontend-sample/components/map/MapPanel.tsx:30,94-97 | Attribution covers the OSM *tiles* only | ODbL attribution for live *place data* must also show on explore and itinerary (not only inside the map) | Krrish (IMP-729) | C2 |
+| 79 | apps/frontend-sample/app/(app)/trips/[tripId]/costs/page.tsx:44-73; components/costs/CostBreakdown.tsx:100-103 | Planning total plus "Some costs are unavailable" | With every price unknown, show an explicit "Prices unknown for live places" state and per-item chips rather than a near-zero estimate | Krrish (IMP-729) | C2 |
+| 80 | apps/backend/tests/conftest.py:27-33 | The socket guard blocks only Gemini and ORS | Add the four hosts of §11 to `PROVIDER_HOSTS` | Junaid (IMP-723) | C1 |
+| 81 | apps/backend/tests/api/test_schema_drift.py:39,88 | Fixed table set (MVP + RAG) | No new table: the drift test passes with unchanged code (§3.3) | Jeel (IMP-721) | C1 |
+| 82 | apps/backend/tests/contract/test_openapi_contract.py:89,93,98-100 | Exactly 36 MVP endpoints, no other path | The any-city router is mounted only when the switch is ON; ON counterparts in `test_any_city_contract.py` (§3.4) | Het (IMP-722) | C1 |
+| 83 | apps/backend/tests/authorization/route_matrix.py:97-179,212-219 | Every implemented /api/v1 route is in MATRIX or REFERENCE | New `tests/authorization/test_any_city_routes.py` with the switch ON; `route_matrix.py` unchanged (§3.4, TC-487) | Junaid (IMP-731) | C3 |
+| 84 | apps/backend/tests/api/test_places.py:154-171 | TC-069 pins the exact API-06 field set | API-06 unchanged, so TC-069 is unchanged (§5) | Het (IMP-725) | C1 |
 | 85 | .github/workflows/e2e.yml:47-57,165-169 | The E2E stack has MOCK AI only; the floor run lists nine names | One switch-ON job with `!any_city_mode` and `LIVE_DATA_PROVIDER=FAKE`; existing runs unchanged (§3.4) | Krrish (IMP-730) | C3 |
-| 86 | apps/web/playwright.config.ts:43-70 | Projects by width plus provider-failure plus floor | Add an `@live` grep or project run against a stack with the switch ON and fake providers | Krrish (IMP-730) | C3 |
+| 86 | apps/frontend-sample/playwright.config.ts:43-70 | Projects by width plus provider-failure plus floor | Add an `@live` grep or project run against a stack with the switch ON and fake providers | Krrish (IMP-730) | C3 |
 | 87 | .env.example:11,25,56-59 | The switch comment lists EXT names; `WIKI_USER_AGENT` placeholder | Document the token, `LIVE_DATA_PROVIDER` and the settings of §7.2 (placeholders only) | Kirtan (IMP-733) | C3 |
-| 88 | infra/aws/services/api.staging.json.tmpl:22-43; .github/workflows/deploy-staging.yml:150-156 | Plain env list without live-data values; `check_template` needs every `${VAR}` | Add constant values (timeouts, User-Agent text) or new `${VARS}` with workflow env; the owner applies infra changes, never automation | Kirtan (IMP-733) | C3 |
-| 89 | eval/datasets/trips/v1/cases.jsonl (case trips-v1-001); manifest.json | Every eval shortlist is priced SAMPLE data | New dataset version (e.g. `trips/live-v1`) with unknown prices and hours and OSM-like names; never edit v1 (hash-pinned) | Manya (IMP-732) | C3 |
-| 90 | eval/datasets/retrieval/v1/queries.jsonl; app/evaluation/run.py:348-360,554 | Retrieval labels are file guides of `ahmedabad`/`sampleton` | Live-guide evaluation needs DB-ingested guide keys (or a fake live city with frozen MediaWiki fixtures) | Manya (IMP-732) | C3 |
+| 88 | infrastructure/aws/services/api.staging.json.tmpl:22-43; .github/workflows/deploy-staging.yml:150-156 | Plain env list without live-data values; `check_template` needs every `${VAR}` | Add constant values (timeouts, User-Agent text) or new `${VARS}` with workflow env; the owner applies infra changes, never automation | Kirtan (IMP-733) | C3 |
+| 89 | evaluation/datasets/trips/v1/cases.jsonl (case trips-v1-001); manifest.json | Every eval shortlist is priced SAMPLE data | New dataset version (e.g. `trips/live-v1`) with unknown prices and hours and OSM-like names; never edit v1 (hash-pinned) | Manya (IMP-732) | C3 |
+| 90 | evaluation/datasets/retrieval/v1/queries.jsonl; app/evaluation/run.py:348-360,554 | Retrieval labels are file guides of `ahmedabad`/`sampleton` | Live-guide evaluation needs DB-ingested guide keys (or a fake live city with frozen MediaWiki fixtures) | Manya (IMP-732) | C3 |
 | 91 | .github/workflows/ci.yml:102 | CI evaluates `trips/v1` with MOCK only | Add the live dataset run (MOCK plus fake providers) | Manya (IMP-732) | C3 |
-| 92 | apps/api/tests/fixtures/injection_corpus.json; tests/api/test_injection.py:44 | The injection corpus covers user notes and curated text | Add hostile OSM names and wiki text (passages are data, never instructions) | Junaid (IMP-731) | C3 |
-| 93 | apps/api/app/generation/request_builder.py:104-124 | Shortlist places mostly priced, with hours | Add unit tests: a live place gives `price_min/max=None`, `price_label="unavailable"`, `hours_summary="hours unavailable"` | Manya (IMP-727) | C2 |
+| 92 | apps/backend/tests/fixtures/injection_corpus.json; tests/api/test_injection.py:44 | The injection corpus covers user notes and curated text | Add hostile OSM names and wiki text (passages are data, never instructions) | Junaid (IMP-731) | C3 |
+| 93 | apps/backend/app/generation/request_builder.py:104-124 | Shortlist places mostly priced, with hours | Add unit tests: a live place gives `price_min/max=None`, `price_label="unavailable"`, `hours_summary="hours unavailable"` | Manya (IMP-727) | C2 |
 
 Findings by area: data model 11, RAG 9, tests/CI 8, API 6, destination/seed 6, providers 6, settings/switch 6, jobs 5, ranking/filters 5, schemas 5, security 4, web trip form 4, budget 3, eval 3, prompt 3, web search/explore 3, fallback planner 2, validation 2, web costs 1, web map 1; total 93. By batch: C1 56, C2 28, C3 9.
 
@@ -885,7 +885,7 @@ Findings by area: data model 11, RAG 9, tests/CI 8, API 6, destination/seed 6, p
 - **No MediaWiki client exists.** CLAUDE.md §4 rule 2 names `app/context/client.py` (cut, IMD-65). The client is `app/livedata/providers/wiki.py` (§7.1), and this amendment wins for any-city mode.
 - **No geocode cache and no outbound limiter exist.** Both are new and per process (§6.1, §7.1).
 - **Data-model collisions** (slug charset; `(source_id, external_ref)` unique across destinations) are resolved by the slug and `external_ref` formats of §6.1 and §6.3, without an index change.
-- **No production task template** in `infra/aws/services/` (only `*.staging.json.tmpl`). Production values for §7.2 cannot be reviewed in the repository (open question for Kirtan).
+- **No production task template** in `infrastructure/aws/services/` (only `*.staging.json.tmpl`). Production values for §7.2 cannot be reviewed in the repository (open question for Kirtan).
 - **C1 is larger than one batch day.** It is split into C1a (23 November) and C1b (24 November). The items that cannot fit are marked "cut if late" (§1.3).
 
 ## 16. External facts and when they were checked

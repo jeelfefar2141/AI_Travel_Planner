@@ -12,10 +12,10 @@ Step 9 (`app/generation/schedule.py`) ignores the model's times: it places a day
 
 ## Files changed
 
-- apps/api/app/ai/providers/mock.py: `ok` now builds `_fitted_days`: each day takes, in shortlist order, the remaining candidates that fit after the fallback travel estimate plus its buffer (what step 9 recalculates), within `limits.max_items_per_day`, `limits.max_active_minutes_per_day`, `limits.day_end` and the day's `hours_summary` hours (closed days and evening-only places are skipped; a place without stored hours that day is not constrained). When nothing fits, the plain spread is used. `flawed` and `unknown_place` keep the plain spread (`_build_days`) exactly as before.
-- apps/api/tests/unit/ai/test_mock_provider.py: timing rule updated (15-min buffer instead of a 30-min gap); new tests for the fit rules and for the SAMPLE fixture trip.
-- apps/api/tests/api/test_generations.py, apps/api/tests/api/test_itinerary.py: the expectations changed in 5ae2e52 now give the no-repair outcome; the "not from an older revision" and must-visit reference checks are kept.
-- apps/web/e2e/journey.spec.ts: outcome `model` with `deterministic_repairs` 0; "at most one provider call" and "no blocking findings" kept.
+- apps/backend/app/ai/providers/mock.py: `ok` now builds `_fitted_days`: each day takes, in shortlist order, the remaining candidates that fit after the fallback travel estimate plus its buffer (what step 9 recalculates), within `limits.max_items_per_day`, `limits.max_active_minutes_per_day`, `limits.day_end` and the day's `hours_summary` hours (closed days and evening-only places are skipped; a place without stored hours that day is not constrained). When nothing fits, the plain spread is used. `flawed` and `unknown_place` keep the plain spread (`_build_days`) exactly as before.
+- apps/backend/tests/unit/ai/test_mock_provider.py: timing rule updated (15-min buffer instead of a 30-min gap); new tests for the fit rules and for the SAMPLE fixture trip.
+- apps/backend/tests/api/test_generations.py, apps/backend/tests/api/test_itinerary.py: the expectations changed in 5ae2e52 now give the no-repair outcome; the "not from an older revision" and must-visit reference checks are kept.
+- apps/frontend-sample/e2e/journey.spec.ts: outcome `model` with `deterministic_repairs` 0; "at most one provider call" and "no blocking findings" kept.
 - This record.
 
 ## Expected findings of the default MOCK generation (pinned trip: Sampleton, 2026-12-04 to 2026-12-06, 2 adults, museum and food, balanced, walking)
@@ -28,8 +28,8 @@ Step 9 (`app/generation/schedule.py`) ignores the model's times: it places a day
 
 ## Commands and results
 
-- `PYTHONPATH=. <venv>/pytest tests/unit/ai/test_mock_provider.py -q` (apps/api): `43 passed in 0.36s`.
-- `PYTHONPATH=. <venv>/pytest tests/unit -q` (apps/api, as make test-unit): `1148 passed, 1 warning in 20.42s`.
+- `PYTHONPATH=. <venv>/pytest tests/unit/ai/test_mock_provider.py -q` (apps/backend): `43 passed in 0.36s`.
+- `PYTHONPATH=. <venv>/pytest tests/unit -q` (apps/backend, as make test-unit): `1148 passed, 1 warning in 20.42s`.
 - `ruff check` on the four Python files: `All checks passed!`; `ruff format --check`: `4 files already formatted`.
 - `mypy app` (as make typecheck): `Success: no issues found in 122 source files`.
 - `lint-imports --config .importlinter` (as make imports): `Contracts: 6 kept, 0 broken.`

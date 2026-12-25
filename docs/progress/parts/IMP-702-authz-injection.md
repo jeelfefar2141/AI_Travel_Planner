@@ -8,12 +8,12 @@
 
 ## Changed files
 
-- `apps/api/tests/authz/test_route_inventory.py`: append-only `# IMP-702` block. TC-344 against `contracts/openapi.v1.json` (every operation except API-01/02 is in the matrix or reference data and declares `HTTPBearer`; no matrix entry the contract lacks). TC-347 with seven more bad tokens on every protected route: a foreign `iss` with the valid project signature, signed by another issuer's key, `alg none`, no `exp`, `sub` not a UUID, not a JWT, Basic scheme. TC-432: none of API-43, API-63..75 is mounted and each answers 404 NOT_FOUND with a valid token. TC-431: one case per extension route, skipped "cut by IMD-65".
-- `apps/api/tests/authz/test_ownership.py`: append-only `# IMP-702` block. TC-348 on every real owned route with a body: A's own request plus `user_id` naming B is 422 VALIDATION_ERROR on field `user_id`, A unchanged. TC-346: A's version restored through B's own trip is 404 with no A data.
-- `apps/api/tests/api/test_injection.py` (new): TC-349 (10 SQL strings in title, notes, rename and place search) and TC-357 (5 prompt-injection notes through API-22 with MOCK: same shortlist, saved places and API-33 costs as a harmless note; saved places are active places of the destination; note, e-mail and provider request body absent from the log, TC-358/TC-025).
-- `apps/api/tests/fixtures/injection_corpus.json` (new): the attack strings only.
+- `apps/backend/tests/authorization/test_route_inventory.py`: append-only `# IMP-702` block. TC-344 against `contracts/openapi.v1.json` (every operation except API-01/02 is in the matrix or reference data and declares `HTTPBearer`; no matrix entry the contract lacks). TC-347 with seven more bad tokens on every protected route: a foreign `iss` with the valid project signature, signed by another issuer's key, `alg none`, no `exp`, `sub` not a UUID, not a JWT, Basic scheme. TC-432: none of API-43, API-63..75 is mounted and each answers 404 NOT_FOUND with a valid token. TC-431: one case per extension route, skipped "cut by IMD-65".
+- `apps/backend/tests/authorization/test_ownership.py`: append-only `# IMP-702` block. TC-348 on every real owned route with a body: A's own request plus `user_id` naming B is 422 VALIDATION_ERROR on field `user_id`, A unchanged. TC-346: A's version restored through B's own trip is 404 with no A data.
+- `apps/backend/tests/api/test_injection.py` (new): TC-349 (10 SQL strings in title, notes, rename and place search) and TC-357 (5 prompt-injection notes through API-22 with MOCK: same shortlist, saved places and API-33 costs as a harmless note; saved places are active places of the destination; note, e-mail and provider request body absent from the log, TC-358/TC-025).
+- `apps/backend/tests/fixtures/injection_corpus.json` (new): the attack strings only.
 - `docs/test-reports/security-sprint7.md` (new): one row per check.
-- Existing coverage reused, not duplicated: the ten-token walk and TC-348 static check (IMP-108), the matrix and two-user suite (IMP-215), TC-028 unit cases, logging redaction unit tests, TC-351 in `tests/api/test_health.py`, TC-353 in `tests/api/test_generations.py`. `tests/authz/route_matrix.py` needed no change: every implemented route is listed.
+- Existing coverage reused, not duplicated: the ten-token walk and TC-348 static check (IMP-108), the matrix and two-user suite (IMP-215), TC-028 unit cases, logging redaction unit tests, TC-351 in `tests/api/test_health.py`, TC-353 in `tests/api/test_generations.py`. `tests/authorization/route_matrix.py` needed no change: every implemented route is listed.
 
 ## Commands and results
 
@@ -31,7 +31,7 @@
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | gitleaks 8.30.1 (checksum matched the ci.yml pin) `gitleaks git --redact --no-banner --verbose .` | `832 commits scanned.`, `no leaks found` |
 | pip-audit as in ci.yml | `No known vulnerabilities found` |
-| `npm audit --audit-level=critical` (apps/web) | exit 0, `13 vulnerabilities (2 low, 11 moderate)` |
+| `npm audit --audit-level=critical` (apps/frontend-sample) | exit 0, `13 vulnerabilities (2 low, 11 moderate)` |
 | `npx next build --webpack` + bundle search (see report) | exit 0; only `NEXT_PUBLIC_*` names, no server variable name, no `process.env.` |
 
 Note on `make test-api ARGS=...`: the target always passes `tests/api`, so a file path in `ARGS` still runs the whole folder; `-k injection` selects this file.
@@ -68,9 +68,9 @@ F-1 was open and TC-347 was NOT met at 16bd6b9. IMD-204 resolves the issuer deci
 
 | Command | Result line |
 | --- | --- |
-| `apps/api/.venv/bin/pytest apps/api/tests/unit/auth/test_tokens.py -k wrong_issuer -q` (before fix) | `1 failed, 30 deselected in 0.16s`; `E       Failed: DID NOT RAISE Unauthenticated` |
+| `apps/backend/.venv/bin/pytest apps/backend/tests/unit/auth/test_tokens.py -k wrong_issuer -q` (before fix) | `1 failed, 30 deselected in 0.16s`; `E       Failed: DID NOT RAISE Unauthenticated` |
 | Same command after fix | `1 passed, 35 deselected in 0.27s` |
-| `apps/api/.venv/bin/pytest apps/api/tests/unit/auth/test_tokens.py -q` | `36 passed in 1.11s` |
+| `apps/backend/.venv/bin/pytest apps/backend/tests/unit/auth/test_tokens.py -q` | `36 passed in 1.11s` |
 | `make test-authz` (throwaway PostgreSQL 16 + pgvector) | `87 passed, 14 skipped, 1 warning in 62.96s (0:01:02)` |
 
 TC-347: verified on the new verification tree, F-1 fixed in 85282ce. TC-352: not verified until staging; check HTTPS and CORS, record observed deployment response headers (IMD-205), with no new middleware. Staging SUPABASE_URL to confirm in the staging window. Historical rows above retain their original commands and results; they do not establish a pass at this head.

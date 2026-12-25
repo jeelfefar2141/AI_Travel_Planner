@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/web/components/itinerary/MoveControls.tsx` (created):
+- `apps/frontend-sample/components/itinerary/MoveControls.tsx` (created):
   - `MoveDndContext`: one DndContext for the whole plan, with pointer and keyboard sensors (`sortableKeyboardCoordinates`), so items move within and across days. It also renders the polite live region (`role="status"`).
   - `SortableDay`: a day's list as a SortableContext and a droppable, so an empty day takes drops too.
   - `SortableItem`: the draggable list item. It builds the grip button where `useSortable` runs.
@@ -20,13 +20,13 @@
   - After the answer, the live region says "Moved <place> to day N position M" (N and M from the response), and focus stays on the moved item's controls: the same button, or the group's first enabled control when that button is now at an edge.
   - A refused move shows the error catalogue's text in a toast and leaves the order as it was.
   - `dropMove` maps a drop to the API-26 body. Dropped on an item, the dragged item takes that slot. Dropped on another day, it goes after that day's last item. Dropped where it started, nothing is sent.
-- `apps/web/components/itinerary/DayColumn.tsx`: with `edit`, the list is a SortableDay of SortableItems, and the day numbers and the item count go to each card. Without `edit` it renders as before.
-- `apps/web/components/itinerary/ItineraryItemCard.tsx`: mounts MoveControls under ItemEditor. `ItemEditContext` gained `itemCount` and `dayNumbers`.
-- `apps/web/lib/api/queries.ts`: `useMoveItem` on the shared edit helper of the item-editor part (the response replaces days, totals, findings and revision; `itinerary` and `costs` are invalidated together).
-- `apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx` (not in the part's list): wraps both day layouts in `MoveDndContext` and passes the trip's day numbers. The drag area has to span every day, and only the page holds them all.
-- `apps/web/tests/unit/itinerary/ItemEditor.test.tsx` (not in the part's list): the card's `edit` prop now needs `itemCount` and `dayNumbers`.
-- `apps/web/package.json`, `apps/web/package-lock.json`: `@dnd-kit/core` ^6.3.1, `@dnd-kit/sortable` ^10.0.0, `@dnd-kit/utilities` ^3.2.2 (dnd-kit is in the stack, the project rules (docs/guides/project-rules.md) §2; card step 2). `npm audit --omit=dev`: `found 0 vulnerabilities`.
-- `apps/web/tests/unit/itinerary/MoveControls.test.tsx` (created): 8 cases on the real itinerary page with a fake API-26 that applies the move as the server does.
+- `apps/frontend-sample/components/itinerary/DayColumn.tsx`: with `edit`, the list is a SortableDay of SortableItems, and the day numbers and the item count go to each card. Without `edit` it renders as before.
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx`: mounts MoveControls under ItemEditor. `ItemEditContext` gained `itemCount` and `dayNumbers`.
+- `apps/frontend-sample/lib/api/queries.ts`: `useMoveItem` on the shared edit helper of the item-editor part (the response replaces days, totals, findings and revision; `itinerary` and `costs` are invalidated together).
+- `apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx` (not in the part's list): wraps both day layouts in `MoveDndContext` and passes the trip's day numbers. The drag area has to span every day, and only the page holds them all.
+- `apps/frontend-sample/tests/unit/itinerary/ItemEditor.test.tsx` (not in the part's list): the card's `edit` prop now needs `itemCount` and `dayNumbers`.
+- `apps/frontend-sample/package.json`, `apps/frontend-sample/package-lock.json`: `@dnd-kit/core` ^6.3.1, `@dnd-kit/sortable` ^10.0.0, `@dnd-kit/utilities` ^3.2.2 (dnd-kit is in the stack, the project rules (docs/guides/project-rules.md) §2; card step 2). `npm audit --omit=dev`: `found 0 vulnerabilities`.
+- `apps/frontend-sample/tests/unit/itinerary/MoveControls.test.tsx` (created): 8 cases on the real itinerary page with a fake API-26 that applies the move as the server does.
 
 ## Commands and results
 
@@ -36,9 +36,9 @@ PostgreSQL for `make check`: the same throwaway PostgreSQL 16.2 with pgvector (p
 | --- | --- |
 | `make test-web ARGS='MoveControls'` (run as `npx vitest run MoveControls`) | `Tests  8 passed (8)` |
 | `make test-web` | `Tests  186 passed (186)` (second run; see open issues) |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | exit 2: lint, typecheck (`Success: no issues found in 116 source files`), imports (`Contracts: 6 kept, 0 broken.`), openapi-check, unit (`1006 passed`), contract (`87 passed, 2 deselected`), api (`421 passed`) and authz (`41 passed`) passed. test-web had `2 failed \| 184 passed (186)`: TripWizard TC-068 timed out at 5000 ms, and a PrivacyNotice heading lookup failed. Both files pass alone (`Tests  22 passed (22)`), and the next full `make test-web` passed 186 of 186 |
-| `make lint` | exit 0 (one existing ESLint warning in `apps/web/lib/api/client.ts`) |
+| `make lint` | exit 0 (one existing ESLint warning in `apps/frontend-sample/lib/api/client.ts`) |
 
 ## Acceptance criteria
 

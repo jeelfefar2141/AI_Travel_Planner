@@ -13,18 +13,18 @@
 
 Card files:
 
-- `apps/web/app/(app)/trips/new/page.tsx` (created): thin server route that renders `TripWizard` (§7.1).
-- `apps/web/components/trips/TripWizard.tsx` (created): the four steps (Details, Preferences, Must-visit places, Review).
+- `apps/frontend-sample/app/(app)/trips/new/page.tsx` (created): thin server route that renders `TripWizard` (§7.1).
+- `apps/frontend-sample/components/trips/TripWizard.tsx` (created): the four steps (Details, Preferences, Must-visit places, Review).
   - Details creates the draft trip with API-07. Preferences and Must-visit places each save with API-14, and the next step opens only after a 2xx.
   - Every API-14 body is a full replacement that carries the other step's saved values.
   - Focus moves to the step heading on each step change.
   - A 422 with details is handed back to the step's form. Any other error shows `ErrorState` inline with the request ID, and the forms stay mounted, so the input is kept. A network failure shows an offline message.
   - On phones the stepper reads "Step N of 4" and Back/Next stick above the bottom navigation.
   - The review step links to `/trips/{id}/generate`.
-- `apps/web/components/trips/PreferenceForm.tsx` (created): interests, pace, budget priority, transport, accommodation type, step-free access, and notes with the hint "Do not enter personal details" and a counter.
+- `apps/frontend-sample/components/trips/PreferenceForm.tsx` (created): interests, pace, budget priority, transport, accommodation type, step-free access, and notes with the hint "Do not enter personal details" and a counter.
   - The form starts from API-15, which returns the defaults before anything is saved.
   - Once API-15 reports `saved: true`, each field shows "Filters", "Ranks" or "Note only" from `effects` (`effectsOf`).
-- `apps/web/lib/validation/trip.ts` (created): zod schemas that mirror §6.5 and `trips/domain.py`:
+- `apps/frontend-sample/lib/validation/trip.ts` (created): zod schemas that mirror §6.5 and `trips/domain.py`:
   - title 1 to 120 characters;
   - end date on or after start date, 1 to 14 days;
   - adults 1 to 20, children 0 to 20;
@@ -35,28 +35,28 @@ Card files:
   - display labels for every enum, each typed `Record<generated enum, string>`, so a change to the contract fails `make typecheck`;
   - `toTripIn`, which sends `budget: null` when the amount is empty;
   - `fieldErrors`, which maps server `details[].field` onto form fields (`budget.amount`, and `interests.0` to `interests`), and the rest onto the form root.
-- `apps/web/tests/unit/trips/TripWizard.test.tsx` (created): 10 tests against an in-memory SAMPLE API.
-- `apps/web/e2e/trip-create.spec.ts` (created): sign in, fill the four steps against the local stack, land on the generate page. `UPDATE_SCREENSHOTS=1` writes the screenshots below at 360 and 1280 px.
+- `apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx` (created): 10 tests against an in-memory SAMPLE API.
+- `apps/frontend-sample/e2e/trip-create.spec.ts` (created): sign in, fill the four steps against the local stack, land on the generate page. `UPDATE_SCREENSHOTS=1` writes the screenshots below at 360 and 1280 px.
 
 Extra presentational components (allowed by the run; ported from the draft's layout):
 
-- `apps/web/components/trips/TripStepper.tsx`: "Step N of 4" on phones, named steps from 768 px.
-- `apps/web/components/trips/TripDetailsStep.tsx`: step 1 form.
+- `apps/frontend-sample/components/trips/TripStepper.tsx`: "Step N of 4" on phones, named steps from 768 px.
+- `apps/frontend-sample/components/trips/TripDetailsStep.tsx`: step 1 form.
   - Destinations come from API-06 (LoadingSkeleton while loading, ErrorState with retry on failure), with a SAMPLE note when `is_sample` is true.
   - Group needs are chips.
   - The budget is labelled as the total for the whole group. The currency option is the chosen destination's currency from API-06.
   - The fields are read-only once the trip exists (see the open issues).
-- `apps/web/components/trips/PlacesStep.tsx`: API-16 search (300 ms debounce, `q` at most 80 characters), add and remove chips, a limit of 10, loading, empty and error states.
-- `apps/web/components/trips/ReviewStep.tsx`: the saved trip (API-07 response) and preferences (API-15). Dates and amounts are shown as received, the day count is `num_days`, and effect badges are shown. Preferences and Must-visit places have Edit links.
-- `apps/web/components/trips/Field.tsx`: label, hint, error and effect badge. The error sits in an `aria-live` region and is linked with `aria-describedby`. `CONTROL_CLASS` gives native selects and textareas the look of the Input.
-- `apps/web/components/trips/ChipMultiSelect.tsx`: 44 px toggle chips with `aria-pressed`.
-- `apps/web/components/trips/SegmentedChoice.tsx`: native radios shown as segments, so arrow keys change the choice.
+- `apps/frontend-sample/components/trips/PlacesStep.tsx`: API-16 search (300 ms debounce, `q` at most 80 characters), add and remove chips, a limit of 10, loading, empty and error states.
+- `apps/frontend-sample/components/trips/ReviewStep.tsx`: the saved trip (API-07 response) and preferences (API-15). Dates and amounts are shown as received, the day count is `num_days`, and effect badges are shown. Preferences and Must-visit places have Edit links.
+- `apps/frontend-sample/components/trips/Field.tsx`: label, hint, error and effect badge. The error sits in an `aria-live` region and is linked with `aria-describedby`. `CONTROL_CLASS` gives native selects and textareas the look of the Input.
+- `apps/frontend-sample/components/trips/ChipMultiSelect.tsx`: 44 px toggle chips with `aria-pressed`.
+- `apps/frontend-sample/components/trips/SegmentedChoice.tsx`: native radios shown as segments, so arrow keys change the choice.
 
 Outside the card's Files list:
 
-- `apps/web/lib/api/queries.ts` (modified). It gains the keys `destinations`, `preferences` and `places`, and the hooks `useDestinations` (API-06), `usePreferences` (API-15), `usePlaceSearch` (API-16), `useCreateTrip` (API-07: invalidates `trips`) and `useSavePreferences` (API-14: sets and invalidates `preferences`, invalidates `trip`). §7.1 says that all hooks and query keys live in this file, and §7.4 sets the invalidations (see PD-IMP-212-3).
+- `apps/frontend-sample/lib/api/queries.ts` (modified). It gains the keys `destinations`, `preferences` and `places`, and the hooks `useDestinations` (API-06), `usePreferences` (API-15), `usePlaceSearch` (API-16), `useCreateTrip` (API-07: invalidates `trips`) and `useSavePreferences` (API-14: sets and invalidates `preferences`, invalidates `trip`). §7.1 says that all hooks and query keys live in this file, and §7.4 sets the invalidations (see PD-IMP-212-3).
 
-Evidence: `docs/progress/parts/IMP-212-screens/` holds eight screenshots: `1-details`, `2-preferences`, `3-places` and `4-review`, each at 360 and 1280 px.
+Evidence: `docs/progress/parts/imp-212-screens/` holds eight screenshots: `1-details`, `2-preferences`, `3-places` and `4-review`, each at 360 and 1280 px.
 
 No API, contract, migration, backend or environment file changed. No new dependency was added.
 
@@ -64,10 +64,10 @@ No API, contract, migration, backend or environment file changed. No new depende
 
 | Step | 360 px | 1280 px |
 | --- | --- | --- |
-| Details | ![](IMP-212-screens/1-details-360.png) | ![](IMP-212-screens/1-details-1280.png) |
-| Preferences | ![](IMP-212-screens/2-preferences-360.png) | ![](IMP-212-screens/2-preferences-1280.png) |
-| Must-visit places | ![](IMP-212-screens/3-places-360.png) | ![](IMP-212-screens/3-places-1280.png) |
-| Review | ![](IMP-212-screens/4-review-360.png) | ![](IMP-212-screens/4-review-1280.png) |
+| Details | ![](imp-212-screens/1-details-360.png) | ![](imp-212-screens/1-details-1280.png) |
+| Preferences | ![](imp-212-screens/2-preferences-360.png) | ![](imp-212-screens/2-preferences-1280.png) |
+| Must-visit places | ![](imp-212-screens/3-places-360.png) | ![](imp-212-screens/3-places-1280.png) |
+| Review | ![](imp-212-screens/4-review-360.png) | ![](imp-212-screens/4-review-1280.png) |
 
 These are full-page captures, so fixed elements are drawn where the viewport was: the bottom navigation, the sticky Back/Next bar, the skip link and the Next.js dev badge.
 
@@ -80,7 +80,7 @@ These are full-page captures, so fixed elements are drawn where the viewport was
 `make db-up` was run before `make check`, then `make db-down`. The e2e run used the local stack:
 - `make stack-up`, `make db-migrate`, `make seed`;
 - the API on port 8000 with `AI_PROVIDER=MOCK`;
-- the stack's URL and keys exported from `supabase status -o env` into the environment of each command only. No key was printed or written to a file, and `apps/api/.env` and `apps/web/.env.local` were not read.
+- the stack's URL and keys exported from `supabase status -o env` into the environment of each command only. No key was printed or written to a file, and `apps/backend/.env` and `apps/frontend-sample/.env.local` were not read.
 
 `make stack-down` was run at the end.
 
@@ -92,7 +92,7 @@ These are full-page captures, so fixed elements are drawn where the viewport was
 | `make e2e ARGS='trip-create'` | `4 passed (11.6s)` (360, 768, 1280 and 1920 px) |
 | `UPDATE_SCREENSHOTS=1 make e2e ARGS='trip-create'` | `4 passed (9.6s)`; 8 screenshots written |
 | `make seed` (local stack) | `seed sampleton: places inserted 0, updated 0, unchanged 30, deactivated 0` |
-| `make check` | exit 0. Lint: `All checks passed!`, `138 files already formatted`, `✖ 1 problem (0 errors, 1 warning)` (the existing `window.location.assign` warning in `lib/api/client.ts`, IMP-214), `All matched files use Prettier code style!`. Types: `Success: no issues found in 85 source files`, `✓ Types generated successfully`. Imports: `Contracts: 4 kept, 0 broken.`. Contract: `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`. Tests: unit `385 passed, 1 warning in 10.18s`, contract `35 passed, 1 warning in 1.00s`, api `223 passed, 1 warning in 65.65s (0:01:05)`, authz `25 passed in 15.02s`, web `Test Files  11 passed (11)`, `Tests  64 passed (64)` |
+| `make check` | exit 0. Lint: `All checks passed!`, `138 files already formatted`, `✖ 1 problem (0 errors, 1 warning)` (the existing `window.location.assign` warning in `lib/api/client.ts`, IMP-214), `All matched files use Prettier code style!`. Types: `Success: no issues found in 85 source files`, `✓ Types generated successfully`. Imports: `Contracts: 4 kept, 0 broken.`. Contract: `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`. Tests: unit `385 passed, 1 warning in 10.18s`, contract `35 passed, 1 warning in 1.00s`, api `223 passed, 1 warning in 65.65s (0:01:05)`, authz `25 passed in 15.02s`, web `Test Files  11 passed (11)`, `Tests  64 passed (64)` |
 
 ## Not run
 

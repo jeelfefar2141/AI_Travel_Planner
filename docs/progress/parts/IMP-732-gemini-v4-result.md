@@ -10,13 +10,13 @@
 
 ## Changed files
 
-- `eval/results/<run id>/run.json` and `scores.json` for the five run ids in the table below (copied from the evaluation worktree `group12-eval`; only these two files were read there, never `raw/`)
-- `eval/reports/live-v1-gemini-2026-11-25.md`
+- `evaluation/results/<run id>/run.json` and `scores.json` for the five run ids in the table below (copied from the evaluation worktree `group12-eval`; only these two files were read there, never `raw/`)
+- `evaluation/reports/live-v1-gemini-2026-11-25.md`
 - `docs/progress/parts/IMP-732-gemini-v4-result.md` (this record)
 
 ## SHA-256, source against copy (`shasum -a 256`; `cmp` also silent for each pair)
 
-| File under `eval/results/` | Source | Copy |
+| File under `evaluation/results/` | Source | Copy |
 | --- | --- | --- |
 | `20261124T160444Z-mock/run.json` | `e8a8148e98b8bb71f784b71e85b1e6e044b137c0fa268370f8bdbf3ab2770a45` | `e8a8148e98b8bb71f784b71e85b1e6e044b137c0fa268370f8bdbf3ab2770a45` |
 | `20261124T160444Z-mock/scores.json` | `bfbd2c7194e8d748fb96ae0ee74dbc211c72b6b121e0adea38a5fdcfcd57db1e` | `bfbd2c7194e8d748fb96ae0ee74dbc211c72b6b121e0adea38a5fdcfcd57db1e` |
@@ -38,7 +38,7 @@ A search of the ten files for `api_key`, `AIza`, `secret`, `password` and `postg
 | `make lint` | `All checks passed!`, `269 files already formatted`, `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 139 source files` and `✓ Types generated successfully` (tsc printed no error) |
 | `make imports` | `Contracts: 7 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date` |
 | `make test` (exit 0): test-unit | `1851 passed, 1 warning in 8.82s` |
 | test-contract | `99 passed, 2 deselected, 1 warning in 19.19s` |
 | test-api | `680 passed, 1 warning in 140.17s (0:02:20)` |

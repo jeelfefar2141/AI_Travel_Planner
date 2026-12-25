@@ -14,8 +14,8 @@ The key holder's diagnostic of 7 November 2026 (`docs/decisions/gemini-setup.md`
 
 ## Changed files
 
-- `apps/api/app/ai/providers/gemini.py`: `wire_schema`, already the one builder for every `response_format`, now also removes `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `minItems`, `maxItems`, `minLength`, `maxLength`, `format` and `multipleOf`. The walk no longer treats a field name under `properties` or `$defs` as a keyword, so a field called `format` would survive.
-- `apps/api/tests/unit/ai/test_gemini_adapter.py`: the wire schema tests.
+- `apps/backend/app/ai/providers/gemini.py`: `wire_schema`, already the one builder for every `response_format`, now also removes `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `minItems`, `maxItems`, `minLength`, `maxLength`, `format` and `multipleOf`. The walk no longer treats a field name under `properties` or `$defs` as a keyword, so a field called `format` would survive.
+- `apps/backend/tests/unit/ai/test_gemini_adapter.py`: the wire schema tests.
 - `docs/decisions/gemini-setup.md`: the dated diagnostic line.
 
 `contracts/ai/*.json`, the Pydantic models and all validation are unchanged. The one repair call does not exist yet (IMP-502); it must pass `wire_schema(output_model)` to `_call_vendor`, as `generate_itinerary` does.
@@ -38,7 +38,7 @@ The key holder's diagnostic of 7 November 2026 (`docs/decisions/gemini-setup.md`
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test-unit ARGS='-k "gemini or wire_schema"'` | `114 passed, 709 deselected, 1 warning in 9.81s` |
 | `make test-contract` | `87 passed, 2 deselected, 1 warning in 4.29s` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | exit 0: unit `823 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `334 passed, 1 warning`; authz `31 passed`; web `Tests  119 passed (119)` |
 
 Not run: `make live-smoke` (key holder only, by instruction) and `make e2e` (no journey touched).
@@ -78,8 +78,8 @@ This replaces the first open issue above: the model now sees the limits again, a
 
 ### Changed files
 
-- `apps/api/app/ai/providers/gemini.py`: `wire_schema` appends one sentence per removed limit to the same node's description, generated from the removed values, with existing text first and a fixed order. There is no per-field text. `HHMM_PATTERN` repeats the `HHMM` pattern of `app/schemas/ai.py`, because the models are not changed here; if that pattern changes, the sentence falls back to "Matches the pattern ...", and `test_wire_schema_states_each_limit_in_plain_words` fails.
-- `apps/api/tests/unit/ai/test_gemini_adapter.py`: new sentence tests. `test_wire_schema_keeps_a_field_named_like_a_dropped_keyword`, from RUN-053, now also expects the created description.
+- `apps/backend/app/ai/providers/gemini.py`: `wire_schema` appends one sentence per removed limit to the same node's description, generated from the removed values, with existing text first and a fixed order. There is no per-field text. `HHMM_PATTERN` repeats the `HHMM` pattern of `app/schemas/ai.py`, because the models are not changed here; if that pattern changes, the sentence falls back to "Matches the pattern ...", and `test_wire_schema_states_each_limit_in_plain_words` fails.
+- `apps/backend/tests/unit/ai/test_gemini_adapter.py`: new sentence tests. `test_wire_schema_keeps_a_field_named_like_a_dropped_keyword`, from RUN-053, now also expects the created description.
 
 The v1 and v2 templates, `prompt_hashes.json`, `contracts/ai/*.json`, the Pydantic models and validation are unchanged.
 
@@ -103,7 +103,7 @@ The size grows, but description text adds no constraint.
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test-unit ARGS='-k "gemini or wire_schema"'` | `134 passed, 709 deselected, 1 warning in 9.95s` |
 | `make test-contract` | `87 passed, 2 deselected, 1 warning in 4.59s` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | exit 0: unit `843 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `334 passed, 1 warning`; authz `31 passed`; web `Tests  119 passed (119)` |
 
 Not run: `make live-smoke` (key holder only, by instruction) and `make e2e` (no journey touched).

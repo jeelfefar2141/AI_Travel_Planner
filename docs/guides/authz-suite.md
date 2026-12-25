@@ -4,7 +4,7 @@ The suite checks that no signed-in traveller can read or change another travelle
 
 ## What it checks
 
-`apps/api/tests/authz/test_ownership.py` builds user A's data through the API with the MOCK provider: a trip, its preferences with one must-visit place, a completed generation and the saved itinerary. Then user B calls every route in the matrix with A's identifiers:
+`apps/backend/tests/authorization/test_ownership.py` builds user A's data through the API with the MOCK provider: a trip, its preferences with one must-visit place, a completed generation and the saved itinerary. Then user B calls every route in the matrix with A's identifiers:
 
 - A **foreign** route (its path names A's trip or a resource under it) must answer `404 NOT_FOUND`, the same answer as for an ID that does not exist (§6.2, the project rules §4 rule 4).
 - A **scoped** route (no resource in the path, such as `GET /api/v1/trips`) must answer B with B's own data only.
@@ -15,7 +15,7 @@ A control test sends the same request as A and expects neither 404 nor 422. This
 
 ## The route matrix
 
-`apps/api/tests/authz/route_matrix.py` holds `MATRIX`, one `RouteCase` per implemented owned route. The test `test_tc_065_every_implemented_owned_route_is_in_the_matrix` walks the app's routes and fails when an `/api/v1` route is missing from the matrix, unless the route is:
+`apps/backend/tests/authorization/route_matrix.py` holds `MATRIX`, one `RouteCase` per implemented owned route. The test `test_tc_065_every_implemented_owned_route_is_in_the_matrix` walks the app's routes and fails when an `/api/v1` route is missing from the matrix, unless the route is:
 
 - reference data (`REFERENCE`: API-06, API-16, API-17, §6.2), or
 - a declared stub whose handler is only `raise EndpointNotImplemented()`, which answers 501 (IMD-37).

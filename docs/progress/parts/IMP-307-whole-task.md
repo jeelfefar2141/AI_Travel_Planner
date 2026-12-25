@@ -11,17 +11,17 @@
 
 ## Changed files
 
-- `apps/api/app/routing/client.py` (created): `OrsClient.route(origin, target, mode)`.
+- `apps/backend/app/routing/client.py` (created): `OrsClient.route(origin, target, mode)`.
   - It posts to `/v2/directions/{profile}/json`, with the key in the `Authorization` header and one attempt.
   - It returns minutes (rounded up) and metres.
   - A timeout, a connection error, a 4xx or 5xx, an answer without a route or a missing key raises `RoutingUnavailable`.
   - It holds the in-process daily counter and the WARNING at 80 percent. `get_client()` gives one client per process.
-- `apps/api/app/routing/cache.py` (created): `RouteCacheRepository.get` (`expires_at > now`) and `upsert`, `ROUTE_TTL` 30 days (Provisional), `FALLBACK_TTL` 1 day.
-- `apps/api/app/routing/service.py`: `RoutingService.travel` (cache, then ORS then cache, then the IMP-209 estimate cached for 1 day). `travel_time` keeps its signature and is the estimate step.
-- `apps/api/app/core/config.py`, `.env.example`: `ORS_DAILY_ALLOWANCE` (default 2000, Unverified until IMP-113).
-- `apps/api/.importlinter`: the `routing-isolation` contract (§4.4).
-- `apps/api/tests/fixtures/provider_recordings/ors/` (created): format fixtures with a README. They are not live recordings; replace them once the ORS key exists (IMP-113).
-- `apps/api/tests/unit/routing/test_routing_service.py` (created), `apps/api/tests/api/test_route_cache.py` (created, the real table).
+- `apps/backend/app/routing/cache.py` (created): `RouteCacheRepository.get` (`expires_at > now`) and `upsert`, `ROUTE_TTL` 30 days (Provisional), `FALLBACK_TTL` 1 day.
+- `apps/backend/app/routing/service.py`: `RoutingService.travel` (cache, then ORS then cache, then the IMP-209 estimate cached for 1 day). `travel_time` keeps its signature and is the estimate step.
+- `apps/backend/app/core/config.py`, `.env.example`: `ORS_DAILY_ALLOWANCE` (default 2000, Unverified until IMP-113).
+- `apps/backend/.importlinter`: the `routing-isolation` contract (§4.4).
+- `apps/backend/tests/fixtures/provider_recordings/ors/` (created): format fixtures with a README. They are not live recordings; replace them once the ORS key exists (IMP-113).
+- `apps/backend/tests/unit/routing/test_routing_service.py` (created), `apps/backend/tests/api/test_route_cache.py` (created, the real table).
 
 ## Log lines from the tests
 
@@ -45,7 +45,7 @@ WARNING app.routing.client routing near daily quota calls=4 allowance=5
 | `make typecheck` | `Success: no issues found in 89 source files` |
 | `make imports` | `Contracts: 5 kept, 0 broken.` |
 | `make test` (via `make check`, `TEST_DATABASE_URL` = the §4.7 default on `pgvector/pgvector:pg16`) | unit `467 passed, 1 warning`; contract `35 passed, 1 warning`; api `250 passed, 1 warning`; authz `28 passed`; web `Tests  80 passed (80)` |
-| `make check` | exit 0 (`openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`) |
+| `make check` | exit 0 (`openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`) |
 
 Not run: `make e2e` (no journey changes). The local-stack log was not taken; no ORS key exists, and no live call was made.
 

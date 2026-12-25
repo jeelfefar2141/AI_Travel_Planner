@@ -19,18 +19,18 @@ Only `docs/test-reports/e2e-sprint7.md` and this part record change in K3. They 
 ## Historical implementation files (RUN-081 / RUN-081c)
 
 - `docs/test-reports/e2e-sprint7.md` (created): the E2E-01 to E2E-08 gap list, written first; the original local-run limitation, now superseded by the recorded integration evidence; the CI dispatch section.
-- `apps/web/e2e/generate.spec.ts` (created; the card says "modify", but the file did not exist): E2E-03.
-- `apps/web/e2e/validate-costs.spec.ts` (created): E2E-04.
-- `apps/web/e2e/reopen.spec.ts` (created): E2E-06, TC-217.
-- `apps/web/e2e/provider-failure.spec.ts` (created): E2E-07, TC-371, project `provider-failure` only.
-- `apps/web/e2e/ownership.spec.ts` (created): E2E-08, TC-375.
-- `apps/web/e2e/keyboard.spec.ts` (created): TC-374, Tab and Enter only, axe after each page.
-- `apps/web/e2e/extensions.spec.ts` (created): TC-432, tag `@ext`.
-- `apps/web/e2e/itinerary-edit.spec.ts` (modified; the card says "create", but it exists from IMP-607): new test `E2E-05 TC-376` for card step 3; the IMP-607 test is unchanged.
-- `apps/web/e2e/auth.spec.ts`, `trip-create.spec.ts`, `journey.spec.ts` (modified): titles start with the E2E or TC ID; `trip-create.spec.ts` gains the dashboard check of E2E-02.
-- `apps/web/e2e/fixtures/trips.ts` (modified): shared steps `signIn`, `signOut`, `plannedTrip`, `readItinerary`, `finishedGeneration`, `daysFromNow` (API set-up with the page's own token, as `itinerary-edit.spec.ts` did). Users still come only from `fixtures/users.ts`; no second user helper. `fixtures/users.ts` needed no change.
-- `apps/web/e2e/axe.ts` (modified): `expectNoSeriousA11y`, the journey's serious-violation scan, shared by the new specs.
-- `apps/web/playwright.config.ts` (modified): `retries: 0`, `trace: "retain-on-failure"` (on-first-retry never fires without retries), width projects ignore `provider-failure.spec.ts`, project `provider-failure` (base URL `PROVIDER_FAILURE_BASE_URL`, default `http://localhost:3001`), project `floor-journey`.
+- `apps/frontend-sample/e2e/generate.spec.ts` (created; the card says "modify", but the file did not exist): E2E-03.
+- `apps/frontend-sample/e2e/validate-costs.spec.ts` (created): E2E-04.
+- `apps/frontend-sample/e2e/reopen.spec.ts` (created): E2E-06, TC-217.
+- `apps/frontend-sample/e2e/provider-failure.spec.ts` (created): E2E-07, TC-371, project `provider-failure` only.
+- `apps/frontend-sample/e2e/ownership.spec.ts` (created): E2E-08, TC-375.
+- `apps/frontend-sample/e2e/keyboard.spec.ts` (created): TC-374, Tab and Enter only, axe after each page.
+- `apps/frontend-sample/e2e/extensions.spec.ts` (created): TC-432, tag `@ext`.
+- `apps/frontend-sample/e2e/itinerary-edit.spec.ts` (modified; the card says "create", but it exists from IMP-607): new test `E2E-05 TC-376` for card step 3; the IMP-607 test is unchanged.
+- `apps/frontend-sample/e2e/auth.spec.ts`, `trip-create.spec.ts`, `journey.spec.ts` (modified): titles start with the E2E or TC ID; `trip-create.spec.ts` gains the dashboard check of E2E-02.
+- `apps/frontend-sample/e2e/fixtures/trips.ts` (modified): shared steps `signIn`, `signOut`, `plannedTrip`, `readItinerary`, `finishedGeneration`, `daysFromNow` (API set-up with the page's own token, as `itinerary-edit.spec.ts` did). Users still come only from `fixtures/users.ts`; no second user helper. `fixtures/users.ts` needed no change.
+- `apps/frontend-sample/e2e/axe.ts` (modified): `expectNoSeriousA11y`, the journey's serious-violation scan, shared by the new specs.
+- `apps/frontend-sample/playwright.config.ts` (modified): `retries: 0`, `trace: "retain-on-failure"` (on-first-retry never fires without retries), width projects ignore `provider-failure.spec.ts`, project `provider-failure` (base URL `PROVIDER_FAILURE_BASE_URL`, default `http://localhost:3001`), project `floor-journey`.
 - `.github/workflows/e2e.yml` (modified): see "Workflow" below.
 - `.github/pull_request_template.md` (modified): checkbox "E2E specs touched by this change pass locally (make e2e)".
 - `docs/progress/parts/IMP-701-whole-task.md`: this record.
@@ -68,7 +68,7 @@ The integrated main web build's tree equals `b6051a8`; provider and floor builds
 
 | Command / phase | Exact result lines | Wall time | Evidence log |
 | --- | --- | --- | --- |
-| `make check` (once) | exit 0; `All checks passed!`; `Success: no issues found in 123 source files`; `Contracts: 6 kept, 0 broken.`; `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`; `1210 passed, 1 warning in 19.85s`; `91 passed, 2 deselected, 1 warning in 20.52s`; `590 passed, 1 warning in 250.28s (0:04:10)`; `87 passed, 14 skipped, 1 warning in 50.41s`; `Test Files  43 passed (43)`; `Tests  288 passed (288)` | 401.43 s | `check.log` |
+| `make check` (once) | exit 0; `All checks passed!`; `Success: no issues found in 123 source files`; `Contracts: 6 kept, 0 broken.`; `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`; `1210 passed, 1 warning in 19.85s`; `91 passed, 2 deselected, 1 warning in 20.52s`; `590 passed, 1 warning in 250.28s (0:04:10)`; `87 passed, 14 skipped, 1 warning in 50.41s`; `Test Files  43 passed (43)`; `Tests  288 passed (288)` | 401.43 s | `check.log` |
 | Integrated `make e2e ARGS='smoke'` | `12 passed (10.5s)` | 11.52 s | `lead-smoke.log` |
 | Integrated `make e2e ARGS='auth'` | `20 passed (14.3s)` | 15.20 s | `lead-auth.log` |
 | Full `make e2e`, run 1 | `37 skipped`; `82 passed (3.9m)` | 237.09 s | `full1.log` |
@@ -107,7 +107,7 @@ The failure names the test with its ID and the user step. The temporary files an
 
 ## Provider-failure assertion basis (IMD-206)
 
-- Timeout outcome `fallback_rule_based`: `apps/api/app/generation/records.py:22` (`CompletedOutcome`), set by `pipeline.py:432`. `fallback_reason` `provider_timeout`: `pipeline.py:423` stores the cause, `service.py:215` returns it; MOCK `timeout` raises `ProviderTimeout` (`app/ai/providers/mock.py:363`).
+- Timeout outcome `fallback_rule_based`: `apps/backend/app/generation/records.py:22` (`CompletedOutcome`), set by `pipeline.py:432`. `fallback_reason` `provider_timeout`: `pipeline.py:423` stores the cause, `service.py:215` returns it; MOCK `timeout` raises `ProviderTimeout` (`app/ai/providers/mock.py:363`).
 - Quota `failed` / `provider_quota_exhausted`: `records.py:28`, `outcomes.py:12` and `NO_FALLBACK` (`outcomes.py:30`); `next_action` `retry_rule_based`: `outcomes.py:70` through `service.py:214`; `repair_attempts`: `schemas.py:51`, no repair call before a quota failure (IMD-44). Paused message: `GenerationProgress.tsx:200` shows `PausedAiNotice` (role status, "Build a rule-based plan"). Nothing saved: API-24 answers 404 `NOT_FOUND` with no itinerary (`app/itinerary/service.py:431`).
 - Rule-based option: `service.py:167` stores `model_id` `rule_based_planner_v1` (`fallback_planner.py:33`) for mode rule_based, `service.py:209` returns `mode` rule_based, and the pipeline makes no model call for it (`pipeline.py:631`); it completes `fallback_rule_based` (`pipeline.py:432`), so the itinerary page shows the FallbackNotice (`FallbackNotice.tsx:15`, `itinerary/page.tsx:446`).
 

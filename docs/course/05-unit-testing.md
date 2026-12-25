@@ -6,7 +6,7 @@ RUN-099 · IMD-221 · owner: Junaid. Evidence baseline: `77e52ba`; coverage base
 
 ## Re-measurement at `bda83b7` (3 December 2026)
 
-The API figures come from the repository's own coverage workflow, dispatched on `main` at `bda83b7`: [Course reports run 47054967151](https://github.com/het-lathiya/Group12/actions/runs/47054967151), conclusion `success`, jobs `course-coverage-api` and `course-coverage-web` (Linux, a `pgvector/pgvector:pg16` service database, migrated up, down and up again). The demo-web figures were measured locally (Windows 11, Node, `npx vitest run --coverage` in `apps/demo-web`, its own `vitest.config.mts`). No threshold, exclusion or test was changed.
+The API figures come from the repository's own coverage workflow, dispatched on `main` at `bda83b7`: [Course reports run 47054967151](https://github.com/het-lathiya/Group12/actions/runs/47054967151), conclusion `success`, jobs `course-coverage-api` and `course-coverage-web` (Linux, a `pgvector/pgvector:pg16` service database, migrated up, down and up again). The demo-web figures were measured locally (Windows 11, Node, `npx vitest run --coverage` in `apps/frontend`, its own `vitest.config.mts`). No threshold, exclusion or test was changed.
 
 ```text
 # course-coverage-api (pytest-summary.txt)
@@ -15,10 +15,10 @@ The API figures come from the repository's own coverage workflow, dispatched on 
 2151 passed, 2 deselected, 1 warning in 54.60s
 126 passed, 2 deselected, 1 warning in 34.71s
 API_TOTAL lines=10194/10886 (93.64%); branches=1874/2230 (84.04%)
-# course-coverage-web (apps/web, vitest-summary.txt and coverage-summary.json)
+# course-coverage-web (apps/frontend-sample, vitest-summary.txt and coverage-summary.json)
  Test Files  51 passed (51)
 lines 88.62%  branches 84.59%  functions 85.02%  statements 88.13%
-# apps/demo-web, local
+# apps/frontend, local
 Statements   : 76.18% ( 1657/2175 )
 Branches     : 73.52% ( 1586/2157 )
 Functions    : 77.2% ( 542/702 )
@@ -29,7 +29,7 @@ CI at `bda83b7` ([CI 46970724640](https://github.com/het-lathiya/Group12/actions
 
 | Scope | Lines covered/total (%) | Branches covered/total (%) | Change since `7b3658d` |
 | --- | --- | --- | --- |
-| **API total** (`apps/api/app`) | 10194/10886 (93.64%) | 1874/2230 (84.04%) | +5 lines, +1 branch |
+| **API total** (`apps/backend/app`) | 10194/10886 (93.64%) | 1874/2230 (84.04%) | +5 lines, +1 branch |
 | app/ai | 1140/1163 (98.02%) | 319/336 (94.94%) | none |
 | app/generation | 1325/1379 (96.08%) | 230/278 (82.73%) | none |
 | app/itinerary | 970/1115 (87.00%) | 147/226 (65.04%) | none |
@@ -39,8 +39,8 @@ CI at `bda83b7` ([CI 46970724640](https://github.com/het-lathiya/Group12/actions
 | app/routing | 181/181 (100.00%) | 18/18 (100.00%) | none |
 | app/trips | 534/590 (90.51%) | 58/98 (59.18%) | none |
 | app/validation | 419/427 (98.13%) | 117/124 (94.35%) | none |
-| **Reference web total** (`apps/web`) | 88.62% | 84.59% | – |
-| **Final frontend total** (`apps/demo-web`) | 1286/1615 (79.62%) | 1586/2157 (73.52%) | from 75.60% / 70.39% |
+| **Reference web total** (`apps/frontend-sample`) | 88.62% | 84.59% | – |
+| **Final frontend total** (`apps/frontend`) | 1286/1615 (79.62%) | 1586/2157 (73.52%) | from 75.60% / 70.39% |
 
 **Against the 100% course target: not met.** The API leaves 692 lines and 356 branches unexecuted, with the same largest gaps as in the table under the RUN-138 section (`app/evaluation/run.py` 72 lines, `app/itinerary/edits.py` 67, `app/trips/service.py` 50, `app/places/live_service.py` 44, `app/itinerary/service.py` 40). The final frontend is furthest from the target, mostly in `app/` page code. The gap is recorded in [12-not-implemented.md](12-not-implemented.md).
 
@@ -52,12 +52,12 @@ Re-measured in RUN-138 on the operator's machine (macOS, Python 3.12, Node 22.23
 
 ```sh
 # API: four pytest processes appended into one coverage data file
-cd apps/api
-for suite in api authz unit contract; do
+cd apps/backend
+for suite in api authorization unit contract; do
   .venv/bin/pytest "tests/$suite" -m "not live" --cov=app --cov-branch --cov-append --cov-report=json:<out>/coverage.json
 done
 # Final frontend
-cd apps/demo-web && NO_COLOR=1 npx vitest run --coverage
+cd apps/frontend && NO_COLOR=1 npx vitest run --coverage
 ```
 
 Exact result lines:
@@ -80,7 +80,7 @@ The API line is computed from `coverage.json` totals (`covered_lines/num_stateme
 
 | Scope | Lines covered/total (%) | Branches covered/total (%) |
 | --- | --- | --- |
-| **API total** (`apps/api/app`) | 10189/10886 (93.60%) | 1873/2230 (83.99%) |
+| **API total** (`apps/backend/app`) | 10189/10886 (93.60%) | 1873/2230 (83.99%) |
 | app/ai | 1140/1163 (98.02%) | 319/336 (94.94%) |
 | app/generation | 1325/1379 (96.08%) | 230/278 (82.73%) |
 | app/itinerary | 970/1115 (87.00%) | 147/226 (65.04%) |
@@ -91,7 +91,7 @@ The API line is computed from `coverage.json` totals (`covered_lines/num_stateme
 | app/trips | 534/590 (90.51%) | 58/98 (59.18%) |
 | app/validation | 419/427 (98.13%) | 117/124 (94.35%) |
 | other API packages (`app`, auth, budget, core, db, evaluation, schemas) | 2116/2281 (92.77%) | 236/286 (82.52%) |
-| **Final frontend total** (`apps/demo-web` app, components, lib) | 1181/1562 (75.60%) | 1479/2101 (70.39%) |
+| **Final frontend total** (`apps/frontend` app, components, lib) | 1181/1562 (75.60%) | 1479/2101 (70.39%) |
 | `app/` | 569/913 (62.32%) | 878/1410 (62.27%) |
 | `components/` | 388/423 (91.73%) | 408/478 (85.36%) |
 | `lib/` | 224/226 (99.12%) | 193/213 (90.61%) |
@@ -125,7 +125,7 @@ Compared with the earlier measurements:
 
 - API lines are 93.60%, against 93.71% at `b3248cf`. The covered count grew from 9212 to 10189, but the total grew faster: live data, photos and the provider chain added code.
 - demo-web lines rose from 65.33% (RUN-124, `d8673d4`) to 75.60%, and branches from 57.10% to 70.39%.
-- The `apps/web` numbers below are kept as the **reference app** measurement; they are not re-measured here.
+- The `apps/frontend-sample` numbers below are kept as the **reference app** measurement; they are not re-measured here.
 
 CI at `7b3658d` ran the same suites without coverage, with these lines:
 
@@ -148,12 +148,12 @@ implementation, while the linked execution below establishes a result.
 
 | Suite | Location and tool | Isolation and purpose | Command |
 | --- | --- | --- | --- |
-| Unit | `apps/api/tests/unit/`, pytest | Pure validation, budget arithmetic, ranking, routing estimates, fallback and settings; no database required | `make test-unit` |
-| Contract | `apps/api/tests/contract/`, pytest/respx | Adapter result/error contracts and generated OpenAPI; recorded Gemini responses under `tests/fixtures/provider_recordings/gemini/`; live tests deselected | `make test-contract` |
-| API | `apps/api/tests/api/`, pytest/httpx | Actual FastAPI routes and a migrated PostgreSQL service; verifies responses, persistence and rollback | `make test-api` |
-| Authorization | `apps/api/tests/authz/`, pytest | Minted users, another owner's resource returning not-found, unauthenticated routes, body-user-ID rejection and route inventory | `make test-authz` |
-| Deployment smoke | `apps/api/tests/smoke/`, pytest | Health/readiness, auth wall and deployment behavior at a supplied URL; excluded from the ordinary suites | `make smoke URL=<api-url>` |
-| Web unit/component | `apps/web/tests/unit/`, Vitest/Testing Library in jsdom | Render components, exercise user events, mock the API/auth boundary; shared setup in `tests/setup.ts` | `make test-web` |
+| Unit | `apps/backend/tests/unit/`, pytest | Pure validation, budget arithmetic, ranking, routing estimates, fallback and settings; no database required | `make test-unit` |
+| Contract | `apps/backend/tests/contract/`, pytest/respx | Adapter result/error contracts and generated OpenAPI; recorded Gemini responses under `tests/fixtures/provider_recordings/gemini/`; live tests deselected | `make test-contract` |
+| API | `apps/backend/tests/api/`, pytest/httpx | Actual FastAPI routes and a migrated PostgreSQL service; verifies responses, persistence and rollback | `make test-api` |
+| Authorization | `apps/backend/tests/authorization/`, pytest | Minted users, another owner's resource returning not-found, unauthenticated routes, body-user-ID rejection and route inventory | `make test-authz` |
+| Deployment smoke | `apps/backend/tests/smoke/`, pytest | Health/readiness, auth wall and deployment behavior at a supplied URL; excluded from the ordinary suites | `make smoke URL=<api-url>` |
+| Web unit/component | `apps/frontend-sample/tests/unit/`, Vitest/Testing Library in jsdom | Render components, exercise user events, mock the API/auth boundary; shared setup in `tests/setup.ts` | `make test-web` |
 
 `tests/conftest.py` registers shared auth/database fixtures, clears cached settings around tests,
 and installs a provider socket guard. Tests marked `live` are the explicit exception, excluded
@@ -178,7 +178,7 @@ All named files are inside the suites executed by the linked CI runs.
 | Branch coverage | `app.trips.domain.validate_dates`, `validate_budget` | `tests/unit/trips/test_trip_validation.py::test_tc_071_end_before_start_names_end_date`, `test_a_one_day_trip_is_allowed`, `test_tc_072_fourteen_days_pass_fifteen_are_rejected_with_the_limit`, `test_no_budget_is_allowed`, `test_budget_amount_and_currency_come_together`, `test_tc_073_a_budget_of_zero_or_less_is_rejected`: date order/length and absent/partial/non-positive budget branches |
 | Branch and normalization paths | `app.generation.ranking.c_semantic`, `rank_shortlist` | `tests/unit/generation/test_ranking.py::test_c_semantic_is_min_max_over_the_candidates_with_a_chunk`, `test_c_semantic_is_half_when_all_are_equal_and_empty_without_similarities`, `test_tc_451_a_must_visit_place_with_the_lowest_similarity_stays`: absent, tied and varying similarities, followed by shortlist preservation |
 | Exception and normal paths | `app.routing.estimate.estimate`, `buffer_minutes`, `TravelEstimate.label` | `tests/unit/routing/test_estimate.py::test_an_exact_multiple_is_not_rounded_further`, `test_identical_points_give_zero`, `test_an_unknown_mode_is_refused`, `test_an_unknown_travel_source_has_no_buffer`, `test_routing_values_are_labelled_estimate_only_for_local_transport`: exact rounding, zero distance, invalid mode/source and source/mode label decisions (TC-236–237) |
-| Input-security paths | `lib/auth/redirect.ts::safeNextPath` | `apps/web/tests/unit/auth/redirect.test.ts`: valid local path, query/fragment preservation and parent-segment normalization; missing/absolute/protocol-relative/backslash/control-character inputs take the safe fallback. Parse failure and origin mismatch need separate coverage review rather than assuming every defensive branch is reachable |
+| Input-security paths | `lib/auth/redirect.ts::safeNextPath` | `apps/frontend-sample/tests/unit/auth/redirect.test.ts`: valid local path, query/fragment preservation and parent-segment normalization; missing/absolute/protocol-relative/backslash/control-character inputs take the safe fallback. Parse failure and origin mismatch need separate coverage review rather than assuming every defensive branch is reachable |
 
 ## Measured coverage
 
@@ -276,20 +276,20 @@ An empty branch denominator is `n/a`. Packages with no executed statements remai
 The web report includes `app/`, `components/` and `lib/`, including files the tests never import.
 Generated declarations and tool/test configuration are outside that executable scope.
 
-## Final frontend (apps/demo-web)
+## Final frontend (apps/frontend)
 
-RUN-124 · IMD-225 · owner: Krrish. The `apps/web` measurements above remain historical reference
+RUN-124 · IMD-225 · owner: Krrish. The `apps/frontend-sample` measurements above remain historical reference
 evidence. This local run measures final-frontend source and tests at `d8673d4`.
 Reproduce from that revision:
 
 ```sh
-cd apps/demo-web
+cd apps/frontend
 npm ci
 NO_COLOR=1 npm test -- --coverage
 ```
 
 Vitest and `@vitest/coverage-v8` both resolve to `5.1.2`. Component/page tests use jsdom and
-Testing Library; the added dependency versions match the installed `apps/web` lockfile.
+Testing Library; the added dependency versions match the installed `apps/frontend-sample` lockfile.
 `vitest.config.mts` still includes executable TypeScript/TSX under `app/`, `components/` and
 `lib/`, including files never imported by a test. Only declarations are excluded from those
 paths; tests, tool configuration, generated output and dependencies are outside product scope.

@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/app/itinerary/repository.py` (modified). New read functions:
+- `apps/backend/app/itinerary/repository.py` (modified). New read functions:
   - `plan_days`: one query, ordered by `day_number`.
   - `plan_items`: one query that joins `places`, and reads the must-visit flag from `trip_places` with an `EXISTS`, ordered by `day_number`, `position`.
   - `latest_version_id`.
@@ -19,7 +19,7 @@
   - `latest_itinerary_for_user`: the caller's non-deleted trips joined to `itinerary_versions`, taking the latest `created_at`, as §6 API-09 says.
 
   `places`, `trip_places` and `ai_generations` are only read, as `budget_settings` already was.
-- `apps/api/app/itinerary/service.py` (modified).
+- `apps/backend/app/itinerary/service.py` (modified).
   - `get_itinerary` (API-24):
     - Ownership goes through `trips_service.get_trip`, so another user's, a missing or a deleted trip gives the same 404 `NOT_FOUND`.
     - A trip with no days gives 404 `NOT_FOUND` "No itinerary yet."
@@ -27,9 +27,9 @@
     - Items are grouped per day in memory. Days and items take two queries in total, never one per day.
     - The response is built with `model_validate`, so stored text columns are checked against the response vocabularies.
   - `latest_itinerary` (API-09).
-- `apps/api/app/itinerary/router.py` (modified): the API-24 and API-09 placeholders call the service; the other stubs are unchanged.
-- `apps/api/tests/authz/route_matrix.py` (modified, an IMP-215 file): API-09 (`scoped`) and API-24 (`foreign`) added. `docs/guides/authz-suite.md` requires a built 501 route to be added to the matrix in the same pull request. Without the entries, `test_tc_065_every_implemented_owned_route_is_in_the_matrix` fails (see the checks below).
-- `apps/api/tests/api/test_itinerary.py` (created): 7 tests.
+- `apps/backend/app/itinerary/router.py` (modified): the API-24 and API-09 placeholders call the service; the other stubs are unchanged.
+- `apps/backend/tests/authorization/route_matrix.py` (modified, an IMP-215 file): API-09 (`scoped`) and API-24 (`foreign`) added. `docs/guides/authz-suite.md` requires a built 501 route to be added to the matrix in the same pull request. Without the entries, `test_tc_065_every_implemented_owned_route_is_in_the_matrix` fails (see the checks below).
+- `apps/backend/tests/api/test_itinerary.py` (created): 7 tests.
 - This record (created).
 
 ### What API-24 returns today
@@ -62,7 +62,7 @@ No contract, migration, ORM model, environment variable or error code changed. `
 | --- | --- |
 | `make test-api ARGS='-k itinerary'` | `17 passed, 213 deselected, 1 warning in 4.92s` (the 7 tests of `test_itinerary.py` and the `test_generations.py` tests whose names contain "itinerary") |
 | `make test-authz ARGS='-v'` | `28 passed in 12.21s`, including `[API-09 GET /api/v1/itineraries/latest] PASSED`, `[API-24 GET /api/v1/trips/{trip_id}/itinerary] PASSED` and the API-24 control `PASSED` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | exit 0. Lint: `All checks passed!`, `139 files already formatted`, `✖ 1 problem (0 errors, 1 warning)` (the existing web warning in `lib/api/client.ts`), `All matched files use Prettier code style!`. Types: `Success: no issues found in 85 source files`, `✓ Types generated successfully`. Imports: `Contracts: 4 kept, 0 broken.`. Contract: `openapi-check: … up to date`. Tests: unit `385 passed, 1 warning in 8.03s`, contract `35 passed, 1 warning in 0.70s`, api `230 passed, 1 warning in 55.28s`, authz `28 passed in 12.16s`, web `Test Files  11 passed (11)`, `Tests  64 passed (64)` |
 
 ## Not run

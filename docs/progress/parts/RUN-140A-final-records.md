@@ -27,7 +27,7 @@ Every commit is authored and committed by the owner named here.
 | Mohammad Junaid Kureshi | `docs/progress/gates.md` (new SG-7 result section), `docs/progress/sprint-7.md` | `docs(gates): RUN-140A SG-7 result …` |
 | Nidhi Chauhan | `docs/course/15-contribution.md`, `15-contribution-evidence.json`, `15-contribution.pdf`, this record | `docs(course): RUN-140A contribution …`, `docs(progress): RUN-140A part record` |
 
-No application code, test, script, contract, migration, workflow or `infra/` file was changed. Nothing was removed from the register, the gates file or the ledgers. Text was only added, or a status cell was extended.
+No application code, test, script, contract, migration, workflow or `infrastructure/` file was changed. Nothing was removed from the register, the gates file or the ledgers. Text was only added, or a status cell was extended.
 
 ## 1. IMD-228 (Het)
 
@@ -83,7 +83,7 @@ Two images were opened and inspected: `sprint-8-sequence-3.png` and `04-object-d
 - The S7 notes now give these figures and sources:
   - API lines 93.60% (10189/10886) and branches 83.99% (1873/2230), re-measured locally by RUN-138 at `7b3658d`.
   - demo-web lines 79.58% (1290/1621), from RUN-141.
-  - web (`apps/web`) mutation 93.18%, re-measured at `7b3658d`.
+  - web (`apps/frontend-sample`) mutation 93.18%, re-measured at `7b3658d`.
   - API mutation 92.22%, carried over from `77e52ba` as `08-mutation-testing.md` records it.
 - `testing_evidence` now holds the same values and result lines.
 - The deck was rebuilt with `build_slides.py --reuse-diagram`: 10 slides, overflow check 0.

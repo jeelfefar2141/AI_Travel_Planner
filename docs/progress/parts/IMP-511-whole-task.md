@@ -12,7 +12,7 @@
 - generation/service.py: count UTC-day attempts before insert/submit, excluding explicit rule-based runs; one-process lock holds through commit to serialise caps across trips. Quota errors name scope, next UTC reset and rule_based mode.
 - generation/jobs.py: purge at startup and every 24 hours, through the owning repository; existing SET NULL foreign keys preserve plans/versions.
 - ai/providers/gemini.py: apply existing input limiter on every call, including repair; existing AI_MAX_OUTPUT_TOKENS config is reused. ai/limits.py already trims passages/shortlists and protects locks/must-visits; no rewrite needed.
-- apps/web/app/(app)/trips/[tripId]/generate/page.tsx and its existing GenerationProgress.test.tsx: quota reset and explicit rule-based action using the existing generation mutation. No additional hook needed.
+- apps/frontend-sample/app/(app)/trips/[tripId]/generate/page.tsx and its existing GenerationProgress.test.tsx: quota reset and explicit rule-based action using the existing generation mutation. No additional hook needed.
 - tests/unit/core/test_rate_limit.py; tests/api/test_generations.py; docs/guides/usage-queries.md; docs/decisions/provider-spend-limit.md; this record.
 - Minimal extra scope: generation/repository.py owns indexed count/purge queries; generation/router.py, itinerary/router.py and places/router.py attach the required dependency to API-16/22/25–31. These are needed to apply step 1 and keep SQL in the repository. No new routes or packages.
 - All five environment names already exist in .env.example and Settings; no environment contract change.
@@ -23,7 +23,7 @@
 - `make test-web ARGS='GenerationProgress'`: `Test Files  1 passed (1)`; `Tests  9 passed (9)`.
 - `make test-unit`: `1138 passed, 1 warning in 22.83s`.
 - `make typecheck`: `Success: no issues found in 122 source files`; `✓ Types generated successfully` (exit 0).
-- `ruff check apps/api/app apps/api/tests`: `All checks passed!`.
+- `ruff check apps/backend/app apps/backend/tests`: `All checks passed!`.
 - `make imports`: `Contracts: 6 kept, 0 broken.`
 - Not run: `make test-api ARGS='-k "quota or rate_limit"'` and `make test-api ARGS='-k purge'`; PostgreSQL unavailable in this WSL distro.
 
@@ -43,5 +43,5 @@
 ## Also in this run
 
 - RUN-069 part 6b, owner Kirtan, IMD-159: Money.currency keeps its JSON Schema pattern and maps malformed strings to exactly `Currency must be a three-letter ISO 4217 code.` through a custom validation error.
-- Files: apps/api/app/schemas/common.py and apps/api/tests/unit/core/test_money_currency.py.
+- Files: apps/backend/app/schemas/common.py and apps/backend/tests/unit/core/test_money_currency.py.
 - `make test-unit ARGS='-k money_currency'`: `8 passed, 1131 deselected, 1 warning in 1.43s`. Plain-language message verified; no API shape or migration changed.

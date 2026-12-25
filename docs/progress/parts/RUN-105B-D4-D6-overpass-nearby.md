@@ -43,11 +43,11 @@ is active. API tests use the isolated PostgreSQL 16 / pgvector instance prepared
 | Command | Result |
 | --- | --- |
 | `AI_PROVIDER=MOCK LIVE_DATA_PROVIDER=FAKE .venv/bin/pytest tests/unit/livedata tests/api/test_live_destinations.py tests/api/test_live_destinations_schema.py tests/api/test_live_import_jobs.py tests/api/test_live_import_retry.py tests/api/test_live_guides_index.py tests/api/test_live_generation.py tests/contract/test_any_city_contract.py -m 'not live' -q --tb=short` (isolated `TEST_DATABASE_URL`) | `731 passed, 1 warning in 31.24s` |
-| `npm test -- tests/unit/trips/ImportProgress.test.tsx` (apps/web) | `Tests  13 passed (13)` |
+| `npm test -- tests/unit/trips/ImportProgress.test.tsx` (apps/frontend-sample) | `Tests  13 passed (13)` |
 | `make lint` | `All checks passed!`; `273 files already formatted`; `All matched files use Prettier code style!` (ESLint exit 0) |
 | `make typecheck` | `Success: no issues found in 139 source files`; `✓ Types generated successfully` (TypeScript exit 0) |
 | `make imports` | `Contracts: 7 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date` |
 | `git diff --check` | exit 0 |
 
 The first combined pytest invocation inherited GEMINI from the copied local `.env`; the CLI

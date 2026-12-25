@@ -20,7 +20,7 @@
 
 ## Changed files
 
-- `infra/aws/services/api.staging.json.tmpl`
+- `infrastructure/aws/services/api.staging.json.tmpl`
 - `docs/guides/any-city-staging.md`
 - `docs/progress/parts/IMP-733-infra-templates-runbook.md` (this record)
 

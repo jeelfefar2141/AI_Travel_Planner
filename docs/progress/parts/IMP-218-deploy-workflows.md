@@ -8,25 +8,25 @@
 
 ## Changed files
 
-- `apps/api/Dockerfile` (modified):
+- `apps/backend/Dockerfile` (modified):
   - The repository root is now the build context.
   - The image adds `alembic.ini`, `migrations/`, `scripts/` and `data/` under `/srv/api`, and `BUILD_VERSION` is a build argument.
   - `data/` belongs to the user `app`, because `app.places.seed` writes `quality_report.md` into each destination directory.
   - A link from `site-packages/migrations` to `/srv/api/migrations` makes `AUTH_STUB_SQL` resolve without changing application code.
   - It still never migrates on start (IMD-38).
-- `apps/api/scripts/release.sh` (created): auth stub, migrations, seed of `SEED_DIRS`, and the RAG index when `app.rag.index` exists. Index exit 3 only warns; exit 1 and 2 fail.
+- `apps/backend/scripts/release.sh` (created): auth stub, migrations, seed of `SEED_DIRS`, and the RAG index when `app.rag.index` exists. Index exit 3 only warns; exit 1 and 2 fail.
 - `.github/workflows/deploy-staging.yml` and `deploy-production.yml` (rewritten): the flow of A1 §4.5. `deploy-staging.yml` also has the `workflow_dispatch` input `simulate_release_failure`.
   - A `check-configuration` job prints the notice of A1 §4.4 and the deploy job is skipped, so a production run asks for approval only when it can deploy.
   - Service templates are checked before the release task, because migrations are forward only.
   - After an update, the job waits until the only active configuration holds the new image, then runs `services-stable`, which alone can return before a rollout starts.
 - `.github/workflows/ci.yml` (modified): a "Web production build" step in the existing `lint-types` job. No other CI change.
-- `apps/api/tests/smoke/test_deployed.py` (modified): `/health` must report `BUILD_VERSION` when that variable is set. The deploy workflows set the commit SHA. It is read from the environment because `conftest.py` is not on the card's Files list.
+- `apps/backend/tests/smoke/test_deployed.py` (modified): `/health` must report `BUILD_VERSION` when that variable is set. The deploy workflows set the commit SHA. It is read from the environment because `conftest.py` is not on the card's Files list.
 - `docker-compose.yml` (modified): the `api` service builds from the repository root, has fixed local values and waits for `db`. The `profiles` lines are removed (PD-IMP-218-3).
 - `docs/guides/deployment.md` (modified): the images, the local container smoke, the deploy flow, forced failure and rollback.
 
 ## Narrowed changes
 
-- **PD-IMP-217-1.** `infra/aws/05_iam.sh` adds `ecs:CreateGateway`, `ecs:AssociateGatewayWithCluster` and `ecs:TagResource` to the deploy role, because AWS lists them as dependent actions of `UpdateExpressGatewayService`.
+- **PD-IMP-217-1.** `infrastructure/aws/05_iam.sh` adds `ecs:CreateGateway`, `ecs:AssociateGatewayWithCluster` and `ecs:TagResource` to the deploy role, because AWS lists them as dependent actions of `UpdateExpressGatewayService`.
   - They are limited to `gateway/*` and `service/<cluster>/group12-*`. The AWS service reference (`servicereference.us-east-1.amazonaws.com/v1/ecs/ecs.json`) gives `gateway` as the resource of the first two.
   - `docs/guides/aws-setup.md` section 6 matches.
 - **PD-IMP-217-2.** The hosted project signs with an ES256 key, so staging uses JWKS mode.
@@ -52,7 +52,7 @@
 
 | Command | Result line |
 | --- | --- |
-| `docker build -f apps/api/Dockerfile --build-arg BUILD_VERSION=imp218test -t group12-api:imp218 .` | exit 0; image size `368MB` |
+| `docker build -f apps/backend/Dockerfile --build-arg BUILD_VERSION=imp218test -t group12-api:imp218 .` | exit 0; image size `368MB` |
 | `docker compose run --rm --no-deps -e SEED_DIRS=data/places/ahmedabad api sh scripts/release.sh` (blank database) | `Running upgrade 0006 -> 0007`; `seed ahmedabad: places inserted 103, updated 0, unchanged 0, deactivated 0`; `release: done`; exit 0 |
 | The same command again | `places inserted 0, updated 0, unchanged 103`; exit 0 |
 | `docker compose run --rm --no-deps api false` (the forced-failure command) | `false exit=1` |
@@ -73,7 +73,7 @@
 | `make lint` | `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 85 source files` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` | unit `385 passed, 1 warning in 7.33s`; contract `35 passed, 1 warning in 0.65s`; api `231 passed, 1 warning in 55.25s`; authz `28 passed in 10.56s`; web `Tests  80 passed (80)` |
 
 **Workflow dry run.** A scratch harness ran every `run:` step of the real YAML against stub `aws`, `docker`, `curl` and `make` programs, with no credentials and no call to AWS. It proves the logic and the order, not AWS's behaviour.
@@ -117,11 +117,11 @@ None for this pull request. The first real deploy needs Kirtan's set-up and the 
 ## Open issues
 
 - **`env.sh.example` lacks `SUPABASE_JWKS_URL`.** Kirtan adds the line by hand (`aws-setup.md` section 2). If it is missed, `06_services.sh` stops with `needs SUPABASE_JWKS_URL` before creating anything. A later change should add it to the example.
-- **`apps/api/.dockerignore` is now unused,** because the build context is the repository root, and its comment is out of date. Deleting it was outside this run's file list.
+- **`apps/backend/.dockerignore` is now unused,** because the build context is the repository root, and its comment is out of date. Deleting it was outside this run's file list.
 - **Assumptions only the first AWS run can check:**
   - `activeConfigurations` shrinks to the new image once a rollout ends. If it does not, the update step times out after 15 minutes, with the service already updated.
   - The release task log stream is `<prefix>/<container>/<task id>`. If it is not, the job warns and the exit code still decides.
   - Whether the three added actions are enough, and whether their resources are wide enough for `ecs:TagResource`.
 - **The release task runs with the service's current environment,** as A1 §4.5 specifies. A new template value such as `SEED_DIRS` reaches it one deploy later (`deployment.md` section 6).
 - **No committed test covers ES256.** It was shown by a one-off script in this run. Suggested for the IMP-108 owner.
-- `apps/api/tests/smoke/README.md` still shows `docker compose --profile api up api`. It still works; the text is out of date.
+- `apps/backend/tests/smoke/README.md` still shows `docker compose --profile api up api`. It still works; the text is out of date.

@@ -14,7 +14,7 @@ case "$env" in
 esac
 ENV="${env^^}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-template="$root/infra/aws/services/api.$env.json.tmpl"
+template="$root/infrastructure/aws/services/api.$env.json.tmpl"
 failed=0
 
 pass() { echo "PASS $*"; }
@@ -36,7 +36,7 @@ else
 fi
 
 for t in api web; do
-  if [ -f "$root/infra/aws/services/$t.$env.json.tmpl" ]; then pass "template $t.$env.json.tmpl"; else fail "template $t.$env.json.tmpl missing"; fi
+  if [ -f "$root/infrastructure/aws/services/$t.$env.json.tmpl" ]; then pass "template $t.$env.json.tmpl"; else fail "template $t.$env.json.tmpl missing"; fi
 done
 
 # Repository variables: names from gh, values only for the non-secret ones used below.
@@ -55,9 +55,9 @@ done
 
 # Resolve the optional frontend switch exactly as the deploy workflow does (IMD-225).
 web_app_dir="$(var "${ENV}_WEB_APP_DIR")"
-web_app_dir="${web_app_dir:-apps/web}"
+web_app_dir="${web_app_dir:-apps/frontend-sample}"
 info "web app dir: $web_app_dir"
-if [ "$web_app_dir" = apps/demo-web ]; then
+if [ "$web_app_dir" = apps/frontend ]; then
   if [ "$(git -C "$root" cat-file -t "$sha:$web_app_dir" 2>/dev/null)" = tree ]; then
     pass "web app directory $web_app_dir on $sha"
   else
@@ -95,8 +95,8 @@ while read -r param; do
 done < <(grep -oE "parameter/group12/$env/[A-Z0-9_]+" "$template" | sed 's|^parameter||' | sort -u)
 
 # One Alembic head, 0010.
-heads="$(grep -lE '^revision: str = "0010"' "$root"/apps/api/migrations/versions/*.py | wc -l)"
-latest="$(find "$root/apps/api/migrations/versions" -name '0*.py' -printf '%f\n' | sort | tail -1)"
+heads="$(grep -lE '^revision: str = "0010"' "$root"/apps/backend/migrations/versions/*.py | wc -l)"
+latest="$(find "$root/apps/backend/migrations/versions" -name '0*.py' -printf '%f\n' | sort | tail -1)"
 if [ "$heads" = 1 ] && [ "${latest%%_*}" = 0010 ]; then pass "migration head 0010"; else fail "migration head is ${latest%%_*}, expected 0010"; fi
 
 # Image tag: production should ship the commit staging already built and tested.

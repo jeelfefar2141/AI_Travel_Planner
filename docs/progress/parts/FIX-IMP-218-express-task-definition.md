@@ -35,7 +35,7 @@
 Unchanged on purpose:
 - The release task's network still comes from `AWS_SUBNET_IDS` and `API_TASKS_SECURITY_GROUP`.
 - `simulate_release_failure` (TC-438) and its behaviour are as they were. The diff touches no line containing it.
-- `infra/aws/**`, app code and other workflows are not touched.
+- `infrastructure/aws/**`, app code and other workflows are not touched.
 
 ## Allow-list source
 

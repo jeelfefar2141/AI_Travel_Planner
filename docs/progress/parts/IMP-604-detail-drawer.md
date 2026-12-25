@@ -9,10 +9,10 @@
 
 ## Changed files
 
-- `apps/web/components/places/PlaceDetailDrawer.tsx` (created): a side drawer (the shared Dialog, placed at the right edge) that reads API-17 and shows the name, description, hours, price, verification status, address with coordinates, and source (name, linked when it has a URL, retrieval date, licence, attribution). Labels come from the existing SourceBadge: curated hours read "Curated, checked on <date>" and estimates read "Estimate". Missing hours read "Hours unavailable" with no time, and a missing price reads "Unavailable", never 0. It has loading (LoadingSkeleton) and error (ErrorState with retry) states. Nothing is computed or guessed in the browser. The booking link is not shown (PR-10 allows it only as a plain link; it can be added later).
-- `apps/web/app/(app)/trips/[tripId]/explore/page.tsx`: each place has a "Details" button (`aria-label="Details of <name>"`) that opens the drawer.
-- `apps/web/lib/api/queries.ts` (block `// IMP-604 detail drawer` appended): `usePlace(placeId)` (API-17, key `['place', placeId]`, §7.4). It uses the generated `PlaceOut` type and needs no regeneration.
-- `apps/web/tests/unit/places/PlaceDetailDrawer.test.tsx` (created): curated hours with checked date and each day (TC-098 UI), "Hours unavailable" with no time (TC-099), "Estimate" on an estimated price and on estimated hours (TC-100), and a missing price shown as Unavailable.
+- `apps/frontend-sample/components/places/PlaceDetailDrawer.tsx` (created): a side drawer (the shared Dialog, placed at the right edge) that reads API-17 and shows the name, description, hours, price, verification status, address with coordinates, and source (name, linked when it has a URL, retrieval date, licence, attribution). Labels come from the existing SourceBadge: curated hours read "Curated, checked on <date>" and estimates read "Estimate". Missing hours read "Hours unavailable" with no time, and a missing price reads "Unavailable", never 0. It has loading (LoadingSkeleton) and error (ErrorState with retry) states. Nothing is computed or guessed in the browser. The booking link is not shown (PR-10 allows it only as a plain link; it can be added later).
+- `apps/frontend-sample/app/(app)/trips/[tripId]/explore/page.tsx`: each place has a "Details" button (`aria-label="Details of <name>"`) that opens the drawer.
+- `apps/frontend-sample/lib/api/queries.ts` (block `// IMP-604 detail drawer` appended): `usePlace(placeId)` (API-17, key `['place', placeId]`, §7.4). It uses the generated `PlaceOut` type and needs no regeneration.
+- `apps/frontend-sample/tests/unit/places/PlaceDetailDrawer.test.tsx` (created): curated hours with checked date and each day (TC-098 UI), "Hours unavailable" with no time (TC-099), "Estimate" on an estimated price and on estimated hours (TC-100), and a missing price shown as Unavailable.
 
 ## Commands run
 

@@ -11,21 +11,21 @@
 
 ## Changed files
 
-- `apps/web/components/labels/SourceBadge.tsx`, `AiBadge.tsx` (created).
-- `apps/web/components/generation/FallbackNotice.tsx` (created; §7.6 places it here, IMP-403 extends it).
-- `apps/web/lib/format.ts` (created): `formatDayDate`, moved out of `DayColumn.tsx` so that `SourceBadge` can use it without an import cycle.
-- `apps/web/components/itinerary/ItineraryItemCard.tsx`: time range, cost with its label, travel leg with its label, note with AiBadge.
-- `apps/web/components/itinerary/DayColumn.tsx`: theme with AiBadge.
-- `apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx`: not-found screen, empty plan, FallbackNotice.
-- `apps/web/lib/api/queries.ts`: `useTrip` (API-10), used only after API-24 answers 404.
-- `apps/web/app/globals.css`: `--radius-md` 8 px, `--radius-xl` 12 px.
-- `apps/web/e2e/journey.spec.ts`: no horizontal scroll at 375 and 1280 px; `UPDATE_SCREENSHOTS=1` writes the evidence.
+- `apps/frontend-sample/components/labels/SourceBadge.tsx`, `AiBadge.tsx` (created).
+- `apps/frontend-sample/components/generation/FallbackNotice.tsx` (created; §7.6 places it here, IMP-403 extends it).
+- `apps/frontend-sample/lib/format.ts` (created): `formatDayDate`, moved out of `DayColumn.tsx` so that `SourceBadge` can use it without an import cycle.
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx`: time range, cost with its label, travel leg with its label, note with AiBadge.
+- `apps/frontend-sample/components/itinerary/DayColumn.tsx`: theme with AiBadge.
+- `apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx`: not-found screen, empty plan, FallbackNotice.
+- `apps/frontend-sample/lib/api/queries.ts`: `useTrip` (API-10), used only after API-24 answers 404.
+- `apps/frontend-sample/app/globals.css`: `--radius-md` 8 px, `--radius-xl` 12 px.
+- `apps/frontend-sample/e2e/journey.spec.ts`: no horizontal scroll at 375 and 1280 px; `UPDATE_SCREENSHOTS=1` writes the evidence.
 - Tests: `tests/unit/itinerary/DayColumn.test.tsx`, `ItineraryItemCard.test.tsx`, `fixtures.ts` (IMP-213's "must not show" cases are replaced, because the card now shows those fields), `ItineraryPage.test.tsx` and `tests/unit/labels/SourceBadge.test.tsx` (created).
-- `docs/progress/parts/IMP-309-day-view-screens/`: `itinerary-375.png`, `itinerary-1280.png`.
+- `docs/progress/parts/imp-309-day-view-screens/`: `itinerary-375.png`, `itinerary-1280.png`.
 
 ## SG-2 items routed here
 
-- **Radius.** `rounded-xl` is now 12 px and `rounded-md` 8 px, so cards and dialogs match guide §5 and `rounded-md` is no longer larger than `rounded-lg`. The item card moved from `rounded-lg` to `rounded-xl`. Nothing in `apps/web` uses `rounded-2xl`.
+- **Radius.** `rounded-xl` is now 12 px and `rounded-md` 8 px, so cards and dialogs match guide §5 and `rounded-md` is no longer larger than `rounded-lg`. The item card moved from `rounded-lg` to `rounded-xl`. Nothing in `apps/frontend-sample` uses `rounded-2xl`.
 - **Foreign trip.** The run prompt describes this as a plan with no items for a non-SAMPLE destination. SG-2 and the IMP-213 record describe a trip that is not the caller's. Both are covered, and the specification states both:
   - §7.5: a foreign or missing trip shows the not-found screen with a link to the dashboard. API-24 answers 404 for that and for a trip with no plan, so the page asks API-10 to tell them apart.
   - §7.5.7: a trip with nothing planned shows EmptyState "Nothing planned yet" with "Generate" and "Add a place". This now also covers a plan whose days are all empty, whatever the destination. "Add a place" is left out until API-25 is built (IMP-504).

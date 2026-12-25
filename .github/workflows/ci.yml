@@ -39,12 +39,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/frontend-sample/package-lock.json
       - run: make setup
       - run: make lint
       - run: make typecheck
@@ -54,7 +54,7 @@ jobs:
       # IMP-218: a broken production build fails the pull request. Placeholders only: the
       # NEXT_PUBLIC_* values are inlined, and no page calls them during the build.
       - name: Web production build
-        working-directory: apps/web
+        working-directory: apps/frontend-sample
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.invalid
           NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
@@ -73,12 +73,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/frontend-sample/package-lock.json
       - run: make setup
       - name: Place quality gate in check mode (no database)
         # IMP-205 step 4: every destination directory under data/fixtures and data/places passes
@@ -95,7 +95,7 @@ jobs:
             fi
           done
           if [ "${#dirs[@]}" -eq 0 ]; then echo "no destination directory to check"; exit 0; fi
-          cd apps/api && .venv/bin/python -m app.places.seed --check "${dirs[@]}"
+          cd apps/backend && .venv/bin/python -m app.places.seed --check "${dirs[@]}"
       - run: make test-unit
       - name: Evaluation harness smoke run (MOCK, no key, no database)
         # IMP-514 step 3; the record lands in the runner's workspace and is not kept.
@@ -118,10 +118,10 @@ jobs:
           fetch-depth: 0
       - name: Fail if a real env file is tracked
         # IMP-105, NFR-013: real values live only in untracked env files (§4.5). The templates
-        # .env.example, apps/web/.env.local.example and apps/demo-web/.env.example are the only env files allowed in git.
+        # .env.example, apps/frontend-sample/.env.local.example and apps/frontend/.env.example are the only env files allowed in git.
         run: |
           tracked="$(git ls-files | grep -E '(^|/)(\.env(\..+)?|[^/]+\.env)$' \
-            | grep -vxE '\.env\.example|apps/web/\.env\.local\.example|apps/demo-web/\.env\.example' || true)"
+            | grep -vxE '\.env\.example|apps/frontend-sample/\.env\.local\.example|apps/frontend/\.env\.example' || true)"
           if [ -n "$tracked" ]; then
             echo "::error title=Tracked env file::remove these files from git and keep them local:"
             echo "$tracked"
@@ -167,33 +167,33 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: |
-            apps/web/package-lock.json
-            apps/demo-web/package-lock.json
+            apps/frontend-sample/package-lock.json
+            apps/frontend/package-lock.json
       - run: make setup
       - name: pip-audit of the API dependencies (any known vulnerability fails)
         # Audits every installed runtime and dev dependency at its installed version. pip freeze
         # leaves out the virtual environment's own installer (pip), which is not a project
         # dependency; the next step reports it without failing the job.
         run: |
-          apps/api/.venv/bin/python -m pip freeze --exclude-editable >"$RUNNER_TEMP/api-requirements.txt"
-          apps/api/.venv/bin/pip-audit --requirement "$RUNNER_TEMP/api-requirements.txt" --no-deps --disable-pip
+          apps/backend/.venv/bin/python -m pip freeze --exclude-editable >"$RUNNER_TEMP/api-requirements.txt"
+          apps/backend/.venv/bin/pip-audit --requirement "$RUNNER_TEMP/api-requirements.txt" --no-deps --disable-pip
       - name: pip-audit of the virtual environment's installer (report only)
         run: |
-          apps/api/.venv/bin/pip-audit --skip-editable \
+          apps/backend/.venv/bin/pip-audit --skip-editable \
             || echo "::warning title=pip-audit (venv installer)::the venv's own pip has known vulnerabilities; see the log above"
       # RUN-137: npm ci then npm audit for both apps; only registry/endpoint errors are retried.
-      - name: npm ci (apps/demo-web)
-        run: npm ci --prefix apps/demo-web
+      - name: npm ci (apps/frontend)
+        run: npm ci --prefix apps/frontend
       - name: npm audit (critical findings fail)
         run: |
-          scripts/npm_audit.sh apps/web
-          scripts/npm_audit.sh apps/demo-web
+          scripts/npm_audit.sh apps/frontend-sample
+          scripts/npm_audit.sh apps/frontend
 
   api:
     name: api
@@ -224,28 +224,28 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/frontend-sample/package-lock.json
       - run: make setup
       # §5.5 CI row: the blank postgres:16 gets the Supabase auth stub, then the migrations run up,
       # all the way down and up again, before the suites.
       - name: Apply the auth stub to the blank database
         run: >-
           psql "postgresql://postgres:postgres@localhost:5432/travel_test" -v ON_ERROR_STOP=1
-          -f apps/api/migrations/sql/test_auth_stub.sql
+          -f apps/backend/migrations/sql/test_auth_stub.sql
       - run: make db-migrate
       - name: Alembic has one head
-        working-directory: apps/api
+        working-directory: apps/backend
         run: |
           heads="$(.venv/bin/alembic heads)"
           echo "$heads"
           [ "$(printf '%s\n' "$heads" | wc -l)" -eq 1 ]
       - name: Round trip (downgrade base, upgrade head)
-        working-directory: apps/api
+        working-directory: apps/backend
         run: .venv/bin/alembic downgrade base && .venv/bin/alembic upgrade head
       # TC-334 coverage (NFR-030): report only, the thresholds are still "proposed", so nothing fails on them.
       - run: make test-api ARGS='--cov=app --cov-report='
@@ -288,17 +288,17 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/frontend-sample/package-lock.json
       - run: make setup
       - name: Apply the auth stub to the blank database
         run: >-
           psql "postgresql://postgres:postgres@localhost:5432/travel_test" -v ON_ERROR_STOP=1
-          -f apps/api/migrations/sql/test_auth_stub.sql
+          -f apps/backend/migrations/sql/test_auth_stub.sql
       - run: make db-migrate
       - run: make test-api ARGS='-m any_city'
       - run: make test-unit ARGS='-m any_city'
@@ -306,7 +306,7 @@ jobs:
       - name: Live-city evaluation run (MOCK, trips/live-v1)
         run: make eval PROVIDER=MOCK DATASET=trips/live-v1
 
-  # IMD-225: the demo-web front-end (apps/demo-web): npm ci, lint, tsc, unit tests and next build
+  # IMD-225: the demo-web front-end (apps/frontend): npm ci, lint, tsc, unit tests and next build
   # through make demo-web-check. Not a required check; the six required jobs above are unchanged.
   demo-web:
     name: demo-web
@@ -319,5 +319,5 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/demo-web/package-lock.json
+          cache-dependency-path: apps/frontend/package-lock.json
       - run: make demo-web-check

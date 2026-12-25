@@ -3,7 +3,7 @@
 Two saved itineraries for the Sampleton SAMPLE destination (§8.15, FR-036 AC3, IMP-402). They are
 shown with the "Sample itinerary" label, are built without AI and are never presented as AI output.
 
-| File | Trip case (`eval/datasets/trips/v1/cases.jsonl`) | Days | Transport |
+| File | Trip case (`evaluation/datasets/trips/v1/cases.jsonl`) | Days | Transport |
 | --- | --- | --- | --- |
 | `two_day_walking.json` | `trips-v1-001` (standard) | 2 | walking |
 | `five_day_local_transport.json` | `trips-v1-003` (standard) | 5 | local_transport |
@@ -17,8 +17,8 @@ place IDs change on every reseed. Places, durations and times all come from the 
 the planner; nothing is written by hand.
 
 ```sh
-apps/api/.venv/bin/python scripts/build_sample_itineraries.py          # rewrite the files
-apps/api/.venv/bin/python scripts/build_sample_itineraries.py --check  # exit 1 if stale
+apps/backend/.venv/bin/python scripts/build_sample_itineraries.py          # rewrite the files
+apps/backend/.venv/bin/python scripts/build_sample_itineraries.py --check  # exit 1 if stale
 ```
 
 `app/generation/samples.py` loads a file by resolving each `place_ref` to the current active

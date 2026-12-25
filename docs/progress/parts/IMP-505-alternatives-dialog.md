@@ -8,10 +8,10 @@
 
 ## Files changed
 
-- apps/web/components/itinerary/AlternativesDialog.tsx: labelled dialog with ranked place/price labels, server cost/time deltas and Apply; exact empty text “No alternative fits this slot”. Locked items and a disabled alternatives switch hide Replace.
-- apps/web/components/itinerary/ItineraryItemCard.tsx: Replace action on editable unlocked items.
-- apps/web/lib/api/queries.ts: API-28/29 hooks in // IMP-505 block, using shared server cache merge/stale handling.
-- apps/web/tests/unit/itinerary/AlternativesDialog.test.tsx; this record.
+- apps/frontend-sample/components/itinerary/AlternativesDialog.tsx: labelled dialog with ranked place/price labels, server cost/time deltas and Apply; exact empty text “No alternative fits this slot”. Locked items and a disabled alternatives switch hide Replace.
+- apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx: Replace action on editable unlocked items.
+- apps/frontend-sample/lib/api/queries.ts: API-28/29 hooks in // IMP-505 block, using shared server cache merge/stale handling.
+- apps/frontend-sample/tests/unit/itinerary/AlternativesDialog.test.tsx; this record.
 
 ## Commands and results
 

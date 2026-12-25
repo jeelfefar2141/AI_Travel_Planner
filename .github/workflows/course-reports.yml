@@ -52,36 +52,36 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/frontend-sample/package-lock.json
       - run: make setup
       # §5.5 CI row: the blank postgres:16 gets the Supabase auth stub, then the migrations run up,
       # all the way down and up again, before the suites.
       - name: Apply the auth stub to the blank database
         run: >-
           psql "postgresql://postgres:postgres@localhost:5432/travel_test" -v ON_ERROR_STOP=1
-          -f apps/api/migrations/sql/test_auth_stub.sql
+          -f apps/backend/migrations/sql/test_auth_stub.sql
       - run: make db-migrate
       - name: Alembic has one head
-        working-directory: apps/api
+        working-directory: apps/backend
         run: |
           heads="$(.venv/bin/alembic heads)"
           echo "$heads"
           [ "$(printf '%s\n' "$heads" | wc -l)" -eq 1 ]
       - name: Round trip (downgrade base, upgrade head)
-        working-directory: apps/api
+        working-directory: apps/backend
         run: .venv/bin/alembic downgrade base && .venv/bin/alembic upgrade head
       - name: API suites with line and branch coverage
-        working-directory: apps/api
+        working-directory: apps/backend
         run: |
           mkdir -p course-coverage
           .venv/bin/coverage erase
           # Separate pytest processes match the existing jobs and avoid duplicate test basenames.
-          for suite in api authz unit contract; do
+          for suite in api authorization unit contract; do
             .venv/bin/pytest "tests/$suite" -m "not live" \
               --cov=app --cov-branch --cov-append \
               --cov-report=xml:course-coverage/coverage.xml \
@@ -94,7 +94,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: coverage-api
-          path: apps/api/course-coverage/
+          path: apps/backend/course-coverage/
           if-no-files-found: error
 
   coverage-web:
@@ -107,10 +107,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
-      - run: npm ci --prefix apps/web
+          cache-dependency-path: apps/frontend-sample/package-lock.json
+      - run: npm ci --prefix apps/frontend-sample
       - name: Web unit suites with coverage
-        working-directory: apps/web
+        working-directory: apps/frontend-sample
         run: |
           mkdir -p course-coverage
           npm run test -- --coverage --coverage.reportsDirectory=course-coverage/report \
@@ -124,5 +124,5 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: coverage-web
-          path: apps/web/course-coverage/
+          path: apps/frontend-sample/course-coverage/
           if-no-files-found: error

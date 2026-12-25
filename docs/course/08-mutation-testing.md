@@ -13,17 +13,17 @@ Both targets ran on `main` at `bda83b7`, the commit deployed to production, with
 
 | Target | Where and how | Result |
 | --- | --- | --- |
-| `make mutation-web` (`npm run mutation` in `apps/web`, Stryker with the Vitest runner) | Windows 11, local; Stryker reported "Done in 2 minutes and 48 seconds", inside the 15-minute limit; exit 0 | 41 killed, 0 timeout, 1 survived, 2 no coverage, 0 errors; score **93.18%** (covered 97.62%) |
+| `make mutation-web` (`npm run mutation` in `apps/frontend-sample`, Stryker with the Vitest runner) | Windows 11, local; Stryker reported "Done in 2 minutes and 48 seconds", inside the 15-minute limit; exit 0 | 41 killed, 0 timeout, 1 survived, 2 no coverage, 0 errors; score **93.18%** (covered 97.62%) |
 | `make mutation-api` (`scripts/run_course_mutation.sh`, mutmut with `--max-children 4`) | WSL Ubuntu on the same machine, a fresh clone checked out at `bda83b7`; API environment built with `uv sync --locked --extra dev` (Python 3.12); exit 0 | 617 mutants: 569 killed, 28 survived, 20 no tests, 0 timeout; score **92.22%** |
 
 Exact result lines:
 
 ```text
-# Stryker (apps/web)
+# Stryker (apps/frontend-sample)
 All files     |  93.18 |   97.62 |       41 |         0 |          1 |        2 |        0 |
 Final mutation score of 93.18 is greater than or equal to break threshold 0
 Done in 2 minutes and 48 seconds.
-# mutmut (apps/api); the last progress line, then `mutmut results --all true` grouped by status
+# mutmut (apps/backend); the last progress line, then `mutmut results --all true` grouped by status
 617/617  🎉 569 🫥 20  ⏰ 0  🤔 0  🙁 28  🔇 0  🧙 0
     569 killed
      20 no tests
@@ -32,7 +32,7 @@ Done in 2 minutes and 48 seconds.
 
 The API score is now **re-measured**, not carried over: 569 / 617 = 92.22%, the same figure RUN-099 recorded on the source of `77e52ba`. This matches `git diff --stat 77e52ba bda83b7` on the three scoped modules (`trips/domain.py`, `budget/engine.py`, `routing/estimate.py`), which prints nothing. The surviving and no-coverage mutants are the ones analysed under "Surviving mutants inspected and regression tests" below.
 
-The scope note below still applies: `apps/demo-web`, the deployed frontend, has no mutation set-up.
+The scope note below still applies: `apps/frontend`, the deployed frontend, has no mutation set-up.
 
 ## Final re-run (RUN-138, 2 December 2026, `7b3658d`)
 
@@ -53,7 +53,7 @@ Final mutation score of 93.18 is greater than or equal to break threshold 0
 
 The web score is the same as RUN-099. `lib/auth/redirect.ts` and `lib/format.ts` did not change between `77e52ba` and `7b3658d`. Their tests changed only in `b40b00a`, the RUN-099 regression tests that the earlier score already included. The surviving mutant is still the origin-mismatch guard (`if (url.origin !== BASE)` → `if (false)`), and its body is still the no-coverage mutant, as analysed below.
 
-**Scope note.** The mutation scope is still the reference app `apps/web` (`WEB_DIR` in the Makefile) and three pure API modules. The final frontend `apps/demo-web` has no mutation set-up. Its quality evidence is unit coverage ([05](05-unit-testing.md)) and Playwright with axe ([07](07-gui-testing.md)). The API modules in scope (`trips/domain.py`, `budget/engine.py`, `routing/estimate.py`) have not changed since `77e52ba`: `git diff --stat 77e52ba 7b3658d` on those three paths prints nothing. So the carried-over API score still describes the current source of those modules, although it was not re-measured.
+**Scope note.** The mutation scope is still the reference app `apps/frontend-sample` (`WEB_DIR` in the Makefile) and three pure API modules. The final frontend `apps/frontend` has no mutation set-up. Its quality evidence is unit coverage ([05](05-unit-testing.md)) and Playwright with axe ([07](07-gui-testing.md)). The API modules in scope (`trips/domain.py`, `budget/engine.py`, `routing/estimate.py`) have not changed since `77e52ba`: `git diff --stat 77e52ba 7b3658d` on those three paths prints nothing. So the carried-over API score still describes the current source of those modules, although it was not re-measured.
 
 The sections below are the RUN-099 record, kept as history.
 
@@ -109,13 +109,13 @@ Vitest runner with per-test coverage and related-file selection. The targets acc
 The commands used for the recorded corrected API runs were
 `scripts/run_course_mutation.sh` and, after the regression changes,
 `scripts/run_course_mutation.sh '*'` (explicitly rechecks cached mutants).
-Web ran `timeout --signal=INT --kill-after=20s 15m npm run mutation --prefix apps/web`.
+Web ran `timeout --signal=INT --kill-after=20s 15m npm run mutation --prefix apps/frontend-sample`.
 Both final tool commands exited successfully before the limit; neither hit the overall deadline.
 A deadline exit would leave unfinished mutants as **not run**, separately from per-mutant timeouts.
 
 ## Results from real output
 
-API modules (paths relative to `apps/api/app/`):
+API modules (paths relative to `apps/backend/app/`):
 
 | Module | Killed | Survived | Timeout | No coverage | Error | Not run | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ API modules (paths relative to `apps/api/app/`):
 | trips/domain.py | 147 | 22 | 0 | 20 | 0 | 0 | 77.78% |
 | TOTAL | 569 | 28 | 0 | 20 | 0 | 0 | 92.22% |
 
-Web modules (paths relative to `apps/web/`):
+Web modules (paths relative to `apps/frontend-sample/`):
 
 | Module | Killed | Survived | Timeout | No coverage | Error | Not run | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -185,13 +185,13 @@ arithmetic edges; these experiments do not claim the full-coverage target is met
 
 | Command | Exact result / purpose |
 | --- | --- |
-| `apps/api/.venv/bin/pytest apps/api/tests/unit/trips apps/api/tests/unit/budget apps/api/tests/unit/routing -q` | `185 passed in 0.76s`, including the original source-import architecture test |
-| `npm run test --prefix apps/web -- tests/unit/auth/redirect.test.ts tests/unit/lib/format.test.ts` | `Test Files  2 passed (2)`; `Tests  20 passed (20)` |
+| `apps/backend/.venv/bin/pytest apps/backend/tests/unit/trips apps/backend/tests/unit/budget apps/backend/tests/unit/routing -q` | `185 passed in 0.76s`, including the original source-import architecture test |
+| `npm run test --prefix apps/frontend-sample -- tests/unit/auth/redirect.test.ts tests/unit/lib/format.test.ts` | `Test Files  2 passed (2)`; `Tests  20 passed (20)` |
 | `make lint` | exit 0; `All checks passed!`; `All matched files use Prettier code style!` |
-| `apps/api/.venv/bin/ruff check scripts/course_mutation_summary.py scripts/course_coverage_summary.py` | `All checks passed!` |
+| `apps/backend/.venv/bin/ruff check scripts/course_mutation_summary.py scripts/course_coverage_summary.py` | `All checks passed!` |
 | `bash -n scripts/run_course_mutation.sh` / `make -n mutation` | exit 0; wrapper syntax and target expansion verified |
-| `uv lock --check --project apps/api` | `Resolved 93 packages in 16ms` |
-| `npm ci --prefix apps/web` | exit 0; existing npm installer accepts the updated lockfile |
+| `uv lock --check --project apps/backend` | `Resolved 93 packages in 16ms` |
+| `npm ci --prefix apps/frontend-sample` | exit 0; existing npm installer accepts the updated lockfile |
 
 The direct API mutant/control check used the instrumented sandbox: the unmodified control passed,
 while the `half_up` division mutant caused the child-free cost assertion to fail. The known title

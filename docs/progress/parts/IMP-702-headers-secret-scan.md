@@ -8,7 +8,7 @@
 
 ## Changed files
 
-- `apps/api/tests/authz/test_security_headers.py` (new): TC-351 on the protected prefix `/api/v1/trips`. The allowed origin gets the allow header on preflight and on a simple 401 response, `Authorization` and `Content-Type` are allowed headers, there is no allow-credentials, unknown origins (including `https://web.example.test.evil.example` and `null`) get no allow header, and a TRACE preflight is refused. `tests/api/test_health.py` already covers `/health`; this file does not repeat it.
+- `apps/backend/tests/authorization/test_security_headers.py` (new): TC-351 on the protected prefix `/api/v1/trips`. The allowed origin gets the allow header on preflight and on a simple 401 response, `Authorization` and `Content-Type` are allowed headers, there is no allow-credentials, unknown origins (including `https://web.example.test.evil.example` and `null`) get no allow header, and a TRACE preflight is refused. `tests/api/test_health.py` already covers `/health`; this file does not repeat it.
 - `docs/test-reports/security-sprint7.md`: added the CORS, headers and secret-scan review rows.
 - No middleware and no product code change.
 

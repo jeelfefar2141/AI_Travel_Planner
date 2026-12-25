@@ -1,6 +1,6 @@
 # Journey test report, Sprint 4 (IMP-414)
 
-The journey of `apps/web/e2e/journey.spec.ts` (tag `@journey`; TC-369, TC-370): sign up (local) or sign in (staging), create a SAMPLE trip in Sampleton, generate, wait for `completed`, remove one item (API-27, after the confirm dialog) and retime another (API-26), reload, open latest (API-09), and check that both edits, `plan_revision` and the server totals of the last edit's answer persist. axe runs on the itinerary page.
+The journey of `apps/frontend-sample/e2e/journey.spec.ts` (tag `@journey`; TC-369, TC-370): sign up (local) or sign in (staging), create a SAMPLE trip in Sampleton, generate, wait for `completed`, remove one item (API-27, after the confirm dialog) and retime another (API-26), reload, open latest (API-09), and check that both edits, `plan_revision` and the server totals of the last edit's answer persist. axe runs on the itinerary page.
 
 Test data is created through the app only. Before the run the account's trips are deleted through the API (API-08, API-12). After the run a local account is deleted with everything it owns; on staging the account's trips are deleted through the API again.
 

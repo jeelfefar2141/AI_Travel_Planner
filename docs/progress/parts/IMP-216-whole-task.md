@@ -9,7 +9,7 @@
 
 ## Changed files
 
-- `apps/web/e2e/journey.spec.ts` (created, tag `@journey`). It signs a confirmed user in, creates a trip in Sampleton through the four wizard steps, and generates with MOCK. It then checks:
+- `apps/frontend-sample/e2e/journey.spec.ts` (created, tag `@journey`). It signs a confirmed user in, creates a trip in Sampleton through the four wizard steps, and generates with MOCK. It then checks:
   - API-23 ends `completed` with provider `MOCK` and outcome `model`;
   - every place and start time of every day matches what API-24 returned, in order, through the day tabs below 768 px;
   - the same plan is still there after a reload;
@@ -42,7 +42,7 @@ No application code, contract, migration, `ci.yml` job, environment variable nam
 | `make lint` | `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 85 source files` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` | unit `385 passed, 1 warning in 9.75s`; contract `35 passed, 1 warning in 0.93s`; api `231 passed, 1 warning in 86.97s (0:01:26)`; authz `28 passed in 19.19s`; web `Tests  80 passed (80)` |
 
 Each `4 passed` covers the four Playwright projects: 360, 768, 1280 and 1920 px. The stack's values were held in the shell environment only, and the local `.next` output, which inlines the anon key, was deleted afterwards.

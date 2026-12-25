@@ -29,7 +29,7 @@ estimated text-overflow check for every text box (it prints the number of warnin
 
 | Slide | Exact title | Sources |
 | --- | --- | --- |
-| S1 | Title | `01-requirements.md`; TripBook name from `apps/demo-web`; ten members from the specification team table, full names from git history |
+| S1 | Title | `01-requirements.md`; TripBook name from `apps/frontend`; ten members from the specification team table, full names from git history |
 | S2 | Group leader and detailed task assignment | Specification team table (role, area); TASK_REGISTER "Owners and parts" (three cards each); `15-contribution.md` ledger |
 | S3 | Objectives | FR-007–010, FR-024–076, FR-136–139; Amendment A2 (any city); IMD-46 exclusions |
 | S4 | Milestones | [gates.md](../../progress/gates.md): SG-1–SG-6 passed with listed gaps (2–16 Nov), SG-7 pre-close not passed (29 Nov), SG-8 not run; tag `v1.0.0-rc2` (77192e5, 1 Dec); Deploy staging 46712947439 and Deploy production 46723100341 succeeded on 1 Dec. No `v1.0.0-rc1`, `v1.0.0-rc3` or `v1.0.0` tag exists |

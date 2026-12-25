@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/app/routing/estimate.py` (created, pure; steps 1 and 2):
+- `apps/backend/app/routing/estimate.py` (created, pure; steps 1 and 2):
   - **Types:** `TravelMode` (walking, local_transport, car: the `itinerary_items.travel_mode` CHECK list) and `TravelSource` (`routing_api` or `fallback_estimate`).
   - **`TravelEstimate(minutes, distance_m, mode, travel_source="fallback_estimate")`:**
     - It is frozen.
@@ -20,14 +20,14 @@
   - **`estimate(from_lat, from_lon, to_lat, to_lon, mode)`:** `distance_m` is the haversine distance rounded to whole metres, and `minutes = ceil(1.3 · distance_m / v)`, computed exactly. Identical points give 0 minutes and 0 m. An unknown mode raises `ValueError`.
   - **`buffer_minutes(travel_source)`:** 5 after `routing_api` and 15 after `fallback_estimate`. An unknown source raises `ValueError`.
   - **Imports:** only `math`, `dataclasses`, `enum`, `fractions` and `typing`.
-- `apps/api/app/routing/service.py` (created; step 3): `async travel_time(place_a, place_b, mode) -> TravelEstimate`.
+- `apps/backend/app/routing/service.py` (created; step 3): `async travel_time(place_a, place_b, mode) -> TravelEstimate`.
   - The places are anything with `lat` and `lon` (`Located` protocol; a `places` row qualifies, with Decimal coordinates). For now it returns the estimate.
   - It is async so that IMP-307 can put the route cache and OpenRouteService in front without changing the signature. Nothing here touches the database.
-- `apps/api/.importlinter` (Het's file, appended only): new contract `pure-domain` (§4.4 "Pure domain").
+- `apps/backend/.importlinter` (Het's file, appended only): new contract `pure-domain` (§4.4 "Pure domain").
   - `app.routing.estimate` may not import `fastapi`, `sqlalchemy`, `httpx`, `google`, `app.db`, `app.core` or any `app.*.router`, `app.*.service` or `app.*.repository`.
   - **Reason:** as agreed in RUN-002, each card that creates a pure module listed in §4.4 adds it to this contract's `source_modules`, and this card creates the first one.
   - The three existing contracts are unchanged. The routing-isolation contract is not added; it comes with `app.routing.client` (IMP-307).
-- `apps/api/tests/unit/routing/test_estimate.py` (created, 24 tests; step 4): the §9.3.5 constants; known distance pairs (one degree of latitude, a ~4 km city pair, symmetry); the formula for each mode; a 1 km walk and drive; rounding up; exact multiples (750, 1500 and 3000 m) not inflated; identical points give 0 in every mode; label and source (TC-236); buffers (TC-237); unknown mode or source; determinism; standard-library imports only; the service using place coordinates; the stable service signature.
+- `apps/backend/tests/unit/routing/test_estimate.py` (created, 24 tests; step 4): the §9.3.5 constants; known distance pairs (one degree of latitude, a ~4 km city pair, symmetry); the formula for each mode; a 1 km walk and drive; rounding up; exact multiples (750, 1500 and 3000 m) not inflated; identical points give 0 in every mode; label and source (TC-236); buffers (TC-237); unknown mode or source; determinism; standard-library imports only; the service using place coordinates; the stable service signature.
 
 ## Constants (all Proposed, §9.3.5)
 

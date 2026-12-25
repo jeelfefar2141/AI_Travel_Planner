@@ -7,7 +7,7 @@ Audit date: 3 December 2026. Sources: the coverage measured at `7b3658d` (record
 | Area | Lines | Branches |
 | --- | --- | --- |
 | API (`app/`, unit + contract + API + authz suites) | 93.60% (10189/10886) | 83.99% (1873/2230) |
-| Deployed web `apps/demo-web` (Vitest) | 75.60% (1181/1562) | 70.39% (1479/2101) |
+| Deployed web `apps/frontend` (Vitest) | 75.60% (1181/1562) | 70.39% (1479/2101) |
 
 ## Suites and results
 
@@ -26,14 +26,14 @@ Audit date: 3 December 2026. Sources: the coverage measured at `7b3658d` (record
 
 | Area | Tests | Notes |
 | --- | --- | --- |
-| Route inventory (every route needs a token) | `tests/authz/test_route_inventory.py` | Fails if a new route escapes auth |
-| Ownership (IDOR) | `tests/authz/test_ownership.py` TC-063, 064, 346, 348 | Two users against every owned route |
-| RLS policies | `tests/authz/test_rls.py` | Policies as written; see SEC-15 for production |
+| Route inventory (every route needs a token) | `tests/authorization/test_route_inventory.py` | Fails if a new route escapes auth |
+| Ownership (IDOR) | `tests/authorization/test_ownership.py` TC-063, 064, 346, 348 | Two users against every owned route |
+| RLS policies | `tests/authorization/test_rls.py` | Policies as written; see SEC-15 for production |
 | Token verification | `tests/unit/auth/test_tokens.py` | Signature, algorithm, `exp`, `iss`, `aud` |
 | Prompt injection | `tests/fixtures/injection_corpus.json` + 3 test files | MOCK only |
-| Security headers | `tests/authz/test_security_headers.py` (9, 4 new) | New on this branch |
-| Web security headers | `apps/demo-web/tests/unit/security-headers.test.ts` (5), `apps/web/tests/unit/lib/security-headers.test.ts` (4) | New on this branch |
-| Redirect sanitiser | `apps/web/tests/unit/auth/redirect.test.ts` | Backslash and protocol-relative cases |
+| Security headers | `tests/authorization/test_security_headers.py` (9, 4 new) | New on this branch |
+| Web security headers | `apps/frontend/tests/unit/security-headers.test.ts` (5), `apps/frontend-sample/tests/unit/lib/security-headers.test.ts` (4) | New on this branch |
+| Redirect sanitiser | `apps/frontend-sample/tests/unit/auth/redirect.test.ts` | Backslash and protocol-relative cases |
 
 ## Gaps
 
@@ -43,4 +43,4 @@ Audit date: 3 December 2026. Sources: the coverage measured at `7b3658d` (record
 | demo-web pages without a unit test (for example `explore/page.tsx` at 57.89% lines) | Regressions in the deployed UI | Page tests for the lowest-covered routes |
 | No test of a body size limit | Matches SEC-05 | Add with the fix |
 | Flaky `landing-cards` case | Noise that hides real failures | Find the timing dependency and fix it |
-| No mutation-test run in this audit | Weak assertions go unseen | `apps/web` has Stryker configured; run it on the domain-heavy modules |
+| No mutation-test run in this audit | Weak assertions go unseen | `apps/frontend-sample` has Stryker configured; run it on the domain-heavy modules |

@@ -151,4 +151,4 @@ classDiagram
 
 ![Rendered diagram: Class diagram: classes added in Sprint 2](img/sprint-2-class.png)
 
-Also in Sprint 2: the OpenAPI contract v1 and generated web client (IMP-214), the two-user authorization suite `tests/authz/` (IMP-215), the AWS staging foundation and deploy workflows (IMP-217, IMP-218), and the migration `0007_rag_store` (IMP-311).
+Also in Sprint 2: the OpenAPI contract v1 and generated web client (IMP-214), the two-user authorization suite `tests/authorization/` (IMP-215), the AWS staging foundation and deploy workflows (IMP-217, IMP-218), and the migration `0007_rag_store` (IMP-311).

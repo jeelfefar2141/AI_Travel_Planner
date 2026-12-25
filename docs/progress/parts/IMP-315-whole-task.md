@@ -11,13 +11,13 @@
 
 ## Changed files
 
-- `apps/api/app/rag/query.py`, `mmr.py` (created, pure): the A1 §6.7 query text, and MMR with `RetrievedChunk`.
-- `apps/api/app/rag/repository.py`: `best_place_chunks` and `top_guide_chunks`, the two exact-cosine queries.
-- `apps/api/app/rag/service.py`: `retrieve`, `RetrievalContext`, `RetrievalResult`.
-- `apps/api/app/trips/preference_mapping.py`: pm-2 weights, and `semantic=False` for lexical fallback.
-- `apps/api/app/generation/ranking.py`: `c_semantic`, `ScoreParts.semantic`.
-- `apps/api/app/generation/retrieval.py`, `request_builder.py`, `pipeline.py`: retrieval before ranking, outside any transaction.
-- `apps/api/.importlinter`: `app.rag.query` and `app.rag.mmr` in the pure-domain contract.
+- `apps/backend/app/rag/query.py`, `mmr.py` (created, pure): the A1 §6.7 query text, and MMR with `RetrievedChunk`.
+- `apps/backend/app/rag/repository.py`: `best_place_chunks` and `top_guide_chunks`, the two exact-cosine queries.
+- `apps/backend/app/rag/service.py`: `retrieve`, `RetrievalContext`, `RetrievalResult`.
+- `apps/backend/app/trips/preference_mapping.py`: pm-2 weights, and `semantic=False` for lexical fallback.
+- `apps/backend/app/generation/ranking.py`: `c_semantic`, `ScoreParts.semantic`.
+- `apps/backend/app/generation/retrieval.py`, `request_builder.py`, `pipeline.py`: retrieval before ranking, outside any transaction.
+- `apps/backend/.importlinter`: `app.rag.query` and `app.rag.mmr` in the pure-domain contract.
 - Tests: `tests/unit/rag/test_query.py`, `test_mmr.py`, `tests/api/test_rag_retrieval.py` (created); `tests/unit/generation/test_ranking.py`, `tests/unit/trips/test_preference_mapping.py`, `tests/api/test_generations.py`, `test_generation_records.py`, `tests/fixtures/pipeline.py` (pm-2 and the new pipeline step).
 
 ## Evidence: SAMPLE shortlist with score parts
@@ -61,7 +61,7 @@ guide passages: 6; ms 20
 | `make test-unit` | `699 passed, 1 warning` |
 | `make test-api` | `310 passed, 1 warning` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` (the two commits of this run in the tree, `TEST_DATABASE_URL` on `pgvector/pgvector:pg16`) | exit 0: unit `707 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `311 passed, 1 warning`; authz `29 passed`; web `Tests  88 passed (88)` |
 | `make e2e ARGS='journey'` (steps of `.github/workflows/e2e.yml`; web on port 3100 because another server held 3000) | `4 passed (10.4s)` |
 

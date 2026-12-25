@@ -15,7 +15,7 @@
 
 ## Changed files
 
-- **Step 1: `apps/api/app/generation/service.py` (created).** API-22 applies the §6.4 create rules in order:
+- **Step 1: `apps/backend/app/generation/service.py` (created).** API-22 applies the §6.4 create rules in order:
   - the trip is owned (404 otherwise) and not archived (409 `CONFLICT`);
   - the trip is complete. Only the `trip_preferences` row can be missing, because title, destination, dates and adults are NOT NULL. A missing row gives 422 with field `preferences`;
   - the trip has no itinerary yet (409 `CONFLICT`);
@@ -26,13 +26,13 @@
   - The same hash while a generation is active returns that generation with 200. A different hash gives 409 `GENERATION_IN_PROGRESS`.
   - Otherwise the service runs `create_queued` with provider and model from the active provider, the template id and version from the registry, and `pm-1`. It then commits and submits the job, so the job starts only after the commit (§6.4). The trip row is locked first, so two starts for one trip run one after the other.
   - API-23 runs the reaper for its own row first. It then maps `failure_reason` to `failure_message` and `next_action` (§6.4), and reads `itinerary_version_id` and `plan_revision` from the version the generation saved.
-- **Step 2: `apps/api/app/generation/jobs.py` (created).**
+- **Step 2: `apps/backend/app/generation/jobs.py` (created).**
   - Jobs run as asyncio tasks, at most 2 at a time (semaphore), each under `asyncio.timeout(120)`.
   - A timeout or an unexpected error ends the job `failed` with `internal`.
   - A timeout also sets `validation_summary.timed_out`, so API-23 says "Generation timed out." (IMD-22).
   - `reap_forever` fails active rows older than 150 s, at start-up and every 60 s.
   - `get_submit` is a FastAPI dependency, so tests can capture the job instead of starting a task.
-- **Step 3: `apps/api/app/generation/request_builder.py` (created).** It builds gr-1 from:
+- **Step 3: `apps/backend/app/generation/request_builder.py` (created).** It builds gr-1 from:
   - the trip and its preferences, read through `trips.service`, which is owner-scoped;
   - the must-visit IDs;
   - `budget_settings.contingency_pct`;
@@ -41,7 +41,7 @@
   - the template from the generation row.
 
   Notes are sent only as `notes_quoted`: control characters are removed, e-mail addresses are redacted (`redact_text`), and the text is cut to 500 characters.
-- **Step 4: `apps/api/app/generation/pipeline.py` (created).** The steps are:
+- **Step 4: `apps/backend/app/generation/pipeline.py` (created).** The steps are:
   1. `mark_running`;
   2. `provider.generate_itinerary`; a `ProviderError` ends the job `failed` with that error's `failure_reason`;
   3. `mark_validating`;
@@ -49,11 +49,11 @@
   5. the save and `complete(outcome='model')` in one transaction.
 
   Each status change is its own short transaction, and none stays open across the provider call. The log holds only the generation id, the failure reason or problem kind, and the latency. It never holds the request, the output, notes or prompt text.
-- **Step 4: `apps/api/app/generation/repository.py` (modified).** Added:
+- **Step 4: `apps/backend/app/generation/repository.py` (modified).** Added:
   - `fail_stale`, the reaper query; it uses `for update skip locked` and reuses `fail`;
   - `contingency_pct`, a read of `budget_settings`;
   - `lock_trip`, a `for update` on the caller's trip.
-- **Step 5: `apps/api/app/itinerary/service.py` and `apps/api/app/itinerary/repository.py` (created).** `save_generated_plan` runs in the caller's transaction, and the pipeline completes the generation record in that same transaction (NFR-008). It:
+- **Step 5: `apps/backend/app/itinerary/service.py` and `apps/backend/app/itinerary/repository.py` (created).** `save_generated_plan` runs in the caller's transaction, and the pipeline completes the generation record in that same transaction (NFR-008). It:
   - locks the trip;
   - deletes the trip's warnings and days; items are removed by the cascade;
   - inserts days (`plan_date = start_date + day - 1`) and items. Items get origin `model`, times and durations as the output gives them, and `note_origin` `ai` or `none`. Cost and travel columns stay NULL and `source_chunk_ids` keeps its empty default;
@@ -61,11 +61,11 @@
   - inserts version `max + 1` with reason `generation`, the snap-1 snapshot (days, items and `budget_settings`) and `generation_id`.
 
   The generation module calls the itinerary service, never its repository (one writer per table).
-- **Step 6: `apps/api/app/generation/router.py` (modified).**
+- **Step 6: `apps/backend/app/generation/router.py` (modified).**
   - Only the API-22 and API-23 bodies changed. API-22 answers 202, or 200 when the same request is already active.
   - The decorators, models and API-30 and API-31 placeholders are unchanged.
-- **Outside the card's Files list (PD-IMP-210-1): `apps/api/app/main.py` (5 lines).** The lifespan starts `reap_forever` and cancels it on shut-down. Step 2 needs this.
-- **Step 7: `apps/api/tests/api/test_generations.py` (created).** 14 tests, MOCK only.
+- **Outside the card's Files list (PD-IMP-210-1): `apps/backend/app/main.py` (5 lines).** The lifespan starts `reap_forever` and cancels it on shut-down. Step 2 needs this.
+- **Step 7: `apps/backend/tests/api/test_generations.py` (created).** 14 tests, MOCK only.
 - This record (created).
 
 Unchanged:
@@ -84,7 +84,7 @@ Unchanged:
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
 | `make test` | unit `385 passed, 1 warning in 9.68s`; contract `35 passed, 1 warning in 0.83s`; api `223 passed, 1 warning in 59.49s`; authz `9 passed in 1.99s`; web `Tests  54 passed (54)` |
 | `make test-authz` | `9 passed in 1.81s` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | exit 0, with the same result lines |
 
 `make db-up` was run before the tests and `make db-down` after them.
@@ -126,7 +126,7 @@ None.
 
 ## Proposed decisions
 
-- **PD-IMP-210-1.** `apps/api/app/main.py` is outside the card's Files list. Its lifespan is the only place to start the reaper "at start-up and every 60 s" (step 2).
+- **PD-IMP-210-1.** `apps/backend/app/main.py` is outside the card's Files list. Its lifespan is the only place to start the reaper "at start-up and every 60 s" (step 2).
 - **PD-IMP-210-2.** §6.4 lists two create rules that the card does not: an archived trip, and a trip that already has an itinerary, each give 409 `CONFLICT`. Both are applied, because the specification wins.
   - Consequence: the card's "previous plan untouched" case cannot be reached through API-22.
   - The test therefore inserts the second queued row directly and runs the job, as API-31 will (IMP-607).
@@ -141,7 +141,7 @@ None.
 ## Fix run RUN-030b
 
 - Run id: RUN-030b. Owner: Het. Base commit: `f8eee92`.
-- Result: the cause is in the test, so only the test changed. `apps/api/app/generation/jobs.py` is unchanged.
+- Result: the cause is in the test, so only the test changed. `apps/backend/app/generation/jobs.py` is unchanged.
 
 ### Failure
 
@@ -169,7 +169,7 @@ All 242 failed runs invalidated a connection with `CancelledError`, as in the te
 
 ### Fix
 
-In `apps/api/tests/api/test_generations.py`, `SlowProvider` now expires the job's real `asyncio.timeout` from inside the provider call, so the timeout cannot fire during database work under any load. The test no longer patches `PIPELINE_TIMEOUT_S`, and every assertion is unchanged. As a control, making the job stop marking `timed_out` still fails the test.
+In `apps/backend/tests/api/test_generations.py`, `SlowProvider` now expires the job's real `asyncio.timeout` from inside the provider call, so the timeout cannot fire during database work under any load. The test no longer patches `PIPELINE_TIMEOUT_S`, and every assertion is unchanged. As a control, making the job stop marking `timed_out` still fails the test.
 
 ### Loop results
 
@@ -190,7 +190,7 @@ Each run is one pytest process for this test. Stressed means pinned with `taskse
 | `make lint` | `All matched files use Prettier code style!` |
 | `make typecheck` | exit 0 |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` | unit `385 passed, 1 warning in 10.72s`; contract `35 passed, 1 warning in 1.03s`; api `231 passed, 1 warning in 69.09s (0:01:09)`; authz `28 passed in 15.77s`; web `Tests  80 passed (80)` |
 
 ### Open issues from this run

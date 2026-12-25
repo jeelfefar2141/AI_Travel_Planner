@@ -11,14 +11,14 @@
 
 ## Changed files
 
-- `apps/api/app/generation/ranking.py` (created, pure):
+- `apps/backend/app/generation/ranking.py` (created, pure):
   - `score()` returns `ScoreParts`.
   - `build_context()` sets the centre and radius.
   - `shortlist_size()` gives `min(40, max(12, 8 x days))`.
   - `rank_shortlist(candidates, ctx)` returns a `Shortlist` with its `mapping_version`.
   - Weights and pace factors are read only from `app/trips/preference_mapping.py`. Score parts are logged at DEBUG with the place ID and numbers only.
-- `apps/api/.importlinter`: `app.generation.ranking` joins the `pure-domain` contract (§4.4). The contract name no longer names one module.
-- `apps/api/tests/unit/generation/test_ranking.py` (created, 25 tests).
+- `apps/backend/.importlinter`: `app.generation.ranking` joins the `pure-domain` contract (§4.4). The contract name no longer names one module.
+- `apps/backend/tests/unit/generation/test_ranking.py` (created, 25 tests).
 
 `retrieval.py` needed no line for this part: the caller passes its result to `rank_shortlist`.
 
@@ -57,7 +57,7 @@ Produced by running `apply_filters` and `rank_shortlist` on `data/fixtures/sampl
 | `make typecheck` | `Success: no issues found in 89 source files` |
 | `make imports` | `Contracts: 5 kept, 0 broken.` |
 | `make test` (via `make check`, `TEST_DATABASE_URL` = the §4.7 default on `pgvector/pgvector:pg16`) | unit `467 passed, 1 warning`; contract `35 passed, 1 warning`; api `250 passed, 1 warning`; authz `28 passed`; web `Tests  80 passed (80)` |
-| `make check` | exit 0 (`openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`) |
+| `make check` | exit 0 (`openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`) |
 
 Not run: `make e2e` (no journey changes; nothing in the pipeline calls this code yet).
 

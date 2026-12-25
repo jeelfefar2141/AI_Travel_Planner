@@ -58,7 +58,7 @@ raw summaries retain their measured commands, counts and links.
   from the source archive and listed in INDEX/BUILD rather than rewritten:
   `docs/progress/parts/IMP-514-gemini-baseline.md`,
   `docs/progress/parts/IMP-705-whole-task.md`,
-  `docs/progress/parts/IMP-732-gemini-v4-result.md`, `eval/reports/final-baseline.md`.
+  `docs/progress/parts/IMP-732-gemini-v4-result.md`, `evaluation/reports/final-baseline.md`.
   All other staged prefix matches still fail the build. Their originals remain in git.
 - Not verified: final human ratings, marks distribution, signatures, TC-397 review, timed
   rehearsal, release/staging evidence and final live/video links. These remain team tasks.

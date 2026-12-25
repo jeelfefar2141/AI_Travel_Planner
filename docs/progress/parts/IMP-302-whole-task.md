@@ -11,13 +11,13 @@
 
 ## Changed files
 
-- `apps/api/app/ai/providers/mock.py`: `health_check` answers `down` when `raise_error` is a configuration error. Card step 4 tests MOCK with `raise_error=ProviderAuthError()`, and the mock always answered `ok` before. This file is not in the card's list.
-- `apps/api/app/core/health.py`: docstring only, naming `ProviderCheck` as the allow-list.
-- `apps/api/tests/api/test_health.py`: TC-006, TC-044, TC-167, TC-168 and cache expiry.
-- `apps/api/tests/contract/test_provider_contract.py`: TC-006, TC-007 over every adapter.
-- `apps/api/tests/unit/ai/test_mock_provider.py`: the new `health_check` rule.
+- `apps/backend/app/ai/providers/mock.py`: `health_check` answers `down` when `raise_error` is a configuration error. Card step 4 tests MOCK with `raise_error=ProviderAuthError()`, and the mock always answered `ok` before. This file is not in the card's list.
+- `apps/backend/app/core/health.py`: docstring only, naming `ProviderCheck` as the allow-list.
+- `apps/backend/tests/api/test_health.py`: TC-006, TC-044, TC-167, TC-168 and cache expiry.
+- `apps/backend/tests/contract/test_provider_contract.py`: TC-006, TC-007 over every adapter.
+- `apps/backend/tests/unit/ai/test_mock_provider.py`: the new `health_check` rule.
 
-Steps 1 to 3 were already in place from IMP-201: API-02 reports `checks.provider {name, model_id, status}` with the 60 s cache, API-01 gives the provider name only with no provider call, only the database answers 503, and `ProviderCheck` is an allow-list. This part adds the evidence, so `apps/api/app/ai/factory.py` needed no change. `MIGRATION_HEAD` stays `0007`. Breaker half-open has no path until IMP-401; a `degraded` provider is tested directly.
+Steps 1 to 3 were already in place from IMP-201: API-02 reports `checks.provider {name, model_id, status}` with the 60 s cache, API-01 gives the provider name only with no provider call, only the database answers 503, and `ProviderCheck` is an allow-list. This part adds the evidence, so `apps/backend/app/ai/factory.py` needed no change. `MIGRATION_HEAD` stays `0007`. Breaker half-open has no path until IMP-401; a `degraded` provider is tested directly.
 
 ## Commands and results
 

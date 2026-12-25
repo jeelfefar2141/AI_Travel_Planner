@@ -11,12 +11,12 @@
 
 ## Changed files
 
-- `apps/api/app/validation/output_check.py`:
+- `apps/backend/app/validation/output_check.py`:
   - `apply_limits` checks the trip limits (day count, a day twice, items per day) on days 1..trip days only and returns the answer unchanged; days past the trip no longer make a `schema_violation`. An answer whose days are all outside the trip passes to `check_output`, which drops every item.
   - `OutputCheckResult.usable` is now "at least one item and no UNKNOWN_PLACE": an OUTSIDE_TRIP_DATES item has been dropped, so it no longer remains (§8.12).
   - `check_output` is unchanged: one OUTSIDE_TRIP_DATES finding (error) per dropped item, named `d<day>-i<position>`, counted in `rejected_items`; UNKNOWN_PLACE and duplicate handling are unchanged. `summary` records the counts as IMP-306 does (`errors` includes the OUTSIDE_TRIP_DATES findings).
-- `apps/api/app/generation/pipeline.py`: not changed by this part; the pipeline already saves `check_output`'s remaining answer when it is usable.
-- `apps/api/tests/unit/validation/test_output_check.py`: TC-137 now also asserts the answer stays usable; new tests for a day past the trip (no schema violation, the rest kept), an answer with only outside days (not usable), UNKNOWN_PLACE still unusable, and the pipeline saving the answer without the outside day. The "more days than the trip" case of `test_tc_023_trip_limits_are_a_schema_violation` was removed: IMD-126 makes it a drop, which the new test asserts.
+- `apps/backend/app/generation/pipeline.py`: not changed by this part; the pipeline already saves `check_output`'s remaining answer when it is usable.
+- `apps/backend/tests/unit/validation/test_output_check.py`: TC-137 now also asserts the answer stays usable; new tests for a day past the trip (no schema violation, the rest kept), an answer with only outside days (not usable), UNKNOWN_PLACE still unusable, and the pipeline saving the answer without the outside day. The "more days than the trip" case of `test_tc_023_trip_limits_are_a_schema_violation` was removed: IMD-126 makes it a drop, which the new test asserts.
 
 ## Commands and results
 
@@ -28,7 +28,7 @@
 | `make lint` | exit 0 |
 | `make typecheck` | `Success: no issues found in 112 source files` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test-api ARGS='-k generation'` | not run to a result: no PostgreSQL or Docker on this machine (connection refused on port 5432). Evidence comes from the CI `api` job; no API test asserts OUTSIDE_TRIP_DATES |
 
 ## Acceptance criteria

@@ -115,7 +115,7 @@ main_commits_by_author: git shortlog -sne origin/main
 recent_main: git log origin/main -n 40 --format='%h|%an|%ae|%s'
 open_prs: gh pr list --state open --json number,title,headRefName,author,assignees,reviewRequests,reviewDecision,statusCheckRollup (one line each)
 merged_prs_last_50: gh pr list --state merged -L 50 --json number,title,mergedAt (one line each)
-alembic_heads: (cd apps/api && alembic heads) or "not available yet"
+alembic_heads: (cd apps/backend && alembic heads) or "not available yet"
 checks: result line of make check on main, or the reason it cannot run
 STATE-REPORT>>>
 Stop after printing.

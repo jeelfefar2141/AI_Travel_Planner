@@ -11,11 +11,11 @@
 
 ## Changed files
 
-- `apps/api/app/generation/pipeline.py`: after step 9, `plan_findings` runs the merged `validate()` (IMP-404, used as it is) on the recalculated plan, model or rule-based, with the trip dates, the active place names, the must-visit IDs, the shortlist and the pace limits. Each MUST_VISIT_MISSING finding gets its reason and fix appended (see `retrieval.py`). The findings are saved with the plan, and their counts go into the version's `validation_summary` and are added to step 8's counts on the generation record.
-- `apps/api/app/generation/retrieval.py`: `must_visit_reasons(session, trip, prefs)` gives (reason, suggested fix) per must-visit place: its hard-filter conflict (not step-free, category not planned, not for children, closed on every trip day, over the activity budget) or "No day of the plan had room for it." The module docstring records that every must-visit place stays in the shortlist whatever its rank or the cap.
-- `apps/api/app/itinerary/service.py`: `save_generated_plan(..., findings=)` saves the findings in the same transaction (§8.2 step 11).
-- `apps/api/app/itinerary/repository.py`: `insert_warnings` writes `itinerary_warnings` rows: `item_ref` becomes `item_id`; MUST_VISIT_MISSING keeps `place_id` with `item_id` null (IMD-42).
-- Tests: `apps/api/tests/unit/generation/test_must_visit.py` (created); `apps/api/tests/api/test_generations.py` (five tests: TC-141, the shortlist beyond the cap, TC-142, a filter-conflict reason, TC-143/TC-144); `apps/api/tests/fixtures/pipeline.py` (the stand-ins record the saved findings, return place names, and stub the reason lookup).
+- `apps/backend/app/generation/pipeline.py`: after step 9, `plan_findings` runs the merged `validate()` (IMP-404, used as it is) on the recalculated plan, model or rule-based, with the trip dates, the active place names, the must-visit IDs, the shortlist and the pace limits. Each MUST_VISIT_MISSING finding gets its reason and fix appended (see `retrieval.py`). The findings are saved with the plan, and their counts go into the version's `validation_summary` and are added to step 8's counts on the generation record.
+- `apps/backend/app/generation/retrieval.py`: `must_visit_reasons(session, trip, prefs)` gives (reason, suggested fix) per must-visit place: its hard-filter conflict (not step-free, category not planned, not for children, closed on every trip day, over the activity budget) or "No day of the plan had room for it." The module docstring records that every must-visit place stays in the shortlist whatever its rank or the cap.
+- `apps/backend/app/itinerary/service.py`: `save_generated_plan(..., findings=)` saves the findings in the same transaction (§8.2 step 11).
+- `apps/backend/app/itinerary/repository.py`: `insert_warnings` writes `itinerary_warnings` rows: `item_ref` becomes `item_id`; MUST_VISIT_MISSING keeps `place_id` with `item_id` null (IMD-42).
+- Tests: `apps/backend/tests/unit/generation/test_must_visit.py` (created); `apps/backend/tests/api/test_generations.py` (five tests: TC-141, the shortlist beyond the cap, TC-142, a filter-conflict reason, TC-143/TC-144); `apps/backend/tests/fixtures/pipeline.py` (the stand-ins record the saved findings, return place names, and stub the reason lookup).
 
 Card step by step:
 
@@ -34,7 +34,7 @@ Card step by step:
 | `make lint` | exit 0 |
 | `make typecheck` | `Success: no issues found in 112 source files` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test-api ARGS='-k "must_visit or ai_text"'` | not run to a result: no PostgreSQL or Docker on this machine (connection refused on port 5432). The five API tests are collected (`5/34 tests collected`); evidence comes from the CI `api` job |
 
 ## Acceptance criteria

@@ -11,9 +11,9 @@
 
 ## Changed files
 
-- `apps/api/app/schemas/ai.py`: `ItineraryOutput` checks the limits that depend on the trip (day count, a day twice, items per day) when validation context is passed. The other io-1 limits were already on the model. Without context nothing changes, so an adapter's parse and the exported schema stay the same.
-- `apps/api/app/validation/output_check.py` (created): `apply_limits`, `check_output` -> `OutputCheckResult`, and `summary`.
-- `apps/api/app/generation/pipeline.py`: `output_problem` is replaced by step 8 through `output_check`. `ProviderInvalidOutput` from an adapter and every rejected answer go through one function, `end_invalid_output`, which IMP-402 fills. The active place IDs are read again after the provider call.
+- `apps/backend/app/schemas/ai.py`: `ItineraryOutput` checks the limits that depend on the trip (day count, a day twice, items per day) when validation context is passed. The other io-1 limits were already on the model. Without context nothing changes, so an adapter's parse and the exported schema stay the same.
+- `apps/backend/app/validation/output_check.py` (created): `apply_limits`, `check_output` -> `OutputCheckResult`, and `summary`.
+- `apps/backend/app/generation/pipeline.py`: `output_problem` is replaced by step 8 through `output_check`. `ProviderInvalidOutput` from an adapter and every rejected answer go through one function, `end_invalid_output`, which IMP-402 fills. The active place IDs are read again after the provider call.
 - Tests: `tests/unit/validation/test_output_check.py` (created); `tests/fixtures/pipeline.py` (created, holds `Journal` and `recorded_gemini`, moved from `test_pipeline.py` so the validation tests can use them); `tests/api/test_generations.py`, `tests/unit/generation/test_pipeline.py` (modified).
 
 ## Evidence: MOCK scenario `unknown_place` on the test database
@@ -33,7 +33,7 @@ failed invalid_output {'kind': None, 'infos': 0, 'errors': 1, 'warnings': 0, 'in
 | `make lint` | `All checks passed!` |
 | `make typecheck` | `Success: no issues found in 100 source files` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` (all three parts of RUN-048 in the tree, `TEST_DATABASE_URL` on `pgvector/pgvector:pg16`) | exit 0: unit `685 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `298 passed, 1 warning`; authz `29 passed`; web `Tests  88 passed (88)` |
 | `make e2e ARGS='journey'` (steps of `.github/workflows/e2e.yml`; web on port 3100 because an older server held 3000) | `4 passed (6.9s)` |
 

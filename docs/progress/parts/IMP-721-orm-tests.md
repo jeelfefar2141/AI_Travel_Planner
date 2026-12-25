@@ -10,12 +10,12 @@
 
 ## Changed files
 
-- `apps/api/app/db/models/places.py`: `Destination` gains the twelve 0008 columns (`data_tier` with server default `'curated'`; `import_requested_by` as a foreign key to `profiles.id` `on delete set null`; the rest nullable).
-- `apps/api/app/core/health.py`: `MIGRATION_HEAD = "0008"`.
-- `apps/api/tests/api/test_live_destinations_schema.py` (create): a valid live row is accepted; existing (Sampleton) rows read `curated` with null live fields; the CHECKs reject a live row without `external_ref`, a curated row with an import status, a live SAMPLE row, a failed row without a reason, a reason without a failure and ten out-of-range values; the unique index rejects a duplicate `(provider, external_ref)`; `import_requested_by` is set null when the profile is deleted; the three indexes exist; the newest revision is `0008` and equals `MIGRATION_HEAD`.
+- `apps/backend/app/db/models/places.py`: `Destination` gains the twelve 0008 columns (`data_tier` with server default `'curated'`; `import_requested_by` as a foreign key to `profiles.id` `on delete set null`; the rest nullable).
+- `apps/backend/app/core/health.py`: `MIGRATION_HEAD = "0008"`.
+- `apps/backend/tests/api/test_live_destinations_schema.py` (create): a valid live row is accepted; existing (Sampleton) rows read `curated` with null live fields; the CHECKs reject a live row without `external_ref`, a curated row with an import status, a live SAMPLE row, a failed row without a reason, a reason without a failure and ten out-of-range values; the unique index rejects a duplicate `(provider, external_ref)`; `import_requested_by` is set null when the profile is deleted; the three indexes exist; the newest revision is `0008` and equals `MIGRATION_HEAD`.
 - `docs/progress/parts/IMP-721-orm-tests.md` (this record).
 
-`apps/api/tests/api/test_schema_drift.py` is not changed.
+`apps/backend/tests/api/test_schema_drift.py` is not changed.
 
 ## Commands
 

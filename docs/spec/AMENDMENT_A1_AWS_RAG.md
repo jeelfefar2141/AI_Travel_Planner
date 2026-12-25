@@ -122,7 +122,7 @@ Deployment view:
 - Tasks get a public IP so they can pull images without a NAT gateway.
 - **No NAT gateway.** | IMP-217 |
 
-Infrastructure is created by idempotent shell scripts in `infra/aws/` that call the AWS CLI v2. They read an untracked `infra/aws/env.sh` (copied from `env.sh.example`) and never print a secret. The scripts and `docs/guides/aws-setup.md` are written in IMP-217. The member who owns the AWS account (Kirtan) runs them from his own terminal or AWS CloudShell. Claude Code never holds AWS credentials and never runs these scripts against the account.
+Infrastructure is created by idempotent shell scripts in `infrastructure/aws/` that call the AWS CLI v2. They read an untracked `infrastructure/aws/env.sh` (copied from `env.sh.example`) and never print a secret. The scripts and `docs/guides/aws-setup.md` are written in IMP-217. The member who owns the AWS account (Kirtan) runs them from his own terminal or AWS CloudShell. Claude Code never holds AWS credentials and never runs these scripts against the account.
 
 ### 4.2 Environment table (replaces the table at the start of §4.5)
 
@@ -135,7 +135,7 @@ Infrastructure is created by idempotent shell scripts in `infra/aws/` that call 
 | AI provider | `MOCK` with `MOCK_PROVIDER_SCENARIO`; MOCK embeddings | `MOCK` only; no key in PR CI | `GEMINI` (generation and embeddings); `MOCK` for the failure demo (IMD-33) | `GEMINI`; `MOCK` refused at start-up |
 | RAG index | `make rag-index` after `make seed` (MOCK embeddings) | Built by test fixtures with MOCK embeddings | Built by the release task with Gemini embeddings | Same as staging |
 | URLs | Web `http://localhost:3000`, API `http://localhost:8000` | In-runner | Express Mode HTTPS URLs of `group12-web-staging` and `group12-api-staging` | Express Mode HTTPS URLs of the production services |
-| Secrets live in | Untracked `apps/api/.env`, `apps/web/.env.local` | GitHub Actions (none for PR jobs) | SSM Parameter Store, referenced by the service's `secrets` | SSM Parameter Store |
+| Secrets live in | Untracked `apps/backend/.env`, `apps/frontend-sample/.env.local` | GitHub Actions (none for PR jobs) | SSM Parameter Store, referenced by the service's `secrets` | SSM Parameter Store |
 | Deployed by | The member | The pipeline | `deploy-staging.yml` on merge to `main` | Kirtan, by hand from a tag, via `deploy-production.yml` |
 
 ### 4.3 Service configuration
@@ -148,7 +148,7 @@ Infrastructure is created by idempotent shell scripts in `infra/aws/` that call 
 
   Secrets: `DATABASE_URL`, `GEMINI_API_KEY` and `ORS_API_KEY`; `SUPABASE_JWT_SECRET` is not used (JWKS mode, IMD-123). All three are SSM references, never plain values. `BUILD_VERSION` is baked into the image at build time as the commit SHA (supersedes IMD-97). `DATABASE_URL` uses the form `postgresql+psycopg://<user>:<password>@<rds-endpoint>:5432/travel_<env>?sslmode=require`.
 - **Web service.** The `NEXT_PUBLIC_*` values (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_FEATURES_DISABLED`) are build arguments, because Next.js inlines them at build time. Each environment therefore gets its own web image. Runtime environment: `PORT=3000`, `HOSTNAME=0.0.0.0`, `NODE_ENV=production`. The web image holds no secret.
-- **Service templates in the repository.** The complete configuration of each service is kept in `infra/aws/services/api.staging.json.tmpl` and `web.staging.json.tmpl` (production files in IMP-801). It covers container port, health check, size, task count, plain environment values and SSM `secrets` ARNs. Networking is left at the Express Mode defaults (default VPC). `${...}` placeholders are filled from the untracked `env.sh` (set-up scripts) or from repository variables (deploy workflows); the image is always `${IMAGE}`.
+- **Service templates in the repository.** The complete configuration of each service is kept in `infrastructure/aws/services/api.staging.json.tmpl` and `web.staging.json.tmpl` (production files in IMP-801). It covers container port, health check, size, task count, plain environment values and SSM `secrets` ARNs. Networking is left at the Express Mode defaults (default VPC). `${...}` placeholders are filled from the untracked `env.sh` (set-up scripts) or from repository variables (deploy workflows); the image is always `${IMAGE}`.
   - Every deploy sends the full configuration rendered from the template, so a change of a non-secret setting (for example `AI_PROVIDER` or `PROMPT_TEMPLATE_VERSION`) is a reviewed pull request that edits the template.
   - No value of a secret appears in a template, only the SSM parameter ARN.
 
@@ -233,11 +233,11 @@ Chunks and documents are never deleted while their destination exists. A documen
 
 ### 5.3 Migration `0007_rag_store` (Appendix A.8, replacing the retired EXT 0007)
 
-The SQL below is the source of truth (IMD-01). The operator places it in `docs/spec/sql/0007_rag_store.sql` and `docs/spec/sql/down/0007_rag_store.down.sql`. IMP-311 copies both files unchanged into `apps/api/migrations/sql/` and `migrations/sql/down/` and adds the Alembic revision `0007`. The EXT migration files `0007_packing_and_assist` to `0010_context_cards` of Appendix A are never created (IMD-113).
+The SQL below is the source of truth (IMD-01). The operator places it in `docs/spec/sql/0007_rag_store.sql` and `docs/spec/sql/down/0007_rag_store.down.sql`. IMP-311 copies both files unchanged into `apps/backend/migrations/sql/` and `migrations/sql/down/` and adds the Alembic revision `0007`. The EXT migration files `0007_packing_and_assist` to `0010_context_cards` of Appendix A are never created (IMD-113).
 
 ```sql
 -- Migration 0007_rag_store (MVP, Amendment A1). Vector store for the RAG pipeline, item citations and retrieval record.
--- Source of truth for the schema (IMD-01). Executed by apps/api/migrations/versions/0007_rag_store.py.
+-- Source of truth for the schema (IMD-01). Executed by apps/backend/migrations/versions/0007_rag_store.py.
 -- Conventions: uuid keys from gen_random_uuid(); timestamptz; enumerations as text + CHECK equal to the API contracts.
 -- Writers: MOD-B18 (app/rag/repository.py) writes rag_documents and rag_chunks; MOD-B08 writes itinerary_items.source_chunk_ids;
 -- MOD-B06 writes ai_generations.retrieval_mode, embedding_model_id and retrieval_ms.
@@ -571,7 +571,7 @@ Size control (amends §8.6):
 
 ### 6.14 Evaluation (adds to §8.17; FR-140)
 
-The retrieval suite (`make eval DATASET=retrieval/v1 ARGS='--suite retrieval'`, IMP-318) runs on `eval/datasets/retrieval/v1/queries.jsonl`. Each line holds a destination slug, preference fields and two sets of labels: the relevant guide `doc_key`s and the relevant place references (`source_name` and `external_ref`, stable across reseeds). The labels are written by members (Junaid, reviewed by Malhar and Krrish), never generated. The suite reports:
+The retrieval suite (`make eval DATASET=retrieval/v1 ARGS='--suite retrieval'`, IMP-318) runs on `evaluation/datasets/retrieval/v1/queries.jsonl`. Each line holds a destination slug, preference fields and two sets of labels: the relevant guide `doc_key`s and the relevant place references (`source_name` and `external_ref`, stable across reseeds). The labels are written by members (Junaid, reviewed by Malhar and Krrish), never generated. The suite reports:
 
 - `recall@6` of relevant guide documents among the selected guide passages;
 - the place hit rate: the share of relevant places in the top 12 of the ranked shortlist, in `vector` and in `lexical_fallback` mode;
@@ -637,14 +637,14 @@ DB_AUTH_STUB=false
 GEMINI_EMBEDDING_MODEL_ID=
 ```
 
-`DB_AUTH_STUB` is added by IMP-219 and `GEMINI_EMBEDDING_MODEL_ID` by IMP-312. The "Secrets live in" and "Deployed by" rows are in §4.2. There are no AWS variables in the application: AWS names live only in `infra/aws/env.sh` (untracked) and in the repository variables of §4.4.
+`DB_AUTH_STUB` is added by IMP-219 and `GEMINI_EMBEDDING_MODEL_ID` by IMP-312. The "Secrets live in" and "Deployed by" rows are in §4.2. There are no AWS variables in the application: AWS names live only in `infrastructure/aws/env.sh` (untracked) and in the repository variables of §4.4.
 
 ### 7.3 Makefile targets (adds to §4.7)
 
 | Target | Runs | Needs | Created by |
 | --- | --- | --- | --- |
-| make db-bootstrap | `cd apps/api && .venv/bin/python -m app.db.auth_stub --if-missing && .venv/bin/alembic upgrade head` | db | IMP-219 |
-| make rag-index | `cd apps/api && .venv/bin/python -m app.rag.index $(ARGS)` (for example `ARGS='--destination sampleton --check --strict'`) | migrated, seeded db | IMP-313 |
+| make db-bootstrap | `cd apps/backend && .venv/bin/python -m app.db.auth_stub --if-missing && .venv/bin/alembic upgrade head` | db | IMP-219 |
+| make rag-index | `cd apps/backend && .venv/bin/python -m app.rag.index $(ARGS)` (for example `ARGS='--destination sampleton --check --strict'`) | migrated, seeded db | IMP-313 |
 
 ## 8. Modules and code layout
 
@@ -670,20 +670,20 @@ GEMINI_EMBEDDING_MODEL_ID=
 
 | Path | Holds | Status |
 | --- | --- | --- |
-| `infra/aws/` (`*.sh`, `env.sh.example`, `services/*.json.tmpl`, `README.md`) | AWS set-up scripts and service templates (§4) | Sprint 2 (IMP-217) |
+| `infrastructure/aws/` (`*.sh`, `env.sh.example`, `services/*.json.tmpl`, `README.md`) | AWS set-up scripts and service templates (§4) | Sprint 2 (IMP-217) |
 | `docs/guides/aws-setup.md` | AWS set-up, teardown and cost table | Sprint 2 (IMP-217) |
-| `apps/web/Dockerfile`, `apps/web/.dockerignore` | Web production image (standalone Next.js) | Sprint 2 (IMP-218) |
-| `apps/api/scripts/release.sh` (in the image as `scripts/release.sh`) | Release task commands (§4.5) | Sprint 2 (IMP-218); ext. IMP-313 |
-| `apps/api/app/db/auth_stub.py`, `apps/api/app/db/admin.py` | Applies the A.1 stub when schema `auth` is missing; operator user deletion | Sprint 2 (IMP-219) |
+| `apps/frontend-sample/Dockerfile`, `apps/frontend-sample/.dockerignore` | Web production image (standalone Next.js) | Sprint 2 (IMP-218) |
+| `apps/backend/scripts/release.sh` (in the image as `scripts/release.sh`) | Release task commands (§4.5) | Sprint 2 (IMP-218); ext. IMP-313 |
+| `apps/backend/app/db/auth_stub.py`, `apps/backend/app/db/admin.py` | Applies the A.1 stub when schema `auth` is missing; operator user deletion | Sprint 2 (IMP-219) |
 | `.dockerignore` (repository root) | Keeps `.env` files, virtual environments, `node_modules` and `.git` out of image builds | Sprint 2 (IMP-218) |
-| `apps/api/migrations/sql/0007_rag_store.sql`, `down/…`, `versions/0007_rag_store.py`, `app/db/models/rag.py` | RAG store | Sprint 2 (IMP-311) |
-| `apps/api/app/rag/` | MOD-B18 | Sprint 3 (IMP-313, IMP-315) |
+| `apps/backend/migrations/sql/0007_rag_store.sql`, `down/…`, `versions/0007_rag_store.py`, `app/db/models/rag.py` | RAG store | Sprint 2 (IMP-311) |
+| `apps/backend/app/rag/` | MOD-B18 | Sprint 3 (IMP-313, IMP-315) |
 | `data/guides/<slug>/` (`*.md`, `quality_report.md`) | Destination guides | Sprint 3 (IMP-314); destination 2 optional (IMP-603) |
 | `data/fixtures/sampleton/guides/` | Synthetic SAMPLE guides for tests | Sprint 3 (IMP-313) |
 | `contracts/ai/gr-2.schema.json`, `io-2.schema.json` | Exported AI schemas (added beside gr-1 and io-1) | Sprint 3 (IMP-316) |
-| `apps/api/app/ai/prompts/templates/itinerary_generate/v2/` | Grounded prompt template | Sprint 3 (IMP-316) |
-| `apps/web/components/itinerary/ItemSources.tsx` | Sources disclosure | Sprint 3 (IMP-317) |
-| `eval/datasets/retrieval/v1/` | Labelled retrieval queries | Sprint 4 (IMP-318) |
+| `apps/backend/app/ai/prompts/templates/itinerary_generate/v2/` | Grounded prompt template | Sprint 3 (IMP-316) |
+| `apps/frontend-sample/components/itinerary/ItemSources.tsx` | Sources disclosure | Sprint 3 (IMP-317) |
+| `evaluation/datasets/retrieval/v1/` | Labelled retrieval queries | Sprint 4 (IMP-318) |
 | `docs/guides/rag-corpus.md` | Guide file format and gate for curators | Sprint 3 (IMP-313) |
 
 The paths `.github/workflows/deploy-staging.yml` and `deploy-production.yml` stay; IMP-218 rewrites them for AWS. Vercel and Render configuration is not created.

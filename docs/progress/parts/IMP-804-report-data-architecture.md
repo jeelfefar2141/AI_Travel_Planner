@@ -16,7 +16,7 @@
 
 ## Sources used
 
-`docs/srs.md`, `docs/architecture.md`, `docs/api.md`, `docs/test-plan.md`, `docs/guides/deployment-guide.md`, `docs/guides/user-guide.md`, `docs/guides/aws-setup.md`, `docs/guides/rag-corpus.md`, `docs/progress/gates.md` (SG-3 to SG-8), `docs/progress/sprint-6.md`, `docs/progress/deferred.md`, `docs/decisions/cut-list-checkpoint.md`, `docs/test-reports/` (all files), `eval/reports/final-baseline.md`, `docs/stage2/README.md`, `docs/stage2/migration-gate-criteria.md`, `docs/spec/DECISION_REGISTER.md` (IMD-46, IMD-47, IMD-65, IMD-99 to IMD-105, IMD-115, IMD-137, IMD-167, IMD-200, IMD-201, IMD-213), `docs/spec/AMENDMENT_A1_AWS_RAG.md`, the data quality reports under `data/`, the part records of IMP-219, IMP-608, IMP-705, IMP-706 and IMP-707, and the CI runs below.
+`docs/srs.md`, `docs/architecture.md`, `docs/api.md`, `docs/test-plan.md`, `docs/guides/deployment-guide.md`, `docs/guides/user-guide.md`, `docs/guides/aws-setup.md`, `docs/guides/rag-corpus.md`, `docs/progress/gates.md` (SG-3 to SG-8), `docs/progress/sprint-6.md`, `docs/progress/deferred.md`, `docs/decisions/cut-list-checkpoint.md`, `docs/test-reports/` (all files), `evaluation/reports/final-baseline.md`, `docs/stage-2/README.md`, `docs/stage-2/migration-gate-criteria.md`, `docs/spec/DECISION_REGISTER.md` (IMD-46, IMD-47, IMD-65, IMD-99 to IMD-105, IMD-115, IMD-137, IMD-167, IMD-200, IMD-201, IMD-213), `docs/spec/AMENDMENT_A1_AWS_RAG.md`, the data quality reports under `data/`, the part records of IMP-219, IMP-608, IMP-705, IMP-706 and IMP-707, and the CI runs below.
 
 ## Commands run
 
@@ -44,10 +44,10 @@ All read only, 22 November 2026, in the main checkout at `4fe514c`.
 
 | Criterion | Status (verified / not verified) | How |
 | --- | --- | --- |
-| Every numeric claim in the report and slides appears in the claims check with a linked record (US-148 AC1, TC-397) | verified (draft) for sections 1 to 4 and 6 to 10 / review by Junaid pending | Each number was opened in its source (JSON, Markdown or CI log) and entered with its checked value in `docs/final-report-claims-check.md`. Under the strict source rule of RUN-087 only `eval/results/`, `eval/reports/`, `docs/test-reports/` and CI run links count as sources; every other number (requirement coverage, operation and table counts, extension and switch counts, guide counts, the place minimum, audit counts, the course length) was removed or reworded and is listed under "Claims removed while drafting". AI chapter rows: Manya's part. Slides: Jeel's part. TC-397 is a manual review by Junaid, not yet done |
+| Every numeric claim in the report and slides appears in the claims check with a linked record (US-148 AC1, TC-397) | verified (draft) for sections 1 to 4 and 6 to 10 / review by Junaid pending | Each number was opened in its source (JSON, Markdown or CI log) and entered with its checked value in `docs/final-report-claims-check.md`. Under the strict source rule of RUN-087 only `evaluation/results/`, `evaluation/reports/`, `docs/test-reports/` and CI run links count as sources; every other number (requirement coverage, operation and table counts, extension and switch counts, guide counts, the place minimum, audit counts, the course length) was removed or reworded and is listed under "Claims removed while drafting". AI chapter rows: Manya's part. Slides: Jeel's part. TC-397 is a manual review by Junaid, not yet done |
 | The presentation fits the time slot in rehearsal and states the Stage 2 position honestly (US-148 AC2) | n/a to this part | Presentation part (Jeel); rehearsal timing pending |
 | Known limitations and what was not built are stated (CHK-19) | verified (draft) | `docs/final-report.md` §2 (delivered, cut list from SG-4 and IMD-167, extensions cut by IMD-65, IMD-46 exclusions, T1, R2, PP and Stage 2 not built) and §7 (known limitations); human completion by Malhar pending |
-| Card step 1: manual account-deletion procedure and Stage 2 position included | verified (draft) | §8 from `docs/guides/deployment-guide.md` §9 (A1 §5.1, IMD-101), marked not run on AWS; §9 from `docs/stage2/README.md` (Proposed, conditional and not done) |
+| Card step 1: manual account-deletion procedure and Stage 2 position included | verified (draft) | §8 from `docs/guides/deployment-guide.md` §9 (A1 §5.1, IMD-101), marked not run on AWS; §9 from `docs/stage-2/README.md` (Proposed, conditional and not done) |
 
 ## Blockers
 
@@ -61,7 +61,7 @@ All read only, 22 November 2026, in the main checkout at `4fe514c`.
 
 - Follow-up of the coordinator in RUN-087: the strict source rule was applied after the first draft; 14 rows were removed from the claims check and the report prose reworded so that no unsourced number remains.
 
-- `docs/stage2/migration-gate-criteria.md` "Current reference values" still says the final Gemini run was "not measured: no key in the run environment", although `eval/results/20261120T165222Z-gemini` now exists (IMP-706 owner, Manya).
+- `docs/stage-2/migration-gate-criteria.md` "Current reference values" still says the final Gemini run was "not measured: no key in the run environment", although `evaluation/results/20261120T165222Z-gemini` now exists (IMP-706 owner, Manya).
 - The difference lists of `docs/srs.md` §11 and `docs/architecture.md` §11 describe `main` at `f75aa94`; SRS D-18 (no IMP-705 or IMP-706 record) is out of date. The SG-7 gate should update them.
 - `docs/guides/aws-setup.md` §14 (monthly cost estimate) is still "TO BE FILLED BY KIRTAN", so the report gives no cost figure for AWS.
 - The last Deploy staging run is for `964327f`, not the candidate `4fe514c`.

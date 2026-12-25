@@ -11,13 +11,13 @@
 
 ## Changed files
 
-- `apps/api/app/places/repository.py`: `candidates(session, destination_id)`, active places of an active destination with their opening hours, in one parameterised query. The labels are columns of `places`. The module has functions rather than a class, so the card's `PlaceRepository.candidates` is this function.
-- `apps/api/app/generation/retrieval.py` (created):
+- `apps/backend/app/places/repository.py`: `candidates(session, destination_id)`, active places of an active destination with their opening hours, in one parameterised query. The labels are columns of `places`. The module has functions rather than a class, so the card's `PlaceRepository.candidates` is this function.
+- `apps/backend/app/generation/retrieval.py` (created):
   - `retrieve_candidates(session, trip, prefs, must_visit)` returns the filtered `Candidate` list.
   - `apply_filters` holds the filters without I/O.
   - `activity_budget` and `min_group_cost` give the two budget values.
-- `apps/api/app/generation/repository.py`: `budget_settings(session, trip_id)`, read only.
-- `apps/api/tests/api/test_retrieval.py` (created, 17 tests).
+- `apps/backend/app/generation/repository.py`: `budget_settings(session, trip_id)`, read only.
+- `apps/backend/tests/api/test_retrieval.py` (created, 17 tests).
 
 ## Commands and results
 
@@ -28,7 +28,7 @@
 | `make typecheck` | `Success: no issues found in 89 source files` |
 | `make imports` | `Contracts: 5 kept, 0 broken.` |
 | `make test` (via `make check`, `TEST_DATABASE_URL` = the §4.7 default on `pgvector/pgvector:pg16`) | unit `467 passed, 1 warning`; contract `35 passed, 1 warning`; api `250 passed, 1 warning`; authz `28 passed`; web `Tests  80 passed (80)` |
-| `make check` | exit 0 (`openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`) |
+| `make check` | exit 0 (`openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`) |
 
 Not run: `make e2e` (no journey changes; nothing in the pipeline calls this code yet).
 

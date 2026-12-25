@@ -11,8 +11,8 @@
 
 ## Changed files
 
-- `apps/api/app/itinerary/edits.py`: `patch_item` sends a body with `day_number` and/or `position` to the IMP-407 `Move` operation through `apply_edit`. Without `day_number` the item stays on its own day; without `position` it goes after the target day's last item (`Move.position` is now optional for this). Positions in both affected days are renumbered in the one transaction; the `(day_id, position)` unique constraint is deferrable initially deferred (0004), so no temporary positions are needed.
-- `apps/api/tests/api/test_edits.py`: move route tests (below).
+- `apps/backend/app/itinerary/edits.py`: `patch_item` sends a body with `day_number` and/or `position` to the IMP-407 `Move` operation through `apply_edit`. Without `day_number` the item stays on its own day; without `position` it goes after the target day's last item (`Move.position` is now optional for this). Positions in both affected days are renumbered in the one transaction; the `(day_id, position)` unique constraint is deferrable initially deferred (0004), so no temporary positions are needed.
+- `apps/backend/tests/api/test_edits.py`: move route tests (below).
 
 ## Behaviour
 

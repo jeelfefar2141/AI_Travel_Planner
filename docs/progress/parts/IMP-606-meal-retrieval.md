@@ -10,20 +10,20 @@
 
 ## Changed files
 
-- `apps/api/app/generation/presets.py`: `MEAL_WINDOWS` (breakfast 07:30-09:30, lunch 12:00-14:00, dinner 18:30-20:30; Provisional, IMD-29), `LUNCH_MIN_ACTIVE_MIN = 360` and `meal_slots(pace, *, enabled)`: `["lunch"]` when the pace allows more than six active hours (balanced, busy), `[]` for relaxed (300 minutes) or when the `meal_slots` switch is off. The request builder part (IMP-606 meal-builder) calls it.
-- `apps/web/components/itinerary/ItineraryItemCard.tsx`: a meal item's slot pill shows a `Utensils` icon (aria-hidden; the visible text "Meal" stays the accessible label). The card renders no rating field.
-- `apps/api/tests/unit/generation/test_meal_slots.py` (created): the constants, the lunch rule per pace, the switch-off case.
-- `apps/web/tests/unit/itinerary/ItineraryItemCard.test.tsx`: TC-244 (a meal item shows the icon; a rating smuggled onto the place is not rendered) and no icon on an activity.
+- `apps/backend/app/generation/presets.py`: `MEAL_WINDOWS` (breakfast 07:30-09:30, lunch 12:00-14:00, dinner 18:30-20:30; Provisional, IMD-29), `LUNCH_MIN_ACTIVE_MIN = 360` and `meal_slots(pace, *, enabled)`: `["lunch"]` when the pace allows more than six active hours (balanced, busy), `[]` for relaxed (300 minutes) or when the `meal_slots` switch is off. The request builder part (IMP-606 meal-builder) calls it.
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx`: a meal item's slot pill shows a `Utensils` icon (aria-hidden; the visible text "Meal" stays the accessible label). The card renders no rating field.
+- `apps/backend/tests/unit/generation/test_meal_slots.py` (created): the constants, the lunch rule per pace, the switch-off case.
+- `apps/frontend-sample/tests/unit/itinerary/ItineraryItemCard.test.tsx`: TC-244 (a meal item shows the icon; a rating smuggled onto the place is not rendered) and no icon on an activity.
 
 Not changed, and why:
 
 - `data/fixtures/sampleton/places.csv`: the SAMPLE fixture already holds six fictional food places (sample-013 to sample-018), four of them open over lunch every day, enough for the lunch slot of the longest SAMPLE trip. Adding rows would change the counts that seed, places, retrieval and RAG-index tests assert for the fixture, for no gain. No real-destination data was touched.
-- `apps/api/app/generation/retrieval.py`: `ranked_shortlist` already keeps `num_days × meal_slots_per_day` food places in the shortlist through `ranking.rank_shortlist` (IMP-304), preference-filtered by the hard filters; the meal-builder part passes the count from `presets.meal_slots`.
-- `apps/api/app/core/config.py`: `FEATURES_DISABLED` already exists; the switch needs no new setting.
+- `apps/backend/app/generation/retrieval.py`: `ranked_shortlist` already keeps `num_days × meal_slots_per_day` food places in the shortlist through `ranking.rank_shortlist` (IMP-304), preference-filtered by the hard filters; the meal-builder part passes the count from `presets.meal_slots`.
+- `apps/backend/app/core/config.py`: `FEATURES_DISABLED` already exists; the switch needs no new setting.
 
 ## Commands
 
-Run from the worktree root with `PYTHONPATH=$PWD/apps/api` (the shared virtual environment installs `app` from the main checkout). The database was not needed for this part.
+Run from the worktree root with `PYTHONPATH=$PWD/apps/backend` (the shared virtual environment installs `app` from the main checkout). The database was not needed for this part.
 
 - `make test-unit ARGS='-k meal -q'` → `24 passed, 1131 deselected, 1 warning in 1.32s`
 - `make test-web ARGS='tests/unit/itinerary/ItineraryItemCard.test.tsx'` → `Tests  9 passed (9)` (3.4 s wall time)

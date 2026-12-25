@@ -28,7 +28,7 @@
   - the limiter code;
   - the contract and the schema;
   - any spec assertion, including the floor journey's `toBeEnabled` wait.
-- No E2E spec expects a 429 (`grep -rn '429\|RATE_LIMITED' apps/web/e2e/` prints nothing).
+- No E2E spec expects a 429 (`grep -rn '429\|RATE_LIMITED' apps/frontend-sample/e2e/` prints nothing).
 - `docs/test-reports/any-city-switch.md` is updated in three places:
   - the switch-ON authz deselect command now holds the two IMD-219 tests;
   - the PD-730-1 paragraph now reads as agreed (IMD-219);
@@ -66,7 +66,7 @@ none. The fix applies IMD-203's existing pattern to the API limiter in the E2E s
 ## Open issues
 
 - The RUN-093 prompt called the 429 "per-user". It comes from the per-address window, as explained above.
-- A local `make e2e` with many workers can still reach 60 a minute unless `RATE_LIMIT_PER_MIN` is set in the developer's own `apps/api/.env`. The E2E README could mention this; that is not done here.
+- A local `make e2e` with many workers can still reach 60 a minute unless `RATE_LIMIT_PER_MIN` is set in the developer's own `apps/backend/.env`. The E2E README could mention this; that is not done here.
 
 ## Blockers
 

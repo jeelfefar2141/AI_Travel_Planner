@@ -12,21 +12,21 @@
 - **Evidence.** The E2E runs 45205546757 (RUN-091 dispatch, failed) and 45156156851 (main 667c0d8, attempt 1 failed, rerun passed). Artifacts were downloaded outside the repository. The traces and error contexts of `playwright-report/floor-journey` were read.
 - **Locator that timed out.** The test is declared at `e2e/journey.spec.ts:86` and fails at line 274. The locator was `getByRole('region', { name: 'Day 1' }).getByRole('form', { name: 'Edit time of Fixture History House (sample)' }).getByLabel('Duration (minutes)')`. `locator.fill` waited until the 120 s test timeout. The page snapshot shows the item's "Edit time" button and no edit form.
 - **Timeline from the trace (ms).** DELETE of the removed item at 10025 (64 ms). The following GET of the itinerary starts at 10092 and takes 98 ms, so it ends at about 10190. The spec presses Enter on "Edit time" at 10178.
-- **Root cause.** `useItemEdit` (`apps/web/lib/api/queries.ts`) runs the removal's `after` callback first: the "Removed …" toast and the focus move. Only then does it `await refresh()`, the itinerary refetch. While the mutation is pending, `ItemEditor` disables every edit control (`disabled={busy}`, one edit at a time). The spec waited for the toast and the focus, then pressed Enter on the still-disabled Edit button. Playwright's `press` does not wait for a button to be enabled, so the key press did nothing and the form never opened. Whether the refetch ends before the press depends on CI timing. That is why it passed before and fails intermittently now. #295 changed nothing in this path: its `queries.ts` diff only adds any-city hooks, and the trip-form changes are earlier in the journey.
+- **Root cause.** `useItemEdit` (`apps/frontend-sample/lib/api/queries.ts`) runs the removal's `after` callback first: the "Removed …" toast and the focus move. Only then does it `await refresh()`, the itinerary refetch. While the mutation is pending, `ItemEditor` disables every edit control (`disabled={busy}`, one edit at a time). The spec waited for the toast and the focus, then pressed Enter on the still-disabled Edit button. Playwright's `press` does not wait for a button to be enabled, so the key press did nothing and the form never opened. Whether the refetch ends before the press depends on CI timing. That is why it passed before and fails intermittently now. #295 changed nothing in this path: its `queries.ts` diff only adds any-city hooks, and the trip-form changes are earlier in the journey.
 - **Owner and fix.** The cause is in the spec, so the fix is in this part. Before pressing, the spec now waits with `await expect(editTime).toBeEnabled()`, the same pattern the spec already uses for "Open latest" (line 320). It is a synchronization fix: no retry and no timeout was added. The product behaviour (controls disabled while an edit saves) is as designed (IMP-408).
 
 ## Changed files
 
-- `apps/web/e2e/journey.spec.ts`: the `toBeEnabled` wait before the "Edit time" press, with a comment (the floor-journey fix).
-- `apps/web/e2e/live-city.spec.ts` (created): E2E-10 `@live`, TC-486. It is skipped unless the Playwright run has `!any_city_mode` in both switch variables.
+- `apps/frontend-sample/e2e/journey.spec.ts`: the `toBeEnabled` wait before the "Edit time" press, with a comment (the floor-journey fix).
+- `apps/frontend-sample/e2e/live-city.spec.ts` (created): E2E-10 `@live`, TC-486. It is skipped unless the Playwright run has `!any_city_mode` in both switch variables.
   - "Liveton (SAMPLE)": search → result → resolve → building or ready → the select shows "Liveton (SAMPLE) (Live data)", currency INR → trip → preferences → generate with MOCK → itinerary with the "Live data" badge, "Price unknown", "Hours unknown", the OpenStreetMap badge and the "Data sources" footer, including the per-page entry "Guide text from Wikivoyage (Liveton (SAMPLE)), …" (IMP-726 attribution-api part) → costs page with "Known costs only: N stops have no price".
   - "Tinyham (SAMPLE)": the not-enough-data message with "Bigtown (SAMPLE)" and its "Search Bigtown (SAMPLE)" button.
   - axe on each screen; screenshots at 360 and 1280 px.
-- `apps/web/playwright.config.ts`: unchanged. The live job picks the file and the two width projects on the command line.
+- `apps/frontend-sample/playwright.config.ts`: unchanged. The live job picks the file and the two width projects on the command line.
 - `.github/workflows/ci.yml`: one added job, `any-city`.
 - `.github/workflows/e2e.yml`: one added job, `live`.
 - Existing jobs are unchanged in both workflows.
-- `apps/api/tests/conftest.py`: the opt-in fixture `any_city_suite_on` (`ANY_CITY_SUITE_ON=1`). The default behaviour is unchanged.
+- `apps/backend/tests/conftest.py`: the opt-in fixture `any_city_suite_on` (`ANY_CITY_SUITE_ON=1`). The default behaviour is unchanged.
 - `docs/test-reports/any-city-switch.md` (created): the TC-490 ON/OFF record, the commands, the CI jobs and the screenshots artifact.
 
 ## Commands
@@ -50,7 +50,7 @@ The E2E specs (the journey with its fix, and `@live`) cannot run locally without
 
 ## Proposed decisions
 
-- **PD-730-1:** add `tests/authz/test_ownership.py::test_tc_065_an_unlisted_route_fails_the_check` and `tests/authz/test_route_inventory.py::test_inventory_docs_companions_are_only_fastapi_doc_pages` to A2 §3.4's switch-ON deselect list. The first walks the OFF route set; the second builds a production app, which correctly refuses the FAKE provider with the switch ON.
+- **PD-730-1:** add `tests/authorization/test_ownership.py::test_tc_065_an_unlisted_route_fails_the_check` and `tests/authorization/test_route_inventory.py::test_inventory_docs_companions_are_only_fastapi_doc_pages` to A2 §3.4's switch-ON deselect list. The first walks the OFF route set; the second builds a production app, which correctly refuses the FAKE provider with the switch ON.
 
 ## Open issues
 

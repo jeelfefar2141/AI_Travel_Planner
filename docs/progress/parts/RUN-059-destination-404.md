@@ -9,8 +9,8 @@
 
 ## Changed files
 
-- `apps/api/app/places/service.py`: `search_places` (API-16) first reads the destination with the existing `repository.destination_by_id`. If it is missing or inactive, it raises `NotFound`, which is the §6.3 envelope `404 NOT_FOUND`, "Not found.". Repository queries are unchanged: the place search still reads active places of active destinations only. The router is unchanged and declares no responses, so the OpenAPI contract does not change.
-- `apps/api/tests/api/test_places.py`: `test_places_of_an_inactive_or_unknown_destination_are_an_empty_page` became `..._are_404`. Both the inactive and the unknown destination answer 404 `NOT_FOUND` with the same message and details.
+- `apps/backend/app/places/service.py`: `search_places` (API-16) first reads the destination with the existing `repository.destination_by_id`. If it is missing or inactive, it raises `NotFound`, which is the §6.3 envelope `404 NOT_FOUND`, "Not found.". Repository queries are unchanged: the place search still reads active places of active destinations only. The router is unchanged and declares no responses, so the OpenAPI contract does not change.
+- `apps/backend/tests/api/test_places.py`: `test_places_of_an_inactive_or_unknown_destination_are_an_empty_page` became `..._are_404`. Both the inactive and the unknown destination answer 404 `NOT_FOUND` with the same message and details.
 - `docs/progress/parts/RUN-059-destination-404.md`: this record.
 
 ## Unknown destinations
@@ -23,7 +23,7 @@
 | --- | --- |
 | `make test-api ARGS='-k places'` (throwaway local PostgreSQL 16.2 + pgvector, port 55432) | `39 passed, 382 deselected, 1 warning in 16.21s` |
 | `make test-authz` (same database; the route matrix calls API-16) | `41 passed in 22.72s` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
 ## Acceptance
 

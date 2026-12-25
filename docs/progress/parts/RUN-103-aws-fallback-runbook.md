@@ -5,17 +5,17 @@
 
 ## Changed files
 
-- `infra/aws/services/api.staging.json.tmpl`: `GEMINI_FALLBACK_MODEL_ID=${STAGING_GEMINI_FALLBACK_MODEL_ID}` (plain environment)
+- `infrastructure/aws/services/api.staging.json.tmpl`: `GEMINI_FALLBACK_MODEL_ID=${STAGING_GEMINI_FALLBACK_MODEL_ID}` (plain environment)
 - `.github/workflows/deploy-staging.yml`, `deploy-production.yml`: `<ENV>_GEMINI_FALLBACK_MODEL_ID` from repository variables; unset renders as empty, not required by the check job
-- `infra/aws/env.sh.example`, `infra/aws/06_services.sh`: optional `STAGING_GEMINI_FALLBACK_MODEL_ID` (an older `env.sh` without it still renders)
+- `infrastructure/aws/env.sh.example`, `infrastructure/aws/06_services.sh`: optional `STAGING_GEMINI_FALLBACK_MODEL_ID` (an older `env.sh` without it still renders)
 - `docs/secrets.md`, `docs/guides/aws-setup.md`, `docs/guides/deployment-guide.md`: variable documented; production kept up until evaluation ends
 - `docs/guides/deployment.md` §8.1: course demo window runbook
 
 ## Commands
 
 - `actionlint .github/workflows/deploy-staging.yml .github/workflows/deploy-production.yml`: no output (0 errors)
-- `shellcheck -x -S warning infra/aws/06_services.sh`: no output
-- `envsubst < infra/aws/services/api.staging.json.tmpl | jq` with the variable empty: `{"name":"GEMINI_FALLBACK_MODEL_ID","value":""}`
+- `shellcheck -x -S warning infrastructure/aws/06_services.sh`: no output
+- `envsubst < infrastructure/aws/services/api.staging.json.tmpl | jq` with the variable empty: `{"name":"GEMINI_FALLBACK_MODEL_ID","value":""}`
 - `pytest -q tests/unit/core/test_config.py tests/unit/ai/test_factory.py`: `68 passed, 1 warning in 9.40s`
 - `make lint`: `All checks passed!`, `271 files already formatted`, `All matched files use Prettier code style!`
 
@@ -27,7 +27,7 @@
 
 ## Blockers and open issues
 
-- The production template `infra/aws/services/api.production.json.tmpl` does not exist yet (IMP-801); it must carry the same `GEMINI_FALLBACK_MODEL_ID=${PRODUCTION_GEMINI_FALLBACK_MODEL_ID}` line.
+- The production template `infrastructure/aws/services/api.production.json.tmpl` does not exist yet (IMP-801); it must carry the same `GEMINI_FALLBACK_MODEL_ID=${PRODUCTION_GEMINI_FALLBACK_MODEL_ID}` line.
 - Forcing the fallback on staging: an invalid primary model ID is a bad request and does not trigger the fallback (PD-RUN-100-1), so the runbook does not use it.
 
 ## Proposed decisions

@@ -9,11 +9,11 @@
 
 ## Changed files
 
-- `apps/web/next.config.ts` (modified): `output: "standalone"`.
-- `apps/web/Dockerfile` (created). A multi-stage build on `node:22-slim`:
+- `apps/frontend-sample/next.config.ts` (modified): `output: "standalone"`.
+- `apps/frontend-sample/Dockerfile` (created). A multi-stage build on `node:22-slim`:
   - The build stage runs `npm ci` and `next build`, with the four `NEXT_PUBLIC_*` values and `BUILD_VERSION` as build arguments.
   - The runtime stage copies `.next/standalone`, `.next/static` and `public`, and runs `node server.js` as the non-root user `node` with `PORT=3000` and `HOSTNAME=0.0.0.0`.
-- `apps/web/.dockerignore` (created): `node_modules`, `.next`, env files, tests and test output.
+- `apps/frontend-sample/.dockerignore` (created): `node_modules`, `.next`, env files, tests and test output.
 - `.dockerignore` at the repository root (created): the card's list, plus `**/__pycache__`, `graphify-out` and `data/fixtures`.
 - `docker-compose.yml` (modified): the `web` service. The build arguments default to public local values.
 
@@ -21,7 +21,7 @@
 
 | Command | Result line |
 | --- | --- |
-| `docker build -t group12-web:imp218 ... apps/web` | `naming to docker.io/library/group12-web:imp218 done`; image size `426MB` |
+| `docker build -t group12-web:imp218 ... apps/frontend-sample` | `naming to docker.io/library/group12-web:imp218 done`; image size `426MB` |
 | `docker run` of the image, then `curl` | `GET / 200`, `GET /sign-in 200`, `GET /dashboard 200`, `GET /no-such-page 404`, a `/_next/static/chunks/` CSS file `200 text/css`, a `public/` file `200` |
 | `id` in the container | `uid=1000(node) gid=1000(node) groups=1000(node)` |
 | `docker compose up -d api web`, `make smoke URL=http://localhost:8000` | `4 passed, 1 skipped in 0.13s` |

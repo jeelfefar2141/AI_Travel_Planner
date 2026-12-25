@@ -14,18 +14,18 @@ Sign-up, sign-in, password reset, email confirmation, trip dates, budgets and pr
 
 - No API shape, table, migration, error code or environment variable changes. Only new 422 cases appear, in the existing error envelope and on existing field names.
 - `make openapi-check` passes without regeneration: no schema text changed.
-- Nothing under `infra/`, `.github/` or `apps/demo-web/Dockerfile` is touched.
+- Nothing under `infrastructure/`, `.github/` or `apps/frontend/Dockerfile` is touched.
 
 ## Files by owner
 
 | Owner | Files | Change |
 | --- | --- | --- |
-| Manal Patel | `apps/api/app/trips/domain.py`, `apps/api/app/trips/service.py`, `apps/api/app/budget/schemas.py`, `apps/api/tests/conftest.py`, `apps/api/tests/unit/trips/test_trip_validation.py`, `apps/api/tests/unit/trips/test_trip_today.py` (new), `apps/api/tests/unit/budget/test_settings_limits.py` (new), `apps/api/tests/api/test_trips.py`, `apps/api/tests/api/test_costs.py` | Start date not in the past; budget and budget-settings limits; tests |
-| Het Lathiya | `apps/api/app/auth/service.py`, `apps/api/app/auth/iso_codes.py` (new), `apps/api/tests/unit/auth/test_profile_rules.py` (new), `docs/spec/DECISION_REGISTER.md` (IMD-234) | Profile rules; decision row |
-| Mohammad Junaid Kureshi | `apps/api/tests/api/test_me.py`, `docs/course/06-system-testing.md` | Profile API tests; black-box rows |
-| Manasvi Rathore | `apps/demo-web/lib/validation.ts` (new), `apps/demo-web/app/(app)/profile/page.tsx` (details form), `apps/demo-web/app/(app)/trips/new/page.tsx`, `apps/demo-web/app/(app)/trips/[tripId]/costs/page.tsx` | Shared browser rules; profile details; wizard and budget-settings guards |
-| Krrish Kamani | `apps/demo-web/components/auth.tsx`, `apps/demo-web/app/(app)/profile/page.tsx` (password form, which also completes a reset link), `apps/demo-web/tests/**`, `apps/demo-web/e2e/fixtures.ts` | Email, password and confirmation flow; tests |
-| chaudhari kirtan sandipbhai | `supabase/config.toml`, `docs/guides/deployment.md` (section 12), `apps/web/e2e/fixtures/users.ts` | Local password rules; dashboard settings; E2E passwords that meet them |
+| Manal Patel | `apps/backend/app/trips/domain.py`, `apps/backend/app/trips/service.py`, `apps/backend/app/budget/schemas.py`, `apps/backend/tests/conftest.py`, `apps/backend/tests/unit/trips/test_trip_validation.py`, `apps/backend/tests/unit/trips/test_trip_today.py` (new), `apps/backend/tests/unit/budget/test_settings_limits.py` (new), `apps/backend/tests/api/test_trips.py`, `apps/backend/tests/api/test_costs.py` | Start date not in the past; budget and budget-settings limits; tests |
+| Het Lathiya | `apps/backend/app/auth/service.py`, `apps/backend/app/auth/iso_codes.py` (new), `apps/backend/tests/unit/auth/test_profile_rules.py` (new), `docs/spec/DECISION_REGISTER.md` (IMD-234) | Profile rules; decision row |
+| Mohammad Junaid Kureshi | `apps/backend/tests/api/test_me.py`, `docs/course/06-system-testing.md` | Profile API tests; black-box rows |
+| Manasvi Rathore | `apps/frontend/lib/validation.ts` (new), `apps/frontend/app/(app)/profile/page.tsx` (details form), `apps/frontend/app/(app)/trips/new/page.tsx`, `apps/frontend/app/(app)/trips/[tripId]/costs/page.tsx` | Shared browser rules; profile details; wizard and budget-settings guards |
+| Krrish Kamani | `apps/frontend/components/auth.tsx`, `apps/frontend/app/(app)/profile/page.tsx` (password form, which also completes a reset link), `apps/frontend/tests/**`, `apps/frontend/e2e/fixtures.ts` | Email, password and confirmation flow; tests |
+| chaudhari kirtan sandipbhai | `supabase/config.toml`, `docs/guides/deployment.md` (section 12), `apps/frontend-sample/e2e/fixtures/users.ts` | Local password rules; dashboard settings; E2E passwords that meet them |
 | Nidhi Chauhan | `docs/progress/parts/RUN-147-input-validation.md` | This record |
 
 ## Rules, before and after
@@ -51,20 +51,20 @@ Choices made where the prompt left room:
 
 | Command | Result |
 | --- | --- |
-| `make lint` | `All checks passed!` · `302 files already formatted` · apps/web eslint clean · `All matched files use Prettier code style!` |
-| `make typecheck` | `Success: no issues found in 144 source files` · apps/web `tsc --noEmit` exit 0 |
+| `make lint` | `All checks passed!` · `302 files already formatted` · apps/frontend-sample eslint clean · `All matched files use Prettier code style!` |
+| `make typecheck` | `Success: no issues found in 144 source files` · apps/frontend-sample `tsc --noEmit` exit 0 |
 | `make imports` | `Contracts: 8 kept, 0 broken.` |
 | `make test-unit` | `2212 passed in 12.61s` |
 | `make test-api ARGS='-k "trip or profile or budget"'` | `140 passed, 592 deselected in 28.71s` |
 | `make test-api` (all, extra) | `732 passed in 316.04s (0:05:16)` |
 | `make test-authz` (extra) | `95 passed, 14 skipped in 30.76s` |
 | `make test-contract` (extra) | `126 passed, 2 deselected in 19.42s` |
-| `cd apps/demo-web && npm run lint` | exit 0, no findings |
+| `cd apps/frontend && npm run lint` | exit 0, no findings |
 | `npx tsc --noEmit` | exit 0, no output |
 | `npm test` | `Test Files  22 passed (22)` · `Tests  377 passed (377)` |
 | `npm run build` | `✓ Compiled successfully` |
 | `make demo-web-check` | exit 0 · `Tests  377 passed (377)` · `✓ Generating static pages using 7 workers (21/21)` |
-| `make openapi-check` | `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date` |
 
 Not run: `make check` and the full E2E suites (`make e2e`, demo-web Playwright). Fast mode was chosen for tonight's deadline, so CI covers them. The changed E2E password helpers are therefore not verified locally.
 
@@ -88,5 +88,5 @@ Not run: `make check` and the full E2E suites (`make e2e`, demo-web Playwright).
 - Proposed decisions: none beyond IMD-234, which this pull request records.
 - Open issues:
   - `make check` and the E2E suites are left to CI.
-  - The reference `apps/web` sign-up form keeps its own, looser password rule. With the new local and production Supabase settings, a weak password there now gets Supabase's rejection message. The deployed frontend is demo-web (IMD-225).
+  - The reference `apps/frontend-sample` sign-up form keeps its own, looser password rule. With the new local and production Supabase settings, a weak password there now gets Supabase's rejection message. The deployed frontend is demo-web (IMD-225).
   - Accounts and profiles saved before this change are not re-validated. The rules apply to new input only.

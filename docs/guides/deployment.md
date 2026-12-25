@@ -9,16 +9,16 @@
 
 | Part | Where it runs | How it is deployed |
 | --- | --- | --- |
-| Web app (`apps/web/Dockerfile`) | Amazon ECS Express Mode service `group12-web-<env>` | Image pushed to ECR by the deploy workflow |
-| API (`apps/api/Dockerfile`) | Amazon ECS Express Mode service `group12-api-<env>` | Image pushed to ECR by the deploy workflow |
+| Web app (`apps/frontend-sample/Dockerfile`) | Amazon ECS Express Mode service `group12-web-<env>` | Image pushed to ECR by the deploy workflow |
+| API (`apps/backend/Dockerfile`) | Amazon ECS Express Mode service `group12-api-<env>` | Image pushed to ECR by the deploy workflow |
 | Database | Amazon RDS PostgreSQL 16, private, `travel_<env>` | Migrations from the release task (A1 §4.5, IMP-218), never on container start (IMD-38) |
 | Auth | Hosted Supabase project, sign-in only (IMD-101) | Settings in the Supabase dashboard |
 
 ## 1. The images
 
-`apps/api/Dockerfile` builds the production API image, with the repository root as build context:
+`apps/backend/Dockerfile` builds the production API image, with the repository root as build context:
 
-- **Base and install:** `python:3.12-slim` with a normal (non-editable) wheel install of `apps/api`, so the prompt templates ship as package data (IMP-111).
+- **Base and install:** `python:3.12-slim` with a normal (non-editable) wheel install of `apps/backend`, so the prompt templates ship as package data (IMP-111).
 - **Contents:** no dev extras or tests. For the release task it holds the migrations, `scripts/release.sh`, `data/places/` and `data/guides/` (when present); `data/fixtures/` stays out.
 - **User:** a non-root user (`app`, uid 10001).
 - **Command:** `uvicorn app.main:app` on `${PORT:-8000}`. The service template sets `PORT`.
@@ -26,7 +26,7 @@
 - **No migrations on start:** the container never runs migrations (IMD-38).
 - **Bad configuration:** the API refuses to start on a bad configuration and names the variable, never its value (FR-124).
 
-`apps/web/Dockerfile` builds the production web image, with `apps/web` as build context. It is a standalone Next.js build on `node:22-slim`, run as the non-root user `node` on `PORT` 3000 with `HOSTNAME=0.0.0.0`. The four `NEXT_PUBLIC_*` values are build arguments, because Next.js inlines them, so each environment gets its own image. Neither image holds a secret or an `.env` file (TC-355, TC-434).
+`apps/frontend-sample/Dockerfile` builds the production web image, with `apps/frontend-sample` as build context. It is a standalone Next.js build on `node:22-slim`, run as the non-root user `node` on `PORT` 3000 with `HOSTNAME=0.0.0.0`. The four `NEXT_PUBLIC_*` values are build arguments, because Next.js inlines them, so each environment gets its own image. Neither image holds a secret or an `.env` file (TC-355, TC-434).
 
 ### Local container smoke (A1 §4.6, TC-338)
 
@@ -55,19 +55,19 @@ Replaced by the AWS set-up: see [aws-setup.md](aws-setup.md) sections 9 and 10. 
 ### Switching to the final frontend (IMD-225)
 
 `STAGING_WEB_APP_DIR` and `PRODUCTION_WEB_APP_DIR` are optional repository variables. Unset or
-empty selects `apps/web`, with the existing API base URL, feature flags and service configuration.
-Set `<ENV>_WEB_APP_DIR=apps/demo-web` only after RUN-119 and RUN-120A are on the deployed commit
+empty selects `apps/frontend-sample`, with the existing API base URL, feature flags and service configuration.
+Set `<ENV>_WEB_APP_DIR=apps/frontend` only after RUN-119 and RUN-120A are on the deployed commit
 and RUN-120B's any-city screens and smoke/axe checks pass. Switch staging first, then production.
 
 1. Set the repository variable for the target environment, for example:
-   `gh variable set STAGING_WEB_APP_DIR --body apps/demo-web` (production: `PRODUCTION_WEB_APP_DIR`).
+   `gh variable set STAGING_WEB_APP_DIR --body apps/frontend` (production: `PRODUCTION_WEB_APP_DIR`).
    Run `scripts/predeploy_check.sh staging <sha>` or `scripts/predeploy_check.sh production <tag>`;
-   its `INFO web app dir:` line must name `apps/demo-web`, and the directory and Dockerfile checks
+   its `INFO web app dir:` line must name `apps/frontend`, and the directory and Dockerfile checks
    must pass on that commit. Use a staging-tested release tag on main for production.
 2. **Redeploy web only.** With the target workflow's environment and deploy helpers loaded, run
    its **Build and push the web image** and **Update the web service** steps. Set `WEB_APP_DIR`
-   from `<ENV>_WEB_APP_DIR`, defaulting to `apps/web`. The build context and Dockerfile come from
-   that directory. For `apps/demo-web`, the build passes `NEXT_PUBLIC_API_BASE_URL=/api/v1` and
+   from `<ENV>_WEB_APP_DIR`, defaulting to `apps/frontend-sample`. The build context and Dockerfile come from
+   that directory. For `apps/frontend`, the build passes `NEXT_PUBLIC_API_BASE_URL=/api/v1` and
    `API_ORIGIN=${API_URL%/}`, using the existing `<ENV>_API_URL`; the other public build arguments
    and `BUILD_VERSION` keep their existing values. The image runs `next start` as `node` on port
    3000, with health path `/`. Its API origin is also stored in the image environment, so the web
@@ -82,7 +82,7 @@ and RUN-120B's any-city screens and smoke/axe checks pass. Switch staging first,
    mapping for `/api/v1/health/ready` before this smoke can pass and the switch is enabled.
 4. **Rollback:** unset the target variable (`gh variable delete STAGING_WEB_APP_DIR`, or
    `PRODUCTION_WEB_APP_DIR`) and repeat the web-only redeploy from the same commit/tag. This
-   rebuilds `apps/web` with its original API base URL and uses the unchanged service template.
+   rebuilds `apps/frontend-sample` with its original API base URL and uses the unchanged service template.
 
 ## 5. Database and Auth
 
@@ -219,9 +219,9 @@ gh variable set STAGING_GROQ_MODEL_ID --body 'openai/gpt-oss-20b'
 gh variable set PRODUCTION_GROQ_MODEL_ID --body 'openai/gpt-oss-20b'
 ```
 
-The production service template `infra/aws/services/api.production.json.tmpl` (IMP-801) has
+The production service template `infrastructure/aws/services/api.production.json.tmpl` (IMP-801) has
 plain `GROQ_MODEL_ID=${PRODUCTION_GROQ_MODEL_ID}` and secret
-`/group12/production/GROQ_API_KEY`, as in the staging template. For first-time staging setup, `infra/aws/env.sh` has
+`/group12/production/GROQ_API_KEY`, as in the staging template. For first-time staging setup, `infrastructure/aws/env.sh` has
 `STAGING_GROQ_MODEL_ID=`; old copies default to empty. Both workflow renderers and the setup
 renderer omit the optional secret reference when the model is empty, so an unset Groq configuration
 does not require an SSM parameter. Clear the model variable and redeploy to turn Groq off.
@@ -284,7 +284,7 @@ Any-city mode is OFF by default, and its routes answer 404 then. Turning it on f
 
 - The token `!any_city_mode` goes into the repository variable `STAGING_FEATURES_DISABLED`, comma-separated with any cut-list names already there.
 - That one variable reaches both sides:
-  - the API, as `FEATURES_DISABLED` (`infra/aws/services/api.staging.json.tmpl`);
+  - the API, as `FEATURES_DISABLED` (`infrastructure/aws/services/api.staging.json.tmpl`);
   - the web build argument `NEXT_PUBLIC_FEATURES_DISABLED` (`deploy-staging.yml`).
   Both must carry the token, so a redeploy rebuilds the web image.
 - An explicit `any_city_mode` in the list wins and keeps the mode OFF (A2 §3.1).
@@ -316,7 +316,7 @@ No new `NEXT_PUBLIC_*` name is added. The names and defaults are in `.env.exampl
 
 **Rollback.** Remove `!any_city_mode` from `STAGING_FEATURES_DISABLED` and deploy. The routes answer 404, the city search disappears, curated trips are unchanged, and no data is deleted. `LIVE_DATA_PROVIDER` can stay `LIVE`: it has no effect with the switch OFF.
 
-**Production.** The same names apply to the production service: `infra/aws/services/api.production.json.tmpl` and `web.production.json.tmpl` (IMP-801). Kirtan creates the production services; `infra/aws/06_services.sh` creates the staging ones only.
+**Production.** The same names apply to the production service: `infrastructure/aws/services/api.production.json.tmpl` and `web.production.json.tmpl` (IMP-801). Kirtan creates the production services; `infrastructure/aws/06_services.sh` creates the staging ones only.
 
 ## 11. Google sign-in provider (IMD-232)
 
@@ -345,7 +345,7 @@ Steps for the Supabase project owner (Kirtan):
 
 ## 12. Supabase auth settings (RUN-147)
 
-The production Supabase project uses these Authentication settings. demo-web checks the same rules in the browser (`apps/demo-web/lib/validation.ts`), so a traveller is not surprised by a server rejection. Change them only together with that file.
+The production Supabase project uses these Authentication settings. demo-web checks the same rules in the browser (`apps/frontend/lib/validation.ts`), so a traveller is not surprised by a server rejection. Change them only together with that file.
 
 Settings in the Supabase dashboard (Kirtan):
 

@@ -84,12 +84,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/frontend-sample/package-lock.json
       - uses: supabase/setup-cli@v3
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
@@ -116,14 +116,14 @@ jobs:
       - run: make seed
 
       - name: Start the API with MOCK
-        working-directory: apps/api
+        working-directory: apps/backend
         run: |
           nohup .venv/bin/uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/health
 
       # The server runs from a copy, so the provider-failure build below can reuse .next.
       - name: Build and start the web app
-        working-directory: apps/web
+        working-directory: apps/frontend-sample
         run: |
           npm run build
           # The standalone output leaves out .next/static and public.
@@ -171,7 +171,7 @@ jobs:
 
       - name: Run the floor journey with the nine cut-list switches disabled
         if: ${{ !cancelled() && !inputs.features_disabled }}
-        working-directory: apps/web
+        working-directory: apps/frontend-sample
         env:
           FEATURES_DISABLED: versions,trip_management,contingency,budget_alerts,wishlist,alternatives,regeneration,locks,meal_slots
           NEXT_PUBLIC_FEATURES_DISABLED: versions,trip_management,contingency,budget_alerts,wishlist,alternatives,regeneration,locks,meal_slots
@@ -188,7 +188,7 @@ jobs:
           cd "$RUNNER_TEMP/web-3002"
           PORT=3002 HOSTNAME=0.0.0.0 nohup node server.js > "$RUNNER_TEMP/web-3002.log" 2>&1 &
           web_pid=$!
-          cd "$GITHUB_WORKSPACE/apps/api"
+          cd "$GITHUB_WORKSPACE/apps/backend"
           nohup .venv/bin/uvicorn app.main:app --port 8002 > "$RUNNER_TEMP/api-8002.log" 2>&1 &
           api_pid=$!
           trap 'kill "$api_pid" "$web_pid"; wait "$api_pid" "$web_pid" || true' EXIT
@@ -201,7 +201,7 @@ jobs:
       # inlines NEXT_PUBLIC_* at build time, so it is its own build, served from its own copy.
       - name: Build and start the provider-failure web app on 3001
         if: ${{ !cancelled() && !inputs.features_disabled }}
-        working-directory: apps/web
+        working-directory: apps/frontend-sample
         env:
           NEXT_PUBLIC_API_BASE_URL: http://localhost:8001/api/v1
         run: |
@@ -226,7 +226,7 @@ jobs:
           BASE_URL: http://localhost:3000
           PLAYWRIGHT_HTML_REPORT: playwright-report/provider-failure-timeout
         run: |
-          cd apps/api
+          cd apps/backend
           nohup .venv/bin/uvicorn app.main:app --port 8001 > "$RUNNER_TEMP/api-8001-timeout.log" 2>&1 &
           api_pid=$!
           cd "$GITHUB_WORKSPACE"
@@ -243,7 +243,7 @@ jobs:
           BASE_URL: http://localhost:3000
           PLAYWRIGHT_HTML_REPORT: playwright-report/provider-failure-quota
         run: |
-          cd apps/api
+          cd apps/backend
           nohup .venv/bin/uvicorn app.main:app --port 8001 > "$RUNNER_TEMP/api-8001-quota.log" 2>&1 &
           api_pid=$!
           cd "$GITHUB_WORKSPACE"
@@ -258,7 +258,7 @@ jobs:
         with:
           name: playwright-report
           path: |
-            apps/web/playwright-report/
+            apps/frontend-sample/playwright-report/
             ${{ runner.temp }}/api.log
             ${{ runner.temp }}/web.log
             ${{ runner.temp }}/api-8001-*.log
@@ -289,12 +289,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/frontend-sample/package-lock.json
       - uses: supabase/setup-cli@v3
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
@@ -321,13 +321,13 @@ jobs:
       - run: make seed
 
       - name: Start the API with MOCK and the switch ON
-        working-directory: apps/api
+        working-directory: apps/backend
         run: |
           nohup .venv/bin/uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api-live.log" 2>&1 &
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/health
 
       - name: Build and start the web app with the switch ON
-        working-directory: apps/web
+        working-directory: apps/frontend-sample
         run: |
           npm run build
           cp -r .next/static .next/standalone/.next/static
@@ -348,7 +348,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: live-city-screenshots
-          path: apps/web/test-results/live-city-screens/
+          path: apps/frontend-sample/test-results/live-city-screens/
           retention-days: 14
 
       - name: Upload the Playwright report and the server logs
@@ -357,12 +357,12 @@ jobs:
         with:
           name: playwright-report-live
           path: |
-            apps/web/playwright-report/
+            apps/frontend-sample/playwright-report/
             ${{ runner.temp }}/api-live.log
             ${{ runner.temp }}/web-live.log
           retention-days: 14
 
-  # IMD-225: the demo-web front-end's smoke specs (apps/demo-web/e2e) with axe, against the same
+  # IMD-225: the demo-web front-end's smoke specs (apps/frontend/e2e) with axe, against the same
   # local stack and MOCK API. The switch is ON with the fake live-data providers, so the any-city
   # spec runs too; the curated journey is the same with the switch ON. demo-web's browser calls
   # same-origin /api/v1, which `next start` proxies to API_ORIGIN (next.config.ts). The jobs above
@@ -384,20 +384,20 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: |
-            apps/web/package-lock.json
-            apps/demo-web/package-lock.json
+            apps/frontend-sample/package-lock.json
+            apps/frontend/package-lock.json
       - uses: supabase/setup-cli@v3
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
       - run: make setup
-      - run: npm ci --prefix apps/demo-web
-      - working-directory: apps/demo-web
+      - run: npm ci --prefix apps/frontend
+      - working-directory: apps/frontend
         run: npx playwright install --with-deps chromium
 
       # supabase start prints the keys, before they can be masked.
@@ -421,20 +421,20 @@ jobs:
       - run: make seed
 
       - name: Start the API with MOCK and the switch ON
-        working-directory: apps/api
+        working-directory: apps/backend
         run: |
           nohup .venv/bin/uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api-demo-web.log" 2>&1 &
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/health
 
       - name: Build and start demo-web
-        working-directory: apps/demo-web
+        working-directory: apps/frontend
         run: |
           npm run build
           PORT=3000 nohup npm run start > "$RUNNER_TEMP/demo-web.log" 2>&1 &
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:3000/
 
       - name: Run the demo-web smoke, any-city and axe specs
-        working-directory: apps/demo-web
+        working-directory: apps/frontend
         env:
           BASE_URL: http://localhost:3000
         run: npx playwright test
@@ -445,7 +445,7 @@ jobs:
         with:
           name: playwright-report-demo-web
           path: |
-            apps/demo-web/playwright-report/
+            apps/frontend/playwright-report/
             ${{ runner.temp }}/api-demo-web.log
             ${{ runner.temp }}/demo-web.log
           retention-days: 14
@@ -464,9 +464,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
-      - run: npm ci --prefix apps/web
-      - working-directory: apps/web
+          cache-dependency-path: apps/frontend-sample/package-lock.json
+      - run: npm ci --prefix apps/frontend-sample
+      - working-directory: apps/frontend-sample
         run: npx playwright install --with-deps chromium
 
       # No report upload here: a Playwright trace records typed values, the account password too.

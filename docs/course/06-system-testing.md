@@ -22,14 +22,14 @@ observable behavior; expected responses do not depend on inspecting an internal 
 | `any-city`: any-city API and unit subsets | `90 passed, 621 deselected, 1 warning in 123.14s (0:02:03)`; `71 passed, 2082 deselected, 1 warning in 4.11s` |
 | CI `demo-web`: unit tests of the final frontend | `Test Files  17 passed (17)`; `Tests  270 passed (270)` |
 | E2E `demo-web`: final frontend smoke and any-city with axe | `9 passed (47.5s)` |
-| E2E `e2e`: reference `apps/web` journeys | journey `4 passed (52.4s)`; map `8 passed (25.2s)`; itinerary-edit `8 passed (1.1m)`; auth to keyboard group `12 passed (33.4s)`, `9 skipped` (cut extensions); floor journey `1 passed (18.4s)`; provider timeout and quota `1 passed (8.2s)` and `1 passed (8.7s)`, `1 skipped` each |
+| E2E `e2e`: reference `apps/frontend-sample` journeys | journey `4 passed (52.4s)`; map `8 passed (25.2s)`; itinerary-edit `8 passed (1.1m)`; auth to keyboard group `12 passed (33.4s)`, `9 skipped` (cut extensions); floor journey `1 passed (18.4s)`; provider timeout and quota `1 passed (8.2s)` and `1 passed (8.7s)`, `1 skipped` each |
 | E2E `live`: any-city journey with FAKE live data | `4 passed (20.3s)` |
 
 The coverage workflow on the same commit ([Course reports 47054967151](https://github.com/het-lathiya/Group12/actions/runs/47054967151)) ran the API suites again: `711 passed`, `91 passed, 14 skipped`, `2151 passed, 2 deselected`, `126 passed, 2 deselected` ([05-unit-testing.md](05-unit-testing.md)).
 
 ### Black-box smoke test on production
 
-`apps/api/tests/smoke` was run against the production API with `--base-url` set to the production API and `--web-origin` set to the production web origin, on 3 December 2026:
+`apps/backend/tests/smoke` was run against the production API with `--base-url` set to the production API and `--web-origin` set to the production web origin, on 3 December 2026:
 
 ```text
 5 passed in 0.79s
@@ -51,19 +51,19 @@ No staging acceptance run was recorded after 29 November 2026, so ACC-01 to ACC-
 | --- | --- |
 | `unit`: `make test-unit` | `2153 passed, 1 warning in 23.90s` |
 | `unit`: `make test-contract` | `126 passed, 2 deselected, 1 warning in 21.53s` |
-| `unit`: `make test-web` (reference `apps/web`) | `Test Files  51 passed (51)`; `Tests  376 passed (376)` |
+| `unit`: `make test-web` (reference `apps/frontend-sample`) | `Test Files  51 passed (51)`; `Tests  376 passed (376)` |
 | `api`: `make test-api` | `711 passed, 1 warning in 470.32s (0:07:50)` |
 | `api`: `make test-authz` | `91 passed, 14 skipped, 1 warning in 56.17s` |
 | CI `demo-web`: unit tests of the final frontend | `Test Files  14 passed (14)`; `Tests  235 passed (235)` |
 | E2E `demo-web`: final frontend smoke and any-city with axe | `6 passed (32.2s)` |
-| E2E `e2e`: reference `apps/web` journeys | journey `4 passed (41.7s)`; map `8 passed (22.0s)`; itinerary-edit `8 passed (51.8s)`; auth to keyboard group `12 passed (25.2s)`, `9 skipped` (cut extensions); floor journey `1 passed (14.9s)`; provider failure, timeout and quota `1 passed (7.0s)` and `1 passed (7.7s)`, `1 skipped` each |
+| E2E `e2e`: reference `apps/frontend-sample` journeys | journey `4 passed (41.7s)`; map `8 passed (22.0s)`; itinerary-edit `8 passed (51.8s)`; auth to keyboard group `12 passed (25.2s)`, `9 skipped` (cut extensions); floor journey `1 passed (14.9s)`; provider failure, timeout and quota `1 passed (7.0s)` and `1 passed (7.7s)`, `1 skipped` each |
 | E2E `live`: any-city journey with FAKE live data | `4 passed (19.5s)` |
 
 ### Live system test on real keys (RUN-129, RUN-132)
 
 [live-final-2026-12-01.md](../test-reports/live-final-2026-12-01.md) is the latest system test with real providers: Gemini, Groq, ORS, Nominatim, Overpass and MediaWiki.
 
-- RUN-129 ran on 1 December 2026 at `accebf3`. It used the API with GEMINI, prompt v5 and LIVE data, and `apps/demo-web` as a production build.
+- RUN-129 ran on 1 December 2026 at `accebf3`. It used the API with GEMINI, prompt v5 and LIVE data, and `apps/frontend` as a production build.
 - RUN-132 re-checked the fixes at `c9131cc`.
 - The setup was local, on one workstation. These are system tests, not staging acceptance.
 
@@ -127,9 +127,9 @@ user and active Sampleton destination are preconditions unless a row says otherw
 | RUN-147 / sign-up | Sign-up with Confirm email on; Resend pressed; sign-in before confirming ("Email not confirmed"); "Error sending confirmation email"; an address that already has an account | Check-your-email screen with a resend button that calls `auth.resend` (type `signup`) and is disabled for 60 s after each send; "Confirm your email first — check your inbox and Spam." with the same button; "We couldn't send the confirmation email right now. Try again in a minute."; the existing account gets the same answer as a new one | demo-web `tests/unit/auth-validation.test.tsx` |
 
 The valid-day, invalid-budget and pace input values are read from source with
-`sed -n '1,180p' apps/api/tests/unit/trips/test_trip_validation.py`,
-`sed -n '1,100p' apps/api/tests/unit/generation/test_pace.py` and
-`sed -n '325,357p' apps/api/tests/api/test_preferences.py`.
+`sed -n '1,180p' apps/backend/tests/unit/trips/test_trip_validation.py`,
+`sed -n '1,100p' apps/backend/tests/unit/generation/test_pace.py` and
+`sed -n '325,357p' apps/backend/tests/api/test_preferences.py`.
 Trip dates, budget and day count are exercised both at unit and HTTP level; pace also reaches
 the browser's preference wizard. The table does not invent a TC ID for a new course example.
 

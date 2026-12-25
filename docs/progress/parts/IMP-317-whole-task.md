@@ -12,12 +12,12 @@
 
 ## Changed files
 
-- `apps/web/components/itinerary/ItemSources.tsx` (created): the disclosure and its list.
-- `apps/web/components/itinerary/ItineraryItemCard.tsx`: renders `ItemSources` under the note when `note_origin` is `ai`. The AiBadge stays.
-- `apps/web/tests/unit/itinerary/ItemSources.test.tsx` (created): TC-457 and the placement on the card.
-- `apps/web/tests/axe.ts` (created): the axe helper, for any component test.
-- `apps/web/package.json`, `apps/web/package-lock.json`: the dependency below.
-- `docs/progress/parts/IMP-317-screens/`: `item-sources-375.png`, `item-sources-1280.png`.
+- `apps/frontend-sample/components/itinerary/ItemSources.tsx` (created): the disclosure and its list.
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx`: renders `ItemSources` under the note when `note_origin` is `ai`. The AiBadge stays.
+- `apps/frontend-sample/tests/unit/itinerary/ItemSources.test.tsx` (created): TC-457 and the placement on the card.
+- `apps/frontend-sample/tests/axe.ts` (created): the axe helper, for any component test.
+- `apps/frontend-sample/package.json`, `apps/frontend-sample/package-lock.json`: the dependency below.
+- `docs/progress/parts/imp-317-screens/`: `item-sources-375.png`, `item-sources-1280.png`.
 
 ## Dependency added
 
@@ -48,7 +48,7 @@ The bar across `item-sources-375.png` is the fixed bottom navigation, caught by 
 | `make test-web` | `Test Files  18 passed (18)`, `Tests  119 passed (119)` |
 | `make lint` | `All checks passed!`, `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 105 source files`; `tsc --noEmit` clean |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make e2e ARGS='journey'` (steps of `.github/workflows/e2e.yml`, `BASE_URL=http://localhost:3000`) | `4 passed (7.4s)` |
 | `make check` (`make db-up`, `TEST_DATABASE_URL` on the compose database) | exit 0: unit `755 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `326 passed, 1 warning`; authz `31 passed`; web `Tests  119 passed (119)` |
 
@@ -67,7 +67,7 @@ None.
 
 ## Proposed decisions
 
-- **PD-IMP-317-1 (Files list).** The card leaves out `apps/web/tests/axe.ts`, `package.json` and `package-lock.json`, which the run prompt asks for. Proposed: add them.
+- **PD-IMP-317-1 (Files list).** The card leaves out `apps/frontend-sample/tests/axe.ts`, `package.json` and `package-lock.json`, which the run prompt asks for. Proposed: add them.
 - **PD-IMP-317-2 (retrieval date has no year).** `formatDayDate` gives "Sat 31 Oct" (guide §17). For a retrieval date, which is in the past and may be from another year, a year would be clearer. Proposed: decide whether sources show "31 Oct 2026". It is a small change in `lib/format.ts`.
 
 ## Open issues

@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/app/ai/providers/mock.py` (created, steps 1 to 4): `MockProvider`, with name `MOCK`, model `mock-v1` and adapter version `mock-1`.
+- `apps/backend/app/ai/providers/mock.py` (created, steps 1 to 4): `MockProvider`, with name `MOCK`, model `mock-v1` and adapter version `mock-1`.
   - **Plan built from the gr-1 request only:**
     - Candidates are the `shortlist`, in its given order. They go over the requested days: `trip.num_days`, or the one day of a `day` scope.
     - Each day holds at most `limits.max_items_per_day` items (the pace item limit), and the first days fill first. Candidates that do not fit are left out.
@@ -33,12 +33,12 @@
     - `health_check` returns `ok`. `modify_itinerary` raises `ProviderBadRequest` (R2).
     - A `TYPE_CHECKING` conformance function makes `make typecheck` fail if the mock stops matching `ModelProvider`.
   - **Imports:** nothing from `trips/`, `generation/` or `places/`, and no httpx or `google.genai`. `.importlinter` already protects `app.*.providers.mock`, so only `app.ai.factory` (IMP-208) may import it.
-- `apps/api/tests/contract/test_provider_contract.py` (modified, step 5):
+- `apps/backend/tests/contract/test_provider_contract.py` (modified, step 5):
   - Registers the `mock` adapter: `MockProvider("ok", app_env="test")`, and `raise_error=` for the failing build. The double stays registered.
   - Adds `test_tc_162_generate_itinerary_makes_no_network_call`, run for every adapter, which patches `socket.connect`, `connect_ex` and `getaddrinfo` to raise.
   - Adds `test_tc_163_mock_failure_scenarios_raise_the_shared_error` for the four failure scenarios.
   - The docstring now says the MOCK adapter is registered. No existing test was changed.
-- `apps/api/tests/unit/ai/test_mock_provider.py` (created, 32 tests):
+- `apps/backend/tests/unit/ai/test_mock_provider.py` (created, 32 tests):
   - Determinism (TC-033).
   - io-1 model and committed `contracts/ai/io-1.schema.json` validity (TC-036), using a small in-test checker for the keywords that schema uses. jsonschema is not installed, and no dependency was added; a test shows the checker rejects an invalid output.
   - Candidate order and the timing rule, the pace item limit and day count, day scope, slot types and SAMPLE text, null usage, latency and finish reason, health and metadata.

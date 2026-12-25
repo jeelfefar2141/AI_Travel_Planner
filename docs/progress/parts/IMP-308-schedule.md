@@ -11,10 +11,10 @@
 
 ## Changed files
 
-- `apps/api/app/generation/schedule.py` (created): `recalculate(days, places, routing, pace, *, mode)`.
-- `apps/api/app/generation/pipeline.py`: step 9 `recalculate` calls it in its own transaction, before the save.
-- `apps/api/app/itinerary/schemas.py`, `repository.py`, `service.py`: `PlannedDay` and `PlannedItem`, which the save stores, travel columns included. The `snap-1` snapshot still leaves travel out (§5.2).
-- `apps/api/app/schemas/ai.py`: `ShortlistPlace.id`, a property, so the exported gr-1 schema is unchanged.
+- `apps/backend/app/generation/schedule.py` (created): `recalculate(days, places, routing, pace, *, mode)`.
+- `apps/backend/app/generation/pipeline.py`: step 9 `recalculate` calls it in its own transaction, before the save.
+- `apps/backend/app/itinerary/schemas.py`, `repository.py`, `service.py`: `PlannedDay` and `PlannedItem`, which the save stores, travel columns included. The `snap-1` snapshot still leaves travel out (§5.2).
+- `apps/backend/app/schemas/ai.py`: `ShortlistPlace.id`, a property, so the exported gr-1 schema is unchanged.
 - Tests: `tests/unit/generation/test_schedule.py` (created); `tests/api/test_generations.py`, `test_itinerary.py`, `tests/unit/generation/test_pipeline.py`, `tests/unit/validation/test_injection_cases.py`, `test_output_check.py`, `tests/fixtures/pipeline.py` (the save now takes the planned days).
 
 ## Commands and results
@@ -24,7 +24,7 @@
 | `make test-unit ARGS='-k schedule'` | `8 passed, 699 deselected, 1 warning` |
 | `make test-unit` | `707 passed, 1 warning` |
 | `make test-api` (`TEST_DATABASE_URL` on `pgvector/pgvector:pg16`) | `311 passed, 1 warning` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` (the two commits of this run in the tree, `TEST_DATABASE_URL` on `pgvector/pgvector:pg16`) | exit 0: unit `707 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `311 passed, 1 warning`; authz `29 passed`; web `Tests  88 passed (88)` |
 | `make e2e ARGS='journey'` (steps of `.github/workflows/e2e.yml`; web on port 3100 because another server held 3000) | `4 passed (10.4s)` |
 

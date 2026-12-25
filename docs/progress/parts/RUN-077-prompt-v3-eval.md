@@ -9,9 +9,9 @@
 
 ## Changed files
 
-- `eval/results/20261115T194621Z-mock/run.json` (created by the tool, unchanged): run with Settings default (`PROMPT_TEMPLATE_VERSION` unset, v2).
-- `eval/results/20261115T194622Z-mock/run.json` (created by the tool, unchanged): run with `PROMPT_TEMPLATE_VERSION=v3`.
-- `eval/reports/RUN-077-prompt-v3-mock.md` (created): the tool writes no report for the generation suite, so the report is written in the style of `baseline-1.md`.
+- `evaluation/results/20261115T194621Z-mock/run.json` (created by the tool, unchanged): run with Settings default (`PROMPT_TEMPLATE_VERSION` unset, v2).
+- `evaluation/results/20261115T194622Z-mock/run.json` (created by the tool, unchanged): run with `PROMPT_TEMPLATE_VERSION=v3`.
+- `evaluation/reports/RUN-077-prompt-v3-mock.md` (created): the tool writes no report for the generation suite, so the report is written in the style of `baseline-1.md`.
 - `docs/progress/parts/RUN-077-prompt-v3-eval.md` (this record).
 
 As for every earlier run, only `run.json` is committed; the tool's `scores.json` and `raw/` were read for the counts below and then removed (MOCK output is deterministic and the two runs' raw outputs were byte-identical). Between the two runs the first run's folder was moved out of the working tree so that the second run also started from an empty `git status --porcelain`, then moved back unchanged.
@@ -21,15 +21,15 @@ As for every earlier run, only `run.json` is committed; the tool's `scores.json`
 Run from the worktree root at BASE 0e15ae7, MOCK provider only, no Gemini call.
 
 - `git status --porcelain` → empty before each run
-- `make eval PROVIDER=MOCK DATASET=trips/v1` → `evaluation 20261115T194621Z-mock: 45 attempts, written to /home/hetlathiya/wt-e/eval/results/20261115T194621Z-mock`
-- `PROMPT_TEMPLATE_VERSION=v3 make eval PROVIDER=MOCK DATASET=trips/v1` → `evaluation 20261115T194622Z-mock: 45 attempts, written to /home/hetlathiya/wt-e/eval/results/20261115T194622Z-mock`
-- `cd apps/api && .venv/bin/python -m pytest tests/unit tests/contract -q` → `1276 passed, 2 skipped, 1 warning in 38.46s` (no code changed; baseline at BASE)
+- `make eval PROVIDER=MOCK DATASET=trips/v1` → `evaluation 20261115T194621Z-mock: 45 attempts, written to /home/hetlathiya/wt-e/evaluation/results/20261115T194621Z-mock`
+- `PROMPT_TEMPLATE_VERSION=v3 make eval PROVIDER=MOCK DATASET=trips/v1` → `evaluation 20261115T194622Z-mock: 45 attempts, written to /home/hetlathiya/wt-e/evaluation/results/20261115T194622Z-mock`
+- `cd apps/backend && .venv/bin/python -m pytest tests/unit tests/contract -q` → `1276 passed, 2 skipped, 1 warning in 38.46s` (no code changed; baseline at BASE)
 
 Not run: `make openapi-check` (nothing activated, no API or schema change); `make test-api` (no code change); any Gemini evaluation.
 
 ## Results
 
-Both records: `prompt_version` **v1**, `input_schema_version` gr-1, `output_schema_version` io-1, `git_commit` 0e15ae75…, metrics v2. Counts identical in both: schema_valid 45/45, place_ids_valid 45/45, usable 45/45, no_duplicate_places 45/45 (duplicate-place items 0), avg daily travel 120.8 min, 0 failures; "AI-written" in 0 of 558 notes and assumptions. Details in `eval/reports/RUN-077-prompt-v3-mock.md`.
+Both records: `prompt_version` **v1**, `input_schema_version` gr-1, `output_schema_version` io-1, `git_commit` 0e15ae75…, metrics v2. Counts identical in both: schema_valid 45/45, place_ids_valid 45/45, usable 45/45, no_duplicate_places 45/45 (duplicate-place items 0), avg daily travel 120.8 min, 0 failures; "AI-written" in 0 of 558 notes and assumptions. Details in `evaluation/reports/RUN-077-prompt-v3-mock.md`.
 
 The generation suite sends the frozen requests of `trips/v1`, which all name `prompt_version: "v1"`; the record and the adapters use the version in the request. `PROMPT_TEMPLATE_VERSION` only sets the default of `registry.load` (start-up check and generation pipeline), so the override had no effect. MOCK also ignores the prompt text, so equal metrics would be expected even with v3.
 

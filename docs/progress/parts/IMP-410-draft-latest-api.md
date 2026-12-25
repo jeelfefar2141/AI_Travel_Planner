@@ -22,12 +22,12 @@
 
 ## Changed files
 
-- `apps/api/app/trips/service.py`: adds `update_trip` (API-11). The API-07 field rules move into `_validate` and are shared by API-07 and API-11.
-- `apps/api/app/trips/repository.py`: adds `update_trip` (one UPDATE on a trip already read with `get_owned`).
-- `apps/api/app/trips/router.py`: API-11 now calls the service instead of answering 501.
-- `apps/api/tests/api/test_trips.py`: TC-085, TC-086, plus tests for ready-on-preferences, 422 field rules, 404 for another user and 409 for archived trips.
-- `apps/api/tests/api/test_itinerary.py`: the existing API-09 tests are renamed to carry TC-087 and TC-088.
-- `apps/api/tests/authz/route_matrix.py`: API-11 is listed as `foreign`.
+- `apps/backend/app/trips/service.py`: adds `update_trip` (API-11). The API-07 field rules move into `_validate` and are shared by API-07 and API-11.
+- `apps/backend/app/trips/repository.py`: adds `update_trip` (one UPDATE on a trip already read with `get_owned`).
+- `apps/backend/app/trips/router.py`: API-11 now calls the service instead of answering 501.
+- `apps/backend/tests/api/test_trips.py`: TC-085, TC-086, plus tests for ready-on-preferences, 422 field rules, 404 for another user and 409 for archived trips.
+- `apps/backend/tests/api/test_itinerary.py`: the existing API-09 tests are renamed to carry TC-087 and TC-088.
+- `apps/backend/tests/authorization/route_matrix.py`: API-11 is listed as `foreign`.
 - `docs/progress/parts/IMP-410-draft-latest-api.md`: this record.
 
 ## Behaviour
@@ -46,8 +46,8 @@
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test-unit` | `872 passed, 1 warning in 21.68s` |
 | `make test-web` | `Tests  119 passed (119)` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` (API-11 was already declared with its final shape) |
-| `.venv/bin/pytest tests/authz/test_route_inventory.py` | `7 passed, 1 error`: the error is the one case that needs PostgreSQL |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` (API-11 was already declared with its final shape) |
+| `.venv/bin/pytest tests/authorization/test_route_inventory.py` | `7 passed, 1 error`: the error is the one case that needs PostgreSQL |
 
 Not run: `make test-api ARGS='-k draft'`, `make test-api ARGS='-k latest'` and `make test-authz`. This machine has no Docker and no PostgreSQL, so these rely on the CI `api` job.
 

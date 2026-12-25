@@ -11,8 +11,8 @@
 
 ## Changed files
 
-- `apps/web/components/itinerary/ItineraryItemCard.tsx`: the AiBadge now comes before the item note (the run's design: after the day theme, before the item note), so the label is read first. It still shows only when `note_origin` is `ai`. The badge itself (`components/labels/AiBadge.tsx`, IMP-309) already matched the design: the "AI-written" text, a decorative 12 px `Sparkles` icon, the `ai` soft token pair (`bg-ai-soft`, `text-ai`), never colour alone. The day theme badge in `DayColumn.tsx` already follows the theme and is unchanged. SourceBadge stays on hours and price, unchanged.
-- `apps/web/tests/unit/labels/AiBadge.test.tsx` (created): the badge's text and hidden icon; it comes first on an AI-written note; it is distinct from the price's SourceBadge on the same card; no badge on a rule-based or sample item (`note_origin none`, no note) or on a traveller's note; a theme badge for `theme_origin ai` and none for a template theme.
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx`: the AiBadge now comes before the item note (the run's design: after the day theme, before the item note), so the label is read first. It still shows only when `note_origin` is `ai`. The badge itself (`components/labels/AiBadge.tsx`, IMP-309) already matched the design: the "AI-written" text, a decorative 12 px `Sparkles` icon, the `ai` soft token pair (`bg-ai-soft`, `text-ai`), never colour alone. The day theme badge in `DayColumn.tsx` already follows the theme and is unchanged. SourceBadge stays on hours and price, unchanged.
+- `apps/frontend-sample/tests/unit/labels/AiBadge.test.tsx` (created): the badge's text and hidden icon; it comes first on an AI-written note; it is distinct from the price's SourceBadge on the same card; no badge on a rule-based or sample item (`note_origin none`, no note) or on a traveller's note; a theme badge for `theme_origin ai` and none for a template theme.
 
 ## Commands and results
 
@@ -24,7 +24,7 @@
 | `make typecheck` | `Success: no issues found in 112 source files` |
 | `make test-unit` | `985 passed, 1 warning` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
 ## Acceptance criteria
 

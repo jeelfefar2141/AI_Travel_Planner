@@ -12,8 +12,8 @@
 
 ## Changed files
 
-- `apps/web/e2e/fixtures/users.ts`: `stagingAccount()` reads the pre-created staging account from `E2E_STAGING_EMAIL` and `E2E_STAGING_PASSWORD` (null when neither is set, an error when only one is). The service-role admin client is now built on first use, so a staging run, which creates no user, needs no service-role key.
-- `apps/web/e2e/fixtures/trips.ts` (created): `TestTrips` takes the API base and bearer token from a request the signed-in page sent, then deletes every trip of the account through the API (API-08 with `include_archived=true`, API-12 per trip), never by database access. The `trips` fixture deletes the staging account's trips after the run. A local account is removed by the `users` fixture, and its trips go with it (`on delete cascade` from `auth.users` through `profiles`). The token stays in memory and is never printed.
+- `apps/frontend-sample/e2e/fixtures/users.ts`: `stagingAccount()` reads the pre-created staging account from `E2E_STAGING_EMAIL` and `E2E_STAGING_PASSWORD` (null when neither is set, an error when only one is). The service-role admin client is now built on first use, so a staging run, which creates no user, needs no service-role key.
+- `apps/frontend-sample/e2e/fixtures/trips.ts` (created): `TestTrips` takes the API base and bearer token from a request the signed-in page sent, then deletes every trip of the account through the API (API-08 with `include_archived=true`, API-12 per trip), never by database access. The `trips` fixture deletes the staging account's trips after the run. A local account is removed by the `users` fixture, and its trips go with it (`on delete cascade` from `auth.users` through `profiles`). The token stays in memory and is never printed.
 - `docs/test-reports/journey-sprint4.md` (created): the three sections, the CI result filled in, both staging sections "not run yet — staging window, IMD-137".
 - `docs/secrets.md`: a row for the new CI secrets `E2E_STAGING_EMAIL` and `E2E_STAGING_PASSWORD` (Kirtan creates the account and both secrets).
 - `docs/progress/parts/IMP-414-journey-fixtures-report.md`: this record.

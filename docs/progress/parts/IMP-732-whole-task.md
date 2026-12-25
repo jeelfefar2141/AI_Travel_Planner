@@ -9,11 +9,11 @@
 
 ## Changed files
 
-- `eval/datasets/trips/live-v1/cases.jsonl` (created): 8 gr-1 cases for "Liveton (SAMPLE)". They were built from the fake OSM elements through `normalise`, the places service's live column mapping and `request_builder.shortlist_place`. Every price and every opening time is unknown, and the names are OSM-like SAMPLE names (two hostile names in `trips-live-v1-008`).
-- `eval/datasets/trips/live-v1/schema.json` (created): a copy of `trips/schema.json` with the id pattern `trips-live-v1-NNN`, version `live-v1` and the live categories. `trips/schema.json` is hashed in the trips/v1 manifest, so it is not edited.
-- `eval/datasets/trips/live-v1/manifest.json` (created): counts, file hashes and `set_sha256`.
-- `eval/results/20261123T171053Z-mock/`, `…-rule_based/` and `20261123T171127Z-mock/`: the `run.json` and `scores.json` of the three runs.
-- `eval/reports/live-v1-2026-11-23.md` (created).
+- `evaluation/datasets/trips/live-v1/cases.jsonl` (created): 8 gr-1 cases for "Liveton (SAMPLE)". They were built from the fake OSM elements through `normalise`, the places service's live column mapping and `request_builder.shortlist_place`. Every price and every opening time is unknown, and the names are OSM-like SAMPLE names (two hostile names in `trips-live-v1-008`).
+- `evaluation/datasets/trips/live-v1/schema.json` (created): a copy of `trips/schema.json` with the id pattern `trips-live-v1-NNN`, version `live-v1` and the live categories. `trips/schema.json` is hashed in the trips/v1 manifest, so it is not edited.
+- `evaluation/datasets/trips/live-v1/manifest.json` (created): counts, file hashes and `set_sha256`.
+- `evaluation/results/20261123T171053Z-mock/`, `…-rule_based/` and `20261123T171127Z-mock/`: the `run.json` and `scores.json` of the three runs.
+- `evaluation/reports/live-v1-2026-11-23.md` (created).
 - `.github/workflows/ci.yml`: one step, "Live-city evaluation run (MOCK, trips/live-v1)", added at the end of P3's `any-city` job. The existing jobs are unchanged.
 
 `trips/v1` is not edited.
@@ -22,13 +22,13 @@
 
 | Command | Result line |
 | --- | --- |
-| `make eval PROVIDER=MOCK DATASET=trips/live-v1` | evaluation 20261123T171053Z-mock: 24 attempts, written to /Users/nidhi/Group12/eval/results/20261123T171053Z-mock |
-| `make eval PROVIDER=RULE_BASED DATASET=trips/live-v1` | evaluation 20261123T171053Z-rule_based: 24 attempts, written to /Users/nidhi/Group12/eval/results/20261123T171053Z-rule_based |
-| `make eval DATASET=trips/v1 PROVIDER=MOCK` | evaluation 20261123T171127Z-mock: 45 attempts, written to /Users/nidhi/Group12/eval/results/20261123T171127Z-mock |
+| `make eval PROVIDER=MOCK DATASET=trips/live-v1` | evaluation 20261123T171053Z-mock: 24 attempts, written to /Users/nidhi/Group12/evaluation/results/20261123T171053Z-mock |
+| `make eval PROVIDER=RULE_BASED DATASET=trips/live-v1` | evaluation 20261123T171053Z-rule_based: 24 attempts, written to /Users/nidhi/Group12/evaluation/results/20261123T171053Z-rule_based |
+| `make eval DATASET=trips/v1 PROVIDER=MOCK` | evaluation 20261123T171127Z-mock: 45 attempts, written to /Users/nidhi/Group12/evaluation/results/20261123T171127Z-mock |
 
 ## Acceptance
 
-- **The report is committed with its run metadata, and every number comes from `eval/results/` or `eval/reports/`: verified.** Each table row names its file.
+- **The report is committed with its run metadata, and every number comes from `evaluation/results/` or `evaluation/reports/`: verified.** Each table row names its file.
 - **Validity, the hallucinated-place rate, the unknown-price share and latency: verified.** All attempts were valid and usable, with 0 invalid ids, 100 % unknown-price items, and in-process latency.
 - **Citation coverage: not verified.** It is not measurable in the gr-1 generation suite (no passages); the report states this.
 - **Comparison with trips/v1: built** (MOCK on the same commit).

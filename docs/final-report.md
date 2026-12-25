@@ -9,7 +9,7 @@
 | Version | 0.2, draft of 25 November 2026 |
 | Repository state described | `main` at `4fe514c` (the SG-7 release-candidate commit), 22 November 2026; statements marked `5fa8e6d` describe `main` on 25 November 2026 |
 | Claims check | [final-report-claims-check.md](final-report-claims-check.md): every numeric claim in this report with the run record, test report, CI run or repository file it comes from (TC-397) |
-| Built from | the document set of IMP-707 ([srs.md](srs.md), [architecture.md](architecture.md), [api.md](api.md), [test-plan.md](test-plan.md), [guides/](guides/README.md)), the gate records ([progress/gates.md](progress/gates.md)), [progress/deferred.md](progress/deferred.md), the test reports ([test-reports/](test-reports/README.md)), the evaluation reports ([../eval/reports/](../eval/reports/README.md)), [stage2/](stage2/README.md) and the decision register |
+| Built from | the document set of IMP-707 ([srs.md](srs.md), [architecture.md](architecture.md), [api.md](api.md), [test-plan.md](test-plan.md), [guides/](guides/README.md)), the gate records ([progress/gates.md](progress/gates.md)), [progress/deferred.md](progress/deferred.md), the test reports ([test-reports/](test-reports/README.md)), the evaluation reports ([../evaluation/reports/](../evaluation/reports/README.md)), [stage-2/](stage-2/README.md) and the decision register |
 
 **How to read this draft.** It states only what the repository records. Every number has a row in the claims check; a number without a record was left out. Staging results and every human activity (usability sessions, interviews, device and screen-reader sessions, rehearsal timings) are written as "pending" with an owner; none is reported as done. Where this report and the specification (v1.3 with Amendment A1) differ, the specification wins.
 
@@ -67,20 +67,20 @@ The MVP release (specification §1.2) with the catalogue item C-13 "Retrieval-au
 
 | Data set | Where | What the records show | Source |
 | --- | --- | --- | --- |
-| SAMPLE destination "Sampleton" | `data/fixtures/sampleton/` | **30** synthetic places and synthetic guides; allowed only in local and test (the seed refuses it elsewhere) | [final-baseline.md](../eval/reports/final-baseline.md) (retrieval database); `data/fixtures/sampleton/guides/` |
-| Demo destination Ahmedabad | `data/places/ahmedabad/` | **103** places loaded, meeting the seed's minimum of usable places, with sources, licences and opening hours | [final-baseline.md](../eval/reports/final-baseline.md) (count); [quality report](../data/places/ahmedabad/quality_report.md) (minimum met) |
+| SAMPLE destination "Sampleton" | `data/fixtures/sampleton/` | **30** synthetic places and synthetic guides; allowed only in local and test (the seed refuses it elsewhere) | [final-baseline.md](../evaluation/reports/final-baseline.md) (retrieval database); `data/fixtures/sampleton/guides/` |
+| Demo destination Ahmedabad | `data/places/ahmedabad/` | **103** places loaded, meeting the seed's minimum of usable places, with sources, licences and opening hours | [final-baseline.md](../evaluation/reports/final-baseline.md) (count); [quality report](../data/places/ahmedabad/quality_report.md) (minimum met) |
 | Ahmedabad guides (RAG corpus) | `data/guides/ahmedabad/` | Member-written guides, each checked statement by statement against its source by a reviewer (Malhar, 6 November 2026); licences from Creative Commons (CC BY-SA) sources, a U.S. government source and facts-only summaries | [guide quality report](../data/guides/ahmedabad/quality_report.md) |
 | Further demo destination | — | Not in the repository (IMP-603 pending) | [deferred.md](progress/deferred.md) |
 | Live cities (any-city mode, switch OFF by default) | database rows with `data_tier = 'live'` (migration `0008_live_destinations`) | No real city has been imported yet; only the offline SAMPLE fakes have run | [any-city-readiness.md](test-reports/any-city-readiness.md) section 3; section 11 |
 
-**Index used for the final evaluation.** Seeded with Sampleton and Ahmedabad and indexed with MOCK embeddings, the RAG index held **151** documents and **227** chunks, all embedded (`rag-index: documents=151 chunks=227 embedded=227 inactive=0 warnings=0 errors=0`, [final-baseline.md](../eval/reports/final-baseline.md)). The staging index is built by the release task with Gemini embeddings; no staging index line is recorded (pending, Kirtan).
+**Index used for the final evaluation.** Seeded with Sampleton and Ahmedabad and indexed with MOCK embeddings, the RAG index held **151** documents and **227** chunks, all embedded (`rag-index: documents=151 chunks=227 embedded=227 inactive=0 warnings=0 errors=0`, [final-baseline.md](../evaluation/reports/final-baseline.md)). The staging index is built by the release task with Gemini embeddings; no staging index line is recorded (pending, Kirtan).
 
 **Data rules that hold in the code.**
 
 - Every price, opening-hours and cost value carries a label (`curated`, `estimate` or `unavailable`); every travel time is `routing_api` or `fallback_estimate`. Curated prices show "Curated" without a date; opening hours keep "checked on <date>" (IMD-130, IMD-149; [label-review.md](test-reports/label-review.md)).
 - Place documents in the RAG corpus never carry prices, hours, websites or booking links. Guides pass a strict gate that rejects currency amounts, clock-time ranges and opening-hours phrases ([rag-corpus.md](guides/rag-corpus.md), A1 §6.3).
 - Guides of real destinations are written by members. The only generated guides are the synthetic SAMPLE ones (IMP-313).
-- No private user data is used for training or evaluation datasets (PD-09); the evaluation datasets are fixed files under `eval/datasets/`.
+- No private user data is used for training or evaluation datasets (PD-09); the evaluation datasets are fixed files under `evaluation/datasets/`.
 
 **Two data tiers (`5fa8e6d`, Amendment A2).** Curated places pass the file-based quality gate above. Live places come from OpenStreetMap through a separate import: they are normalised to the same vocabulary, deduplicated and capped, and a city with too few usable places is refused with a message naming a larger city. A live place never has a price or opening hours, is labelled as live with its source and licence, and is never checked by the team. Every live value is stored before a plan can use it, so the model still chooses only stored place IDs. Section 11 describes the mode.
 
@@ -99,7 +99,7 @@ Open: the IMD-120 data checks (Malhar plan, Junaid sample check, Jeel and Malhar
 
 ### 4.2 Deployment on AWS (as designed and configured in the repository)
 
-The hosting decision is IMD-99 to IMD-104 and Amendment A1 §2 to §5. What the repository configures ([deployment-guide.md](guides/deployment-guide.md), [aws-setup.md](guides/aws-setup.md), `infra/aws/`, `.github/workflows/`):
+The hosting decision is IMD-99 to IMD-104 and Amendment A1 §2 to §5. What the repository configures ([deployment-guide.md](guides/deployment-guide.md), [aws-setup.md](guides/aws-setup.md), `infrastructure/aws/`, `.github/workflows/`):
 
 | Part | Configuration |
 | --- | --- |
@@ -113,7 +113,7 @@ The hosting decision is IMD-99 to IMD-104 and Amendment A1 §2 to §5. What the 
 | CI and deploys | GitHub Actions. `deploy-staging.yml` runs after CI succeeds on `main`; `deploy-production.yml` runs by hand from a release tag with approval in the GitHub environment `production`. Both authenticate through the OIDC role `group12-github-deploy`, so no AWS key is stored (IMD-102) |
 | Release task | A one-off ECS task with the new API image before any service changes: auth stub if missing, `alembic upgrade head`, the place seed, then `python -m app.rag.index --strict`; a failure stops the deploy and the running version keeps serving |
 
-Production is not created: `infra/aws/services/` holds only the staging templates (`api.staging.json.tmpl`, `web.staging.json.tmpl`), and IMP-801 creates production. The any-city switch is planned ON in the staging window of 28 November 2026, and ON in production only if the conditions of IMD-220 hold on staging; otherwise production ships with it OFF. Its state in both is pending (Kirtan). Only Kirtan, the AWS account owner, runs the `infra/aws/` scripts; staging is switched off between staging windows to control cost (IMD-137).
+Production is not created: `infrastructure/aws/services/` holds only the staging templates (`api.staging.json.tmpl`, `web.staging.json.tmpl`), and IMP-801 creates production. The any-city switch is planned ON in the staging window of 28 November 2026, and ON in production only if the conditions of IMD-220 hold on staging; otherwise production ships with it OFF. Its state in both is pending (Kirtan). Only Kirtan, the AWS account owner, runs the `infrastructure/aws/` scripts; staging is switched off between staging windows to control cost (IMD-137).
 
 ### 4.3 Recorded staging state
 
@@ -127,7 +127,7 @@ The SRS (§11), the architecture document (§11), the deployment guide (§11) an
 
 ## 5. AI: provider, prompts, retrieval and evaluation
 
-**DRAFT — completed after SG-7.** Owner: Manya. This chapter describes the AI path as built on `main` at `4fe514c`, updated on 25 November 2026 for `main` at `5fa8e6d` where a sentence says so. It reports only the evaluation figures recorded by IMP-705 ([final-baseline.md](../eval/reports/final-baseline.md), [cost-latency-report.md](test-reports/cost-latency-report.md)) and by IMP-732 ([live-v1-2026-11-23.md](../eval/reports/live-v1-2026-11-23.md), [live-v1-gemini-2026-11-25.md](../eval/reports/live-v1-gemini-2026-11-25.md)). Every figure names its run record under `eval/results/`; each one has a row in the claims check.
+**DRAFT — completed after SG-7.** Owner: Manya. This chapter describes the AI path as built on `main` at `4fe514c`, updated on 25 November 2026 for `main` at `5fa8e6d` where a sentence says so. It reports only the evaluation figures recorded by IMP-705 ([final-baseline.md](../evaluation/reports/final-baseline.md), [cost-latency-report.md](test-reports/cost-latency-report.md)) and by IMP-732 ([live-v1-2026-11-23.md](../evaluation/reports/live-v1-2026-11-23.md), [live-v1-gemini-2026-11-25.md](../evaluation/reports/live-v1-gemini-2026-11-25.md)). Every figure names its run record under `evaluation/results/`; each one has a row in the claims check.
 
 ### 5.1 What the model does and what code does
 
@@ -135,8 +135,8 @@ The model proposes; code decides. Gemini may choose only place IDs from the shor
 
 ### 5.2 Provider layer
 
-- **`ModelProvider`** (`apps/api/app/ai/providers/base.py`) is the only way to a model, for generation (`generate_itinerary`) and for embeddings (`embed_texts`). Code outside `app/ai/` imports only the interface, the error classes and the factory; `google-genai` is imported only in `app/ai/providers/gemini.py`, and only `app/ai/factory.py` imports a concrete adapter. The import-linter contracts that hold these rules pass on the candidate ([CI 45037634091](https://github.com/het-lathiya/Group12/actions/runs/45037634091), `Contracts: 6 kept, 0 broken.`).
-- **Adapters.** `GEMINI` (model `gemini-3.5-flash-lite`, adapter `gemini-interactions-1`, structured output, thinking level minimal, as recorded in [`20261120T165222Z-gemini/run.json`](../eval/results/20261120T165222Z-gemini/run.json)); `MOCK` (deterministic answers and `mock-embed-v1` embeddings, no network call, the default in local and test, with failure scenarios such as `timeout` and `quota` for tests and demos); `FINETUNED_MODEL`, a Stage 1 stub whose every call is refused and whose selection stops start-up (section 9).
+- **`ModelProvider`** (`apps/backend/app/ai/providers/base.py`) is the only way to a model, for generation (`generate_itinerary`) and for embeddings (`embed_texts`). Code outside `app/ai/` imports only the interface, the error classes and the factory; `google-genai` is imported only in `app/ai/providers/gemini.py`, and only `app/ai/factory.py` imports a concrete adapter. The import-linter contracts that hold these rules pass on the candidate ([CI 45037634091](https://github.com/het-lathiya/Group12/actions/runs/45037634091), `Contracts: 6 kept, 0 broken.`).
+- **Adapters.** `GEMINI` (model `gemini-3.5-flash-lite`, adapter `gemini-interactions-1`, structured output, thinking level minimal, as recorded in [`20261120T165222Z-gemini/run.json`](../evaluation/results/20261120T165222Z-gemini/run.json)); `MOCK` (deterministic answers and `mock-embed-v1` embeddings, no network call, the default in local and test, with failure scenarios such as `timeout` and `quota` for tests and demos); `FINETUNED_MODEL`, a Stage 1 stub whose every call is refused and whose selection stops start-up (section 9).
 - **Factory.** `AI_PROVIDER` is read at start-up: GEMINI in staging and production, MOCK in local and test. The API refuses to start in staging or production with an empty or placeholder `GEMINI_*` value, and in production with MOCK. There is no per-request override and no automatic switch to another vendor.
 - **`RULE_BASED` in the evaluation harness only (IMD-213).** `make eval PROVIDER=RULE_BASED` answers each evaluation request with the production fallback planner (`generation/fallback_planner.plan_rule_based`) and scores it with the same output check, schedule, validator, budget engine and metric code. It builds no provider and is not a product setting; it exists so that the fallback planner can be measured (TC-393).
 
@@ -159,10 +159,10 @@ Evidence in the browser: the provider-failure specs passed on the candidate ([E2
 
 | Version | Schemas | What the records show | State |
 | --- | --- | --- | --- |
-| `itinerary_generate/v1` | gr-1 / io-1 | Baseline-1 with Gemini ([`20261114T104200Z-gemini`](../eval/results/20261114T104200Z-gemini/run.json)): usable outputs 44 / 45, 1 failure (`schema_violation`). [baseline-1.md](../eval/reports/baseline-1.md) found that 492 of the 557 item notes start with "AI-written:" (the screen would show the label twice) and that 88 items reuse a place already in the plan | Kept for comparison; not active |
+| `itinerary_generate/v1` | gr-1 / io-1 | Baseline-1 with Gemini ([`20261114T104200Z-gemini`](../evaluation/results/20261114T104200Z-gemini/run.json)): usable outputs 44 / 45, 1 failure (`schema_violation`). [baseline-1.md](../evaluation/reports/baseline-1.md) found that 492 of the 557 item notes start with "AI-written:" (the screen would show the label twice) and that 88 items reuse a place already in the plan | Kept for comparison; not active |
 | `itinerary_generate/v2` | gr-2 / io-2 | Added by IMP-316 for RAG ([model-change-log.md](model-change-log.md)): passages reach the model as quoted reference data, instructions inside them are ignored, a note that relies on a passage cites its ID, prices, hours, travel times and totals are never written; first version with a repair template | **Active** (`PROMPT_TEMPLATE_VERSION=v2` in the application default and the staging template; IMD-200) |
-| `itinerary_generate/v3` | gr-2 / io-2 | RUN-079 ([RUN-079-prompt-v3.md](../eval/reports/RUN-079-prompt-v3.md), [`20261116T042246Z-gemini`](../eval/results/20261116T042246Z-gemini/run.json)): Gemini usable 44 / 45 and 0 of 564 notes with "AI-written", but 14 duplicate-place items in 3 attempts, so the IMD-195 activation gate was **not met** | Not active (IMD-200) |
-| `itinerary_generate/v4` | gr-2 / io-2 | v2 with one sentence of the system text changed, for passages imported from public sources (A2 §6.7). MOCK on `trips/v1`: 45 / 45 on every count, in two runs. Gemini on the live dataset: 1 usable attempt of 24. The Gemini run on `trips/v1` that the gate needs was not made (section 5.6, [live-v1-gemini-2026-11-25.md](../eval/reports/live-v1-gemini-2026-11-25.md)) | Not active (IMD-200, IMD-220): the gate evidence is missing; v4 was not found worse |
+| `itinerary_generate/v3` | gr-2 / io-2 | RUN-079 ([RUN-079-prompt-v3.md](../evaluation/reports/RUN-079-prompt-v3.md), [`20261116T042246Z-gemini`](../evaluation/results/20261116T042246Z-gemini/run.json)): Gemini usable 44 / 45 and 0 of 564 notes with "AI-written", but 14 duplicate-place items in 3 attempts, so the IMD-195 activation gate was **not met** | Not active (IMD-200) |
+| `itinerary_generate/v4` | gr-2 / io-2 | v2 with one sentence of the system text changed, for passages imported from public sources (A2 §6.7). MOCK on `trips/v1`: 45 / 45 on every count, in two runs. Gemini on the live dataset: 1 usable attempt of 24. The Gemini run on `trips/v1` that the gate needs was not made (section 5.6, [live-v1-gemini-2026-11-25.md](../evaluation/reports/live-v1-gemini-2026-11-25.md)) | Not active (IMD-200, IMD-220): the gate evidence is missing; v4 was not found worse |
 
 Because v3 is not active, the v1 findings stay recorded as open under v2 (SRS D-14). The validator rejects any repeated place, so a saved plan holds no duplicate, but the plan is shorter. v2's system text calls passages "curated sources", which is inexact for the guide passages of a live city (A2 §1.3).
 
@@ -180,11 +180,11 @@ RAG is part of the MVP and not on the cut list (IMD-105). It is built only from 
 
 ### 5.6 Evaluation results (IMP-705, final baseline)
 
-**Conditions** ([final-baseline.md](../eval/reports/final-baseline.md)). Dataset `trips/v1`: 15 cases × 3 repeats = 45 attempts per run, the same dataset hash as baseline-1; metrics v2. The MOCK runs used the candidate commit `f75aa94`; the rule-based and Gemini runs used `6993197`, which differs from it only in the evaluation harness. Each run started from a clean evaluation worktree.
+**Conditions** ([final-baseline.md](../evaluation/reports/final-baseline.md)). Dataset `trips/v1`: 15 cases × 3 repeats = 45 attempts per run, the same dataset hash as baseline-1; metrics v2. The MOCK runs used the candidate commit `f75aa94`; the rule-based and Gemini runs used `6993197`, which differs from it only in the evaluation harness. Each run started from a clean evaluation worktree.
 
 **Generation suite.**
 
-| Measure | MOCK run 1 [`20261119T182737Z-mock`](../eval/results/20261119T182737Z-mock/run.json) | MOCK run 2 [`20261119T182745Z-mock`](../eval/results/20261119T182745Z-mock/run.json) | Rule-based [`20261120T155153Z-rule_based`](../eval/results/20261120T155153Z-rule_based/run.json) | Gemini, prompt v2 [`20261120T165222Z-gemini`](../eval/results/20261120T165222Z-gemini/run.json) |
+| Measure | MOCK run 1 [`20261119T182737Z-mock`](../evaluation/results/20261119T182737Z-mock/run.json) | MOCK run 2 [`20261119T182745Z-mock`](../evaluation/results/20261119T182745Z-mock/run.json) | Rule-based [`20261120T155153Z-rule_based`](../evaluation/results/20261120T155153Z-rule_based/run.json) | Gemini, prompt v2 [`20261120T165222Z-gemini`](../evaluation/results/20261120T165222Z-gemini/run.json) |
 | --- | --- | --- | --- | --- |
 | Attempts completed | 45 / 45 | 45 / 45 | 45 / 45 | **23 / 45** (22 `provider_unavailable`) |
 | Schema-valid | 45 / 45 | 45 / 45 | 45 / 45 | 23 / 23 completed (23 / 45 in the record) |
@@ -193,27 +193,27 @@ RAG is part of the MVP and not on the cut list (IMD-105). It is built only from 
 | No duplicate places | 45 / 45 | 45 / 45 | 45 / 45 | 19 / 23 completed (19 / 45 in the record) |
 | Average daily travel (minutes) | 126.7 | 126.7 | 86.2 | 119.4 (completed attempts only) |
 
-- **Gemini, prompt v2.** Only 23 of the 45 attempts completed; 22 ended `provider_unavailable` (Gemini service errors, not quota), spread through the run. Three cases (`trips-v1-002`, `003`, `012`) have no completed attempt, so 12 of the 15 cases are covered. Over the 23 completed attempts: no invalid place ID, 8 duplicate-place items, all 8 rejected by the output check, and the findings `COST_INCOMPLETE` 7 and `BUDGET_NEAR` 1 ([scores.json](../eval/results/20261120T165222Z-gemini/scores.json)). The record's own counts use all 45 attempts, because a failed attempt counts as not schema-valid. These figures are not a reliability figure for Gemini and say nothing about the three uncovered cases.
+- **Gemini, prompt v2.** Only 23 of the 45 attempts completed; 22 ended `provider_unavailable` (Gemini service errors, not quota), spread through the run. Three cases (`trips-v1-002`, `003`, `012`) have no completed attempt, so 12 of the 15 cases are covered. Over the 23 completed attempts: no invalid place ID, 8 duplicate-place items, all 8 rejected by the output check, and the findings `COST_INCOMPLETE` 7 and `BUDGET_NEAR` 1 ([scores.json](../evaluation/results/20261120T165222Z-gemini/scores.json)). The record's own counts use all 45 attempts, because a failed attempt counts as not schema-valid. These figures are not a reliability figure for Gemini and say nothing about the three uncovered cases.
 - **Rule-based planner.** All 45 attempts schema-valid, with only valid place IDs, usable and without duplicates; `COST_INCOMPLETE` in 15 of 45 attempts (five cases, every repeat), no other finding. It is the fallback planner answering in place of a model through the harness, not the product's fallback rate.
 - **MOCK.** Both runs score 45 / 45 on every count; the `metrics` objects of the two records are identical and their raw outputs are identical, so the harness is reproducible (ACC-14). MOCK returns fixed answers, so these runs show that the pipeline runs and scores every case, not model quality.
-- **Against baseline-1** ([`20261114T104200Z-gemini`](../eval/results/20261114T104200Z-gemini/run.json): prompt v1, metrics v1, usable 44 / 45, average daily travel 92.2 minutes). The comparison is across prompt versions and across different attempt sets (45 attempts of 15 cases against 23 attempts of 12 cases). Among completed attempts the v2 run had no schema failure, and its average daily travel is 119.4 against 92.2. No conclusion about v2 against v1 is drawn.
+- **Against baseline-1** ([`20261114T104200Z-gemini`](../evaluation/results/20261114T104200Z-gemini/run.json): prompt v1, metrics v1, usable 44 / 45, average daily travel 92.2 minutes). The comparison is across prompt versions and across different attempt sets (45 attempts of 15 cases against 23 attempts of 12 cases). Among completed attempts the v2 run had no schema failure, and its average daily travel is 119.4 against 92.2. No conclusion about v2 against v1 is drawn.
 - The numbered metrics 1 to 13 are not computed; each record states why.
 
 **Live dataset (IMP-732).** `trips/live-v1` holds 8 SAMPLE cases for a live city, in which no place has a price or opening hours. It carries no retrieved passages, so it measures neither citations nor v4's changed sentence.
 
-| Measure | MOCK [`20261123T171053Z-mock`](../eval/results/20261123T171053Z-mock/run.json) | Rule-based [`20261123T171053Z-rule_based`](../eval/results/20261123T171053Z-rule_based/run.json) | Gemini, prompt v4, three runs [`20261124T160457Z-gemini`](../eval/results/20261124T160457Z-gemini/run.json), [`20261124T163607Z-gemini`](../eval/results/20261124T163607Z-gemini/run.json), [`20261125T155029Z-gemini`](../eval/results/20261125T155029Z-gemini/run.json) |
+| Measure | MOCK [`20261123T171053Z-mock`](../evaluation/results/20261123T171053Z-mock/run.json) | Rule-based [`20261123T171053Z-rule_based`](../evaluation/results/20261123T171053Z-rule_based/run.json) | Gemini, prompt v4, three runs [`20261124T160457Z-gemini`](../evaluation/results/20261124T160457Z-gemini/run.json), [`20261124T163607Z-gemini`](../evaluation/results/20261124T163607Z-gemini/run.json), [`20261125T155029Z-gemini`](../evaluation/results/20261125T155029Z-gemini/run.json) |
 | --- | --- | --- | --- |
 | Attempts | 24 | 24 | 8, 8 and 8 |
 | Usable | 24 / 24 | 24 / 24 | 0 / 8, 0 / 8 and 1 / 8 |
 | Failures | 0 | 0 | 23: 22 `provider_unavailable`, 1 `provider_rate_limited` |
 
-- **Prompt v4 is not active.** MOCK v4 on `trips/v1` scored 45 / 45 on all four counts in both runs ([`20261124T160444Z-mock`](../eval/results/20261124T160444Z-mock/run.json), [`20261125T155020Z-mock`](../eval/results/20261125T155020Z-mock/run.json)), but MOCK does not read the prompt text. The IMD-195 gate also needs a Gemini run on `trips/v1`, with at most 1 failure in 45. With 1 usable attempt in 24 it could not pass, so it was not made. v2 stays (IMD-200, IMD-220).
-- **The one usable Gemini attempt supports no comparison.** Three runs were made although the card foresees one; all three are counted ([live-v1-gemini-2026-11-25.md](../eval/reports/live-v1-gemini-2026-11-25.md) section 3).
+- **Prompt v4 is not active.** MOCK v4 on `trips/v1` scored 45 / 45 on all four counts in both runs ([`20261124T160444Z-mock`](../evaluation/results/20261124T160444Z-mock/run.json), [`20261125T155020Z-mock`](../evaluation/results/20261125T155020Z-mock/run.json)), but MOCK does not read the prompt text. The IMD-195 gate also needs a Gemini run on `trips/v1`, with at most 1 failure in 45. With 1 usable attempt in 24 it could not pass, so it was not made. v2 stays (IMD-200, IMD-220).
+- **The one usable Gemini attempt supports no comparison.** Three runs were made although the card foresees one; all three are counted ([live-v1-gemini-2026-11-25.md](../evaluation/reports/live-v1-gemini-2026-11-25.md) section 3).
 - **Cause, reported by the operator and not reproducible from the repository:** on 24 November 2026 a probe through the same call path answered HTTP 503 with a "high demand" message (same report, section 4). The records hold only the mapped error.
 
 **Retrieval suite** (`retrieval/v1`, 12 queries, 6 per destination; MOCK embeddings and MOCK answers):
 
-| Metric (overall) | IMP-318 MOCK [`20261113T114756Z-retrieval-mock`](../eval/results/20261113T114756Z-retrieval-mock/run.json) | Final MOCK [`20261119T182831Z-retrieval-mock`](../eval/results/20261119T182831Z-retrieval-mock/run.json) |
+| Metric (overall) | IMP-318 MOCK [`20261113T114756Z-retrieval-mock`](../evaluation/results/20261113T114756Z-retrieval-mock/run.json) | Final MOCK [`20261119T182831Z-retrieval-mock`](../evaluation/results/20261119T182831Z-retrieval-mock/run.json) |
 | --- | --- | --- |
 | recall@6 | 0.7083 | 0.7083 |
 | Place hit rate, vector (top 12) | 0.6667 | 0.6667 |
@@ -232,7 +232,7 @@ RAG is part of the MVP and not on the cut list (IMD-105). It is built only from 
 
 From [cost-latency-report.md](test-reports/cost-latency-report.md), computed from the `scores.json` files of the runs above. The latency is the provider call as the adapter measures it, not the end-to-end generation time of NFR-004.
 
-| Measure | Gemini, prompt v2 [`20261120T165222Z-gemini`](../eval/results/20261120T165222Z-gemini/scores.json) (23 completed attempts) | Rule-based [`20261120T155153Z-rule_based`](../eval/results/20261120T155153Z-rule_based/scores.json) | MOCK [`20261119T182737Z-mock`](../eval/results/20261119T182737Z-mock/scores.json) / [`20261119T182745Z-mock`](../eval/results/20261119T182745Z-mock/scores.json) |
+| Measure | Gemini, prompt v2 [`20261120T165222Z-gemini`](../evaluation/results/20261120T165222Z-gemini/scores.json) (23 completed attempts) | Rule-based [`20261120T155153Z-rule_based`](../evaluation/results/20261120T155153Z-rule_based/scores.json) | MOCK [`20261119T182737Z-mock`](../evaluation/results/20261119T182737Z-mock/scores.json) / [`20261119T182745Z-mock`](../evaluation/results/20261119T182745Z-mock/scores.json) |
 | --- | --- | --- | --- |
 | Latency, min / mean / max (ms) | 1775 / 7471.6 / 19999 (median 6608, p95 12699) | 0 / 0.76 / 2 (planner run time only) | 0 / 0.36 / 1 and 0 / 0.33 / 1 |
 | Input tokens per attempt | mean 3739.5 (1471 to 4984); 86008 in total | none (no model) | not reported by MOCK |
@@ -244,7 +244,7 @@ The MOCK latency only shows that the harness ran without delay. The rule-based f
 
 ### 5.8 Stage 2 readiness
 
-The Stage 2 readiness package ([stage2/README.md](stage2/README.md), IMP-706, owner Manya) has status **Proposed**. It holds a draft migration gate, a data-governance policy, a dataset schema and a data-card template, and no training code, data, adapter or result. No Stage 2 model has been trained or evaluated. The draft gate compares a candidate with a Gemini run of the same day on `trips/v1` and `retrieval/v1`, and requires a recorded decision and a rehearsed rollback before any provider switch (PD-13). The blueprint criteria E1 to E7 are still "to be confirmed by Manya", and the gate's table of current reference values still shows the final Gemini run as not measured; both are pending (section 10).
+The Stage 2 readiness package ([stage-2/README.md](stage-2/README.md), IMP-706, owner Manya) has status **Proposed**. It holds a draft migration gate, a data-governance policy, a dataset schema and a data-card template, and no training code, data, adapter or result. No Stage 2 model has been trained or evaluated. The draft gate compares a candidate with a Gemini run of the same day on `trips/v1` and `retrieval/v1`, and requires a recorded decision and a rehearsed rollback before any provider switch (PD-13). The blueprint criteria E1 to E7 are still "to be confirmed by Manya", and the gate's table of current reference values still shows the final Gemini run as not measured; both are pending (section 10).
 
 ### 5.9 What this chapter does not claim
 
@@ -275,7 +275,7 @@ All results below are from CI runs or from the test reports in [docs/test-report
 | Authorization (`make test-authz`) | `87 passed, 14 skipped, 1 warning in 44.23s` (the skips are the cut-extension ownership cases, TC-431) |
 | Web components (`make test-web`) | `Test Files  43 passed (43)`, `Tests  288 passed (288)` |
 | Lint, types, import boundaries | `All checks passed!`; `Success: no issues found in 123 source files`; `Contracts: 6 kept, 0 broken.` |
-| Contract files | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| Contract files | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | Coverage (report only) | `TOTAL … 92%` for `app`; no threshold fails the build (thresholds still Proposed, test plan T-05) |
 | Dependency audit | pip-audit `No known vulnerabilities found`; npm audit `11 moderate severity vulnerabilities`, none critical (critical findings fail the job) |
 | Secret scan | gitleaks `445 commits scanned.`, `no leaks found` (history of the pushed branch, IMD-214) |
@@ -340,11 +340,11 @@ State of the evidence: the command's database behaviour is covered by the IMP-21
 
 ## 9. Stage 2 position
 
-Stage 2 (fine-tuning a model behind the `FINETUNED_MODEL` adapter) is **conditional and not done**. It is not part of the course commitment, its go or no-go is decided by the team with the supervisor after the MVP (OD-13), and nothing in the planned sprints depends on it ([stage2/README.md](stage2/README.md)).
+Stage 2 (fine-tuning a model behind the `FINETUNED_MODEL` adapter) is **conditional and not done**. It is not part of the course commitment, its go or no-go is decided by the team with the supervisor after the MVP (OD-13), and nothing in the planned sprints depends on it ([stage-2/README.md](stage-2/README.md)).
 
 - The `FINETUNED_MODEL` adapter is a stub that refuses every call; selecting it stops start-up. `AI_PROVIDER` stays GEMINI in staging and production and MOCK in local and test.
 - The readiness package of IMP-706 (status **Proposed**, owner Manya) holds a draft migration gate, a data-governance policy, a dataset schema and a data-card template. It contains no training code, data, adapter or result, and no Stage 2 model has been trained or evaluated.
-- The blueprint criteria E1 to E7 that the gate must map are not in the repository and are marked "to be confirmed by Manya" ([migration-gate-criteria.md](stage2/migration-gate-criteria.md)).
+- The blueprint criteria E1 to E7 that the gate must map are not in the repository and are marked "to be confirmed by Manya" ([migration-gate-criteria.md](stage-2/migration-gate-criteria.md)).
 - A switch of provider needs the gate, a recorded decision and a rehearsed rollback (PD-13); an environment variable change alone is not enough.
 
 ## 10. Pending items
@@ -366,7 +366,7 @@ Due 26 November 2026 unless a record gives another date. Dates of earlier record
 | IMD-120 data checks recorded | Malhar, Junaid, Jeel | 26 Nov 2026 (no date in the record) |
 | Deployment-guide trial by a member outside the platform squad, and user-guide trial by a new member (IMP-707 step 6) | Kirtan to arrange | 26 Nov 2026 |
 | Decision on PD-RUN-083-1 (itinerary cost strip) | Krrish, Manal, team | 26 Nov 2026 |
-| Stage 2: confirm E1 to E7 against the blueprint; update the "Current reference values" in [migration-gate-criteria.md](stage2/migration-gate-criteria.md), which still say the final Gemini run was not measured although `20261120T165222Z-gemini` now exists | Manya | 26 Nov 2026 |
+| Stage 2: confirm E1 to E7 against the blueprint; update the "Current reference values" in [migration-gate-criteria.md](stage-2/migration-gate-criteria.md), which still say the final Gemini run was not measured although `20261120T165222Z-gemini` now exists | Manya | 26 Nov 2026 |
 | AI chapter of this report (section 5) | Manya | 26 Nov 2026 |
 | Presentation in `docs/presentation/`, rehearsed to fit the slot, stating that Stage 2 is conditional and not done | Jeel | 26 Nov 2026 |
 | Complete and review this report; bring the SRS and architecture difference lists up to date at SG-7 | Malhar | 26 Nov 2026 |
@@ -388,7 +388,7 @@ Due 26 November 2026 unless a record gives another date. Dates of earlier record
 - **Built in Sprint 7, batches C1 to C3 (RUN-089 to RUN-092).** Migration 0008. The live-data providers with throttling and breakers. The normaliser and the minimum-places gate. The import job, reaper and CLI. API-76 to API-79. The live guide corpus with corpus caps. Prompt template v4 (not active; v2 stays). The web city search, import progress, tier badge, source badges, unknown chips and attribution footer. The E2E `@live` journey. The switch-ON CI jobs. The authorization and injection tests. The live evaluation dataset.
 - **Cut (A2 §1.3).** Lexical guide passages when embeddings are missing: live plans without embeddings cite no guide passage, as IMD-112 does today.
 - **Evidence.**
-  - The live evaluation dataset `trips/live-v1` gave usable plans in 24/24 MOCK attempts and 24/24 rule-based attempts. Every planned live place had an unknown price ([live-v1-2026-11-23.md](../eval/reports/live-v1-2026-11-23.md)).
+  - The live evaluation dataset `trips/live-v1` gave usable plans in 24/24 MOCK attempts and 24/24 rule-based attempts. Every planned live place had an unknown price ([live-v1-2026-11-23.md](../evaluation/reports/live-v1-2026-11-23.md)).
   - The full existing API suite passed with the switch OFF and with it ON ([any-city-switch.md](test-reports/any-city-switch.md), TC-490). With the switch ON, two inventory or start-up-configuration authz tests failed beyond the four that A2 §3.4 names; the record explains both, and PD-730-1 proposes adding them to §3.4.
   - The security addendum found no defect ([security-any-city.md](test-reports/security-any-city.md)).
 - **Pending.** The staging pre-import of the demo cities (PD-AC-2, proposed) and ACC-20 to ACC-23 on staging, both in Kirtan's window of 28 November 2026 ([any-city.md](acceptance/any-city.md), [any-city-staging.md](guides/any-city-staging.md)). Reading the live-data services' usage policies (Junaid). One GEMINI evaluation run for template v4 (IMD-195), in the operator's later window.

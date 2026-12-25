@@ -65,7 +65,7 @@ Stage 2 gated migration is distinct from the **implemented** Gemini → backup G
 | Country, time-zone and currency data is a supported static table, not a promise of rich data in every settlement. | [A2 §5–6](../spec/AMENDMENT_A2_ANY_CITY.md); missing country codes still fail validation, and live prices/hours remain unknown. |
 | A city below the minimum-places gate is not plannable. | The default is 40 usable places; the [D6 fix](../progress/parts/RUN-105B-D4-D6-overpass-nearby.md) bounds nearby suggestions and permits no suggestion. It no longer substitutes an unverified distant capital. Staged ACC-21 evidence is **pending staging window**. |
 | Import caps and public-provider dependency remain. | Default per-user/global daily caps are 5/50 (IMD-217); Nominatim/Overpass/MediaWiki limits apply. [RUN-107](../test-reports/live-local-2026-11-28b.md) records real Overpass failures; retries do not guarantee availability. |
-| **PD-105C-1: queued-embeddings response field is not implemented.** | Background re-embedding exists, but the current [ImportState](../../apps/api/app/places/live_schemas.py) / [any-city contract](../../contracts/openapi.any-city.v1.json) exposes no queued-embedding count. This proposal label is requested by RUN-114B; no earlier accepted decision/part record was found. Approval and any future contract change are **pending staging window**; [inspection record](../progress/parts/RUN-114B-course-contribution.md). |
+| **PD-105C-1: queued-embeddings response field is not implemented.** | Background re-embedding exists, but the current [ImportState](../../apps/backend/app/places/live_schemas.py) / [any-city contract](../../contracts/openapi.any-city.v1.json) exposes no queued-embedding count. This proposal label is requested by RUN-114B; no earlier accepted decision/part record was found. Approval and any future contract change are **pending staging window**; [inspection record](../progress/parts/RUN-114B-course-contribution.md). |
 | Overpass backup endpoint: built, not seen answering live. | IMD-226 (`18f65ef`, 30 November): the main endpoint is retried for up to 120 s, then each `OVERPASS_FALLBACK_URLS` entry is tried once (default `overpass.private.coffee`). In RUN-129 the main endpoint's 502s were cleared by retries, so the backup was not needed. A backup answering in a recorded run, and the deployed setting, are **not verified in repo**. |
 | A completed import is not proof of a fully embedded index. | [RUN-107](../test-reports/live-local-2026-11-28b.md) left Kyoto partial; retrieval used lexical fallback. [N3 pause](../progress/parts/RUN-109B-N3-reembed-pause.md) stops repeated calls until the observed resume deadline. Full production demo-city counts are **pending staging window**. |
 | Guide-source failure and model citation selection can yield no guide citations. | IMD-218 permits imports without guides when the guide source fails. [N4](../test-reports/n4-diagnosis-2026-11-29.md) separately found supplied guides in the prompt but no emitted guide IDs; emitted place IDs were preserved. No guaranteed guide-use improvement is claimed. |
@@ -117,22 +117,22 @@ Gemini/Groq status, attribution/User-Agent/configuration review and production s
 is not an observed result. [SG-7](../progress/gates.md#sg-7-gate-decision) is pre-close/not
 passed, no tag is created, and [RC1](../acceptance/rc1.md) keeps per-scenario staging results open.
 
-## 7. Final frontend `apps/demo-web`: what `apps/web` had that it does not (IMD-225, RUN-122A)
+## 7. Final frontend `apps/frontend`: what `apps/frontend-sample` had that it does not (IMD-225, RUN-122A)
 
-`apps/demo-web` became the deployed frontend on 30 November 2026 ([03 §9](03-system-design.md#9-web-tier-the-final-frontend-appsdemo-web-imd-225)). Both apps have the same routes (landing, sign-in, sign-up, dashboard, profile, trips/new and the seven trip pages). This list was first made at `e9424c9` and updated on 2 December 2026, when the gaps in FR-009, FR-010, FR-012 to FR-014, FR-017, FR-018, FR-061, FR-063, FR-072 and FR-094 were closed in code, with component tests (no browser or live test has been run on these changes). `apps/web` stays in the repository as the tested reference and the rollback target.
+`apps/frontend` became the deployed frontend on 30 November 2026 ([03 §9](03-system-design.md#9-web-tier-the-final-frontend-appsdemo-web-imd-225)). Both apps have the same routes (landing, sign-in, sign-up, dashboard, profile, trips/new and the seven trip pages). This list was first made at `e9424c9` and updated on 2 December 2026, when the gaps in FR-009, FR-010, FR-012 to FR-014, FR-017, FR-018, FR-061, FR-063, FR-072 and FR-094 were closed in code, with component tests (no browser or live test has been run on these changes). `apps/frontend-sample` stays in the repository as the tested reference and the rollback target.
 
-| Missing in `apps/demo-web` | In `apps/web` | Effect |
+| Missing in `apps/frontend` | In `apps/frontend-sample` | Effect |
 | --- | --- | --- |
 | Default trip preferences (FR-004) | `components/profile/ProfileForm.tsx` | The profile has no default preferences, so new trips are not pre-filled |
 | Edit trip settings (FR-011) | `trips/[tripId]/edit` (`TripWizard` with `editId`), `StalePlanBanner.tsx` | No link opens the settings of a planned trip; the "Plan out of date" label has no action of its own |
 | Rename a trip (FR-015) | `components/trips/TripActionsMenu.tsx` | Trips can be duplicated, archived, restored and deleted, but not renamed; the delete prompt says it cannot be undone, although the API keeps deleted trips for 30 days |
-| Tag filter (FR-019) | `components/places/PlaceFilterBar.tsx` | Search matches tags, but there is no tag filter. Unknown suitability is also not shown in `apps/demo-web` (not compared with `apps/web`) |
+| Tag filter (FR-019) | `components/places/PlaceFilterBar.tsx` | Search matches tags, but there is no tag filter. Unknown suitability is also not shown in `apps/frontend` (not compared with `apps/frontend-sample`) |
 | Swap a stop for an alternative | `components/itinerary/AlternativesDialog.tsx` (API-29, `alternatives` switch) | Not offered (FR-065) |
 | "AI-written" badge on each note | `components/labels/AiBadge.tsx` | One plan-level chip instead: **AI plan • provider** or **Rule-based plan** |
 | Destination tier badge on trip pages | `components/labels/TierBadge.tsx` | The **Curated / Live data** chip appears only in city search results; live stops carry **OpenStreetMap** badges |
 | "Known costs only: N stops have no price" line | `components/costs/CostBreakdown.tsx` | Each live stop shows **Price unknown**; the cost page has no count of unpriced stops |
 | Generated API types and the stack libraries | openapi-typescript + openapi-fetch, TanStack Query, react-hook-form + zod, shadcn/ui, dnd-kit | `lib/api.ts` types are hand-copied from `contracts/` and can drift; `make openapi-check` does not cover them |
-| Test depth | 14 Playwright spec files (keyboard, ownership, provider failure, map, reopen, edits and more), 51 Vitest files | 9 Playwright tests in 2 spec files and 270 unit and component tests in 17 files (CI at `bda83b7`); keyboard, ownership and provider-failure journeys are tested only on `apps/web` |
+| Test depth | 14 Playwright spec files (keyboard, ownership, provider failure, map, reopen, edits and more), 51 Vitest files | 9 Playwright tests in 2 spec files and 270 unit and component tests in 17 files (CI at `bda83b7`); keyboard, ownership and provider-failure journeys are tested only on `apps/frontend-sample` |
 
 ### 7.1 Groq reliability
 
@@ -147,7 +147,7 @@ These are true of `main` at `7b3658d`. Each row names the record that shows it.
 | Groq output fails the schema | Groq `openai/gpt-oss-20b` returned `schema_violation` on all 4 live calls of RUN-132; the repair also failed, so the chain ended in the labelled rule-based plan. Groq is therefore not a working third provider in the recorded runs. Offline recorded-response tests pass | [live-final-2026-12-01.md](../test-reports/live-final-2026-12-01.md) (RUN-132, D-F1 row and "External"); [IMD-223 contract record](../progress/parts/IMD-223-groq-contract.md) |
 | Gemini fallback model never exercised | `GEMINI_FALLBACK_MODEL_ID` was not set in RUN-129 or RUN-132; the branch is covered only by offline tests | same report, D2 and check 4 |
 | Curated places have no photos | Photos need a stored OSM `wikidata` or `wikipedia` link. Curated places have none, so Sampleton and Ahmedabad show neutral category pictures. Live places imported before migration `0010` need a forced re-import and the backfill command | IMD-230 |
-| No live photo import is recorded | The photo path is shown by unit and contract tests (`tests/unit/livedata/test_photos.py`, `apps/demo-web/tests/unit/place-photo.test.tsx`). No test report in the repository shows a live city import that stored Commons photos | IMD-230; `docs/test-reports/` |
+| No live photo import is recorded | The photo path is shown by unit and contract tests (`tests/unit/livedata/test_photos.py`, `apps/frontend/tests/unit/place-photo.test.tsx`). No test report in the repository shows a live city import that stored Commons photos | IMD-230; `docs/test-reports/` |
 | Embedding daily quota | The team's Gemini embedding quota limits how many new chunks a day can be embedded. RUN-129 kept a guard of 250 new chunks and could not run an international city (C3), because a completed import embeds at least 40 chunks and only 17 were left. Chunks over the quota stay queued and retrieval falls back to lexical ranking until a later re-embed round (N3) | RUN-129 C3 and "Quota use"; [N3 record](../progress/parts/RUN-109B-N3-reembed-pause.md) |
 | International city not verified live after the fixes | Kyoto completed in RUN-107 with a partial index. No international city ran in RUN-129 or RUN-132 | [live-local-2026-11-28b.md](../test-reports/live-local-2026-11-28b.md), RUN-129 C3 |
 | OpenStreetMap prices not exercised live | No live city in RUN-129 had a usable `fee` or `charge` tag, so every live item showed "Price unknown" | RUN-129 C1; IMD-227 |
@@ -163,13 +163,13 @@ Measured on `main` at `bda83b7`. Production runs tag `v1.0.0-rc3` = `46b0757`; `
 | Item | Target | What was measured | Status |
 | --- | --- | --- | --- |
 | Code coverage, API | 100% (course guideline) | 93.64% lines, 84.04% branches | **Not met.** Largest gaps: evaluation CLI paths, itinerary edit and version error branches, trip service error branches |
-| Code coverage, reference web `apps/web` | 100% | 88.62% lines, 84.59% branches | **Not met** |
-| Code coverage, final frontend `apps/demo-web` | 100% | 79.62% lines, 73.52% branches | **Not met.** Mostly page code under `app/` |
-| Mutation testing of `apps/demo-web` | A mutation score for the deployed frontend | No mutation set-up; scores exist for `apps/web` (93.18%) and three API modules (92.22%) | **Not done** |
+| Code coverage, reference web `apps/frontend-sample` | 100% | 88.62% lines, 84.59% branches | **Not met** |
+| Code coverage, final frontend `apps/frontend` | 100% | 79.62% lines, 73.52% branches | **Not met.** Mostly page code under `app/` |
+| Mutation testing of `apps/frontend` | A mutation score for the deployed frontend | No mutation set-up; scores exist for `apps/frontend-sample` (93.18%) and three API modules (92.22%) | **Not done** |
 | Staging acceptance ACC-01 to ACC-23 | Run on staging and recorded | Covered by CI E2E with MOCK and FAKE providers only | **Not verified in repo** |
 | Load, uptime, device and screen-reader tests | NFR targets | Single-client latency samples on production only | **Not done** |
 | Security response headers | None specified (PD-RUN-081-1) | Neither service sends HSTS, CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy`; plain `http://` returns 502 instead of redirecting to HTTPS | **Gap** |
-| Landing page content | Shows what a user can pick | The landing hero and prompt chips name Jaipur, Mumbai, Manali, Udaipur and Kochi, which come from the SAMPLE data in `apps/demo-web/lib/data.ts`. The curated destination list holds Ahmedabad only; other cities need the any-city search and a live import | **Gap** |
+| Landing page content | Shows what a user can pick | The landing hero and prompt chips name Jaipur, Mumbai, Manali, Udaipur and Kochi, which come from the SAMPLE data in `apps/frontend/lib/data.ts`. The curated destination list holds Ahmedabad only; other cities need the any-city search and a live import | **Gap** |
 
 
 ## 10. Final release limits and items not verified (3 December 2026)

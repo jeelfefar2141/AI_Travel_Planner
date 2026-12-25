@@ -1,6 +1,6 @@
 # UI design guide
 
-How every screen of the web app looks: colour, type, spacing, layout, component patterns, states, motion and accessibility (IMD-118, which amends IMD-117). The values are applied through the theme tokens in `apps/web/app/globals.css`; components use the token names (`bg-primary`, `text-muted-foreground`, `bg-success-soft`), never raw colour values.
+How every screen of the web app looks: colour, type, spacing, layout, component patterns, states, motion and accessibility (IMD-118, which amends IMD-117). The values are applied through the theme tokens in `apps/frontend-sample/app/globals.css`; components use the token names (`bg-primary`, `text-muted-foreground`, `bg-success-soft`), never raw colour values.
 
 This guide decides look only. Where specification §7 states a rule (components, states, labels, accessibility), §7 wins. Changing a token or a pattern needs an update of this guide in the same pull request.
 

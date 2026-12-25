@@ -3,7 +3,7 @@
 **RUN-122A · IMD-225 · Nidhi Chauhan · DRAFT · 0 points until rehearsal.**
 Course order: **5 minutes of slides (S1–S10), 10 minutes of live app demo, 1 minute of Git
 repository demo, then viva. All 10 members must be present.** The app shown is the final
-frontend `apps/demo-web` (TripBook), chosen by [IMD-225](../spec/DECISION_REGISTER.md); every
+frontend `apps/frontend` (TripBook), chosen by [IMD-225](../spec/DECISION_REGISTER.md); every
 button and section name below is copied from its code. These are planned slots; measured
 times belong in the [rehearsal log](rehearsal-log.md).
 
@@ -11,7 +11,7 @@ times belong in the [rehearsal log](rehearsal-log.md).
 | --- | --- |
 | Presenter / hand-offs | [after deploy] |
 | Production web URL / release tag / commit | [after deploy] |
-| `PRODUCTION_WEB_APP_DIR=apps/demo-web` set and web smoke passed ([deployment guide](../guides/deployment.md)) | [after deploy] |
+| `PRODUCTION_WEB_APP_DIR=apps/frontend` set and web smoke passed ([deployment guide](../guides/deployment.md)) | [after deploy] |
 | Any-city switch ON in web (`NEXT_PUBLIC_FEATURES_DISABLED=!any_city_mode`) and API | [after deploy] |
 | Pre-imported live cities (Jaipur, Udaipur, Mumbai, Kyoto), fully embedded | [after deploy] |
 | Saved tabs: curated plan, live-city plan, rule-based plan (Jeel) | [after deploy] |
@@ -55,7 +55,7 @@ say "built but disabled", play video **01:55**, and continue on the curated plan
   do not promise a Groq plan on stage.
 - Guide citations: [prompt v5](../test-reports/prompt-v5-eval-2026-11-29.md) cited guide passages
   in 3/3 live Pushkar plans (RUN-111b). Other cities are not measured; show what the plan has.
-- `apps/web` stays the tested reference; rollback is unsetting `PRODUCTION_WEB_APP_DIR`.
+- `apps/frontend-sample` stays the tested reference; rollback is unsetting `PRODUCTION_WEB_APP_DIR`.
 - If production fails entirely, use the saved plans; if they cannot load, play the offline video
   at the current segment. Record failures and timings in the rehearsal log. This draft claims
   no rehearsal, production smoke or recorded video.

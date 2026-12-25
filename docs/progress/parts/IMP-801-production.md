@@ -24,9 +24,9 @@ The run had no operator evidence file (`RC3_EVIDENCE_FILE: none`). Every value b
 | RAG index (release task) | Index run with no error | Production and staging: `rag-index: documents=118 chunks=189 embedded=0 inactive=0 warnings=0 errors=0` |
 | Re-import results (demo cities) | **not verified** | No evidence file and no run log records a city re-import on rc3 |
 | Smoke result | Passed on staging and production | Production: `tests/smoke/test_deployed.py .....` and `============================== 5 passed in 1.77s ===============================`; step "Smoke test and CORS check: success" |
-| Production switch and web directory | Any-city on (`!any_city_mode`), demo-web | `gh variable list`: `PRODUCTION_FEATURES_DISABLED	!any_city_mode	2026-12-01T19:09:35Z`; `PRODUCTION_WEB_APP_DIR	apps/demo-web	2026-11-30T13:07:09Z` |
-| Provider and prompt | GEMINI, template v5 | `infra/aws/services/api.production.json.tmpl` lines 30 and 37: `"AI_PROVIDER", "value": "GEMINI"`, `"PROMPT_TEMPLATE_VERSION", "value": "v5"` |
-| Daily cap setting | 10 generations per user, 200 global; 5 live imports per user, 50 global | `infra/aws/services/api.production.json.tmpl` lines 40, 41, 53, 54: `AI_DAILY_GENERATIONS_PER_USER` `10`, `AI_DAILY_GENERATIONS_GLOBAL` `200`, `LIVE_DAILY_IMPORTS_PER_USER` `5`, `LIVE_DAILY_IMPORTS_GLOBAL` `50` |
+| Production switch and web directory | Any-city on (`!any_city_mode`), demo-web | `gh variable list`: `PRODUCTION_FEATURES_DISABLED	!any_city_mode	2026-12-01T19:09:35Z`; `PRODUCTION_WEB_APP_DIR	apps/frontend	2026-11-30T13:07:09Z` |
+| Provider and prompt | GEMINI, template v5 | `infrastructure/aws/services/api.production.json.tmpl` lines 30 and 37: `"AI_PROVIDER", "value": "GEMINI"`, `"PROMPT_TEMPLATE_VERSION", "value": "v5"` |
+| Daily cap setting | 10 generations per user, 200 global; 5 live imports per user, 50 global | `infrastructure/aws/services/api.production.json.tmpl` lines 40, 41, 53, 54: `AI_DAILY_GENERATIONS_PER_USER` `10`, `AI_DAILY_GENERATIONS_GLOBAL` `200`, `LIVE_DAILY_IMPORTS_PER_USER` `5`, `LIVE_DAILY_IMPORTS_GLOBAL` `50` |
 | Google sign-in on production | Operator input `GOOGLE_SIGNIN_LIVE: yes` | Operator statement in the run inputs only. No test output or screenshot is in the repository; the repository evidence is **not verified** |
 | Final tag `v1.0.0` | **not verified** | `git ls-remote --tags origin` lists `contract-v1`, `v1.0.0-rc2` and `v1.0.0-rc3` only |
 
@@ -36,7 +36,7 @@ The run had no operator evidence file (`RC3_EVIDENCE_FILE: none`). Every value b
 
 `evaluation 20261203T070407Z-mock: 45 attempts, written to <scratch>/eval-mock`
 
-From `scores.json`: schema valid 45/45, place IDs valid 45/45, no duplicate places 45/45, usable 45/45, errors 0. The MOCK adapter checks the pipeline only, not model quality. The live numbers keep their original dates: [final-baseline.md](../../../eval/reports/final-baseline.md) (19 and 20 November) and [live-final-2026-12-01.md](../../test-reports/live-final-2026-12-01.md) (1 December). No live provider was called.
+From `scores.json`: schema valid 45/45, place IDs valid 45/45, no duplicate places 45/45, usable 45/45, errors 0. The MOCK adapter checks the pipeline only, not model quality. The live numbers keep their original dates: [final-baseline.md](../../../evaluation/reports/final-baseline.md) (19 and 20 November) and [live-final-2026-12-01.md](../../test-reports/live-final-2026-12-01.md) (1 December). No live provider was called.
 
 ## Not done in this record
 

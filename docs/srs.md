@@ -6,7 +6,7 @@
 | Owner | Malhar Mer (IMP-707 lead, part "SRS and data model section") |
 | Version | 1.0 (draft for SG-7), 19 November 2026 |
 | Card | IMP-707, US-145, NFR-022, NFR-027, NFR-032, NFR-033 |
-| Built from | `docs/spec/IMPLEMENTATION_SPEC.md` v1.3 §1, §2, §3 and §5; `docs/spec/AMENDMENT_A1_AWS_RAG.md` (A1) §2, §3, §5, §6, §9; `docs/spec/DECISION_REGISTER.md`; the migrations in `apps/api/migrations/sql/`; the progress records in `docs/progress/` |
+| Built from | `docs/spec/IMPLEMENTATION_SPEC.md` v1.3 §1, §2, §3 and §5; `docs/spec/AMENDMENT_A1_AWS_RAG.md` (A1) §2, §3, §5, §6, §9; `docs/spec/DECISION_REGISTER.md`; the migrations in `apps/backend/migrations/sql/`; the progress records in `docs/progress/` |
 | Repository state described | `main` at `f75aa94` (19 November 2026) |
 | Related documents | [Architecture](architecture.md), [API](api.md), [Test plan](test-plan.md) |
 
@@ -44,7 +44,7 @@ The AI Travel Planner is a web application in which a signed-in traveller descri
 - `docs/spec/IMPLEMENTATION_SPEC.md` (v1.3) and `docs/spec/AMENDMENT_A1_AWS_RAG.md` (v1.4 changes).
 - `docs/spec/DECISION_REGISTER.md` (IMD-1 to IMD-209), `docs/spec/TRACEABILITY_MATRIX.md`, `docs/spec/TASK_REGISTER.md`.
 - `contracts/openapi.v1.json` (API contract) and `contracts/ai/` (AI JSON Schemas gr-1, gr-2, io-1, io-2).
-- `apps/api/migrations/sql/0001` to `0007` (schema source of truth, IMD-01).
+- `apps/backend/migrations/sql/0001` to `0007` (schema source of truth, IMD-01).
 - `docs/progress/gates.md`, `docs/progress/sprint-6.md` (requirement coverage), `docs/progress/deferred.md`.
 
 ## 2. Overall description
@@ -127,7 +127,7 @@ Source: specification §2.1 (38 MVP and MVP-S items) and A1 §9.1 (C-13).
 | C-12 | Accessible, Responsive Experience | MVP | FR-114 to FR-116 | 1, 4, 5 | — |
 | C-13 | Retrieval-augmented Generation with Cited Sources | MVP | FR-136 to FR-140 | 2, 3, 4 | — (not on the cut list; IMD-105) |
 
-**Cut-list state.** No cut-list switch is applied in any configuration: `FEATURES_DISABLED` defaults to `""` in `apps/api/app/core/config.py` (IMD-167; `docs/progress/deferred.md`). The floor journey with all nine switches off passed at SG-6 (`docs/progress/gates.md`, SG-6 row 2c).
+**Cut-list state.** No cut-list switch is applied in any configuration: `FEATURES_DISABLED` defaults to `""` in `apps/backend/app/core/config.py` (IMD-167; `docs/progress/deferred.md`). The floor journey with all nine switches off passed at SG-6 (`docs/progress/gates.md`, SG-6 row 2c).
 
 ## 4. Functional requirements
 
@@ -429,7 +429,7 @@ Source: specification §2.4. They are enforced by the validation, budget, routin
 
 ### 7.1 User interface
 
-The web app has these routes (`apps/web/app/`): public `/`, `/sign-in`, `/sign-up` and `/auth/callback`; signed-in `/dashboard`, `/profile`, `/trips/new`, and per trip `/edit`, `/explore`, `/generate`, `/itinerary`, `/costs`, `/summary` and `/versions`. These are the MVP screens of specification §7.5.1 to §7.5.11; the extension screens §7.5.12 to §7.5.14 are not built. Every displayed price, hours value, cost and travel time carries its label (§7.8); AI-written text carries the AI-written label; a SAMPLE destination shows a "Sample data" label.
+The web app has these routes (`apps/frontend-sample/app/`): public `/`, `/sign-in`, `/sign-up` and `/auth/callback`; signed-in `/dashboard`, `/profile`, `/trips/new`, and per trip `/edit`, `/explore`, `/generate`, `/itinerary`, `/costs`, `/summary` and `/versions`. These are the MVP screens of specification §7.5.1 to §7.5.11; the extension screens §7.5.12 to §7.5.14 are not built. Every displayed price, hours value, cost and travel time carries its label (§7.8); AI-written text carries the AI-written label; a SAMPLE destination shows a "Sample data" label.
 
 ### 7.2 API
 
@@ -459,7 +459,7 @@ Source: A1 §3.
 
 ## 9. Data model
 
-The schema is defined only by the SQL files in `apps/api/migrations/sql/` (IMD-01), executed in order by the Alembic revisions in `apps/api/migrations/versions/`. The ORM models in `apps/api/app/db/models/` mirror them for queries, and `apps/api/tests/api/test_schema_drift.py` fails on any difference. The files `0001` to `0007` in the repository are identical to the reference files in `docs/spec/sql/` (checked with `diff` in this run).
+The schema is defined only by the SQL files in `apps/backend/migrations/sql/` (IMD-01), executed in order by the Alembic revisions in `apps/backend/migrations/versions/`. The ORM models in `apps/backend/app/db/models/` mirror them for queries, and `apps/backend/tests/api/test_schema_drift.py` fails on any difference. The files `0001` to `0007` in the repository are identical to the reference files in `docs/spec/sql/` (checked with `diff` in this run).
 
 ### 9.1 Migrations
 
@@ -1131,7 +1131,7 @@ Source: specification §3.6 and A1 §6.6. Write-route transactions commit before
 | Place retired | `is_active = false`; plans that refer to it stay readable | Seed |
 | RAG document or chunk removed from the corpus | `is_active = false`, never deleted, so saved citations still resolve | RAG index (IMD-110) |
 | Route-cache expiry (30 days) | Pair recomputed on next use | Routing service |
-| Account deletion (NFR-022) | Operator procedure: delete the user in Supabase Auth, then run `python -m app.db.admin delete-user --user-id <uuid>` as a one-off ECS task; the `auth.users` delete cascades to the profile, trips and plans | A1 §5.1, IMD-101 (`apps/api/app/db/admin.py`) |
+| Account deletion (NFR-022) | Operator procedure: delete the user in Supabase Auth, then run `python -m app.db.admin delete-user --user-id <uuid>` as a one-off ECS task; the `auth.users` delete cascades to the profile, trips and plans | A1 §5.1, IMD-101 (`apps/backend/app/db/admin.py`) |
 
 Source: specification §5.7 and A1 §5.1. `make db-reset` refuses to run unless `APP_ENV` is `local` or `test` and the database host is `localhost` or `127.0.0.1`; staging and production are never reset (§5.7).
 
@@ -1145,7 +1145,7 @@ Each row names the documented behaviour, what the repository at `f75aa94` holds,
 
 | # | Documented | Built or recorded | Source | Kind |
 | --- | --- | --- | --- | --- |
-| D-01 | §1.4: Vercel (web), Render (API), Supabase Postgres and Auth | AWS ECS Express Mode for web and API, Amazon RDS PostgreSQL 16 with pgvector, Supabase for sign-in only; `infra/aws/` and the AWS deploy workflows | A1 §2 to §4, IMD-99 to IMD-104 | decision |
+| D-01 | §1.4: Vercel (web), Render (API), Supabase Postgres and Auth | AWS ECS Express Mode for web and API, Amazon RDS PostgreSQL 16 with pgvector, Supabase for sign-in only; `infrastructure/aws/` and the AWS deploy workflows | A1 §2 to §4, IMD-99 to IMD-104 | decision |
 | D-02 | §5: 15 MVP tables plus four EXT tables in migrations 0007 to 0010 (19 tables) | 17 tables in 0001 to 0007: the 15 MVP tables plus `rag_documents` and `rag_chunks`; 0007 is `0007_rag_store`; EXT files retired | A1 §5, IMD-65, IMD-113 | decision |
 | D-03 | §2.5: nine extensions and FR-088 built in Sprints 5 to 7 behind switches | Not built; no route, table or screen; the switches stay off by decision | IMD-65, IMD-186, IMD-187 | decision |
 | D-04 | §5.2 and §3.9: `trip_places` written by MOD-B04 (places), must-visit through MOD-B03 | Written by `app/trips/repository.py` (MOD-B03) for must-visit and saved places; ORM model in `app/db/models/places.py` | IMD-190 | decision |
@@ -1158,7 +1158,7 @@ Each row names the documented behaviour, what the repository at `f75aa94` holds,
 | D-11 | A1 §6.7: hybrid ranking `pm-2` with a semantic component | Generation uses `pm-2` (`MAPPING_VERSION = "pm-2"`); API-28 (alternatives) ranks lexically in the MVP | IMD-108, IMD-171 | decision |
 | D-12 | §6.2: token verification by JWKS or HS256 | Hosted Supabase uses JWKS (ES256, RS256, EdDSA); `SUPABASE_JWT_SECRET` is not used on AWS; the issuer must equal `SUPABASE_URL` + `/auth/v1`; 30 s clock leeway | IMD-123, IMD-140, IMD-204 | decision |
 | D-13 | IMP-608: budget alert in the itinerary cost strip | The itinerary page has no cost strip; the alert shows on the Costs page | `docs/progress/gates.md` SG-6 known defects (severity 3) | open |
-| D-14 | §8.5, IMD-180 and IMD-181: a new prompt version tells the model not to write the "AI-written" label and keeps places unique within a generated plan | Prompt `itinerary_generate/v2` stays the active version; v3, which carries the fix, failed the IMD-195 gate and is not activated. The problems (notes that start with "AI-written:", repeated meal places) were measured in baseline-1, which ran prompt v1 (`eval/reports/baseline-1.md`); the SG-6 known-defects list records them as open under v2 | IMD-200, `docs/progress/gates.md` SG-6, `docs/progress/deferred.md` | open |
+| D-14 | §8.5, IMD-180 and IMD-181: a new prompt version tells the model not to write the "AI-written" label and keeps places unique within a generated plan | Prompt `itinerary_generate/v2` stays the active version; v3, which carries the fix, failed the IMD-195 gate and is not activated. The problems (notes that start with "AI-written:", repeated meal places) were measured in baseline-1, which ran prompt v1 (`evaluation/reports/baseline-1.md`); the SG-6 known-defects list records them as open under v2 | IMD-200, `docs/progress/gates.md` SG-6, `docs/progress/deferred.md` | open |
 | D-15 | §1.9 OD-03 and IMP-603: two demo destinations | Only demo destination 1 (Ahmedabad) and the SAMPLE fixture are in the repository; destination 2 waits for the members' curated files | IMD-201, `docs/progress/deferred.md` | open |
 | D-16 | §1.10 and SG-6 row 3: primary journey on staging with Gemini | Staging is off between staging windows; at SG-6 Gemini generations on staging ended `failed` / `config_error` and every staging criterion was not verifiable; no later staging record is on `main` at `f75aa94` | IMD-137, IMD-201, `docs/progress/gates.md` SG-6 | open |
 | D-17 | §2.3: performance, usability and cost targets | Targets remain Proposed and are not measured (NFR-003, NFR-004, NFR-005, NFR-027, NFR-050) | §2.3, `docs/guides/deployment.md` §7, `docs/progress/deferred.md` | open |
@@ -1166,14 +1166,14 @@ Each row names the documented behaviour, what the repository at `f75aa94` holds,
 
 ## 12. How this document was checked
 
-Commands run in RUN-083 on `f75aa94`, Linux container, proxy variables unset, `PYTHONPATH=apps/api`:
+Commands run in RUN-083 on `f75aa94`, Linux container, proxy variables unset, `PYTHONPATH=apps/backend`:
 
 | Command | Result |
 | --- | --- |
-| `diff apps/api/migrations/sql/000N_<name>.sql docs/spec/sql/000N_<name>.sql` for 0001 to 0007 | no output (identical) |
-| `cd apps/api && .venv/bin/alembic heads` | `0007 (head)` |
-| `cd apps/api && .venv/bin/alembic history` | seven revisions, `<base> -> 0001` to `0006 -> 0007 (head)` |
-| `cd apps/api && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `diff apps/backend/migrations/sql/000N_<name>.sql docs/spec/sql/000N_<name>.sql` for 0001 to 0007 | no output (identical) |
+| `cd apps/backend && .venv/bin/alembic heads` | `0007 (head)` |
+| `cd apps/backend && .venv/bin/alembic history` | seven revisions, `<base> -> 0001` to `0006 -> 0007 (head)` |
+| `cd apps/backend && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
-Commands named in this document that were **not verified** in this run (they need a database, the Supabase stack, Docker, AWS or the network): `make seed`, `make rag-index`, `make db-reset`, `make db-migrate`, `python -m app.db.auth_stub --if-missing`, `python -m app.db.admin delete-user --user-id <uuid>`, and `apps/api/tests/api/test_schema_drift.py` (part of `make test-api`, which the lead ran in this run: `590 passed, 1 warning in 276.11s (0:04:36)`).
+Commands named in this document that were **not verified** in this run (they need a database, the Supabase stack, Docker, AWS or the network): `make seed`, `make rag-index`, `make db-reset`, `make db-migrate`, `python -m app.db.auth_stub --if-missing`, `python -m app.db.admin delete-user --user-id <uuid>`, and `apps/backend/tests/api/test_schema_drift.py` (part of `make test-api`, which the lead ran in this run: `590 passed, 1 warning in 276.11s (0:04:36)`).

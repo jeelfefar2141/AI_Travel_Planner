@@ -13,13 +13,13 @@
 
 Card files:
 
-- `apps/web/app/(app)/trips/[tripId]/generate/page.tsx` (created). The generate page (§7.5.6).
+- `apps/frontend-sample/app/(app)/trips/[tripId]/generate/page.tsx` (created). The generate page (§7.5.6).
   - "Generate with AI" sends API-22 with `{mode: "ai"}` (IMD-21).
   - A ref stops a second click that lands before React re-renders the disabled button. The button shows `Loader2` and `aria-busy` while the request is in flight. It stays disabled while a generation is shown.
   - The generation id goes into `?generation=<id>` (`router.replace`), so a reload resumes polling.
   - A 409 `GENERATION_IN_PROGRESS` reads the `details` entry whose `field` is `generation_id` (IMD-119), puts that id in the URL and polls it.
   - If the 409 has no such entry, the page shows the envelope's message in `ErrorState` with a "Reload" button. Other errors show `ErrorState` with the request ID and "Try again".
-- `apps/web/components/generation/GenerationProgress.tsx` (created). Polls API-23 through `useGeneration`.
+- `apps/frontend-sample/components/generation/GenerationProgress.tsx` (created). Polls API-23 through `useGeneration`.
   - Shows the steps Queued, Running and Validating. Repairing appears once the status reaches it (`status` repairing or `repair_attempts > 0`). If the status goes back to validating after a repair, Repairing shows as done.
   - The current step is in primary with a spinner, finished steps have a `Check`, and upcoming steps are muted. Each step also carries a screen-reader state.
   - "Elapsed m:ss" in tabular figures. Status changes, not the counter, are announced in an `aria-live="polite"` region.
@@ -27,31 +27,31 @@ Card files:
   - `failed`: a destructive-soft alert with API-23's `failure_message` and "Try again", which starts a new generation. Other `next_action` values are left to IMP-403.
   - Not ended 160 s after the page started watching: polling stops, and a warning-soft alert says "Connection problem. Reload the page." with "Reload" (IMD-12).
   - A read error before any status arrives shows `ErrorState` with a retry.
-- `apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx` (created). The read-only itinerary (§7.5.7) from API-24.
+- `apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx` (created). The read-only itinerary (§7.5.7) from API-24.
   - Below 768 px: day tabs (one day at a time).
   - From 768 px: stacked day cards.
   - From 1024 px: a sticky 240 px day index with "Day 1 · Sat 14 Nov" links that focus the day card (and so scroll to it).
   - Only one layout is rendered (`matchMedia` through `useSyncExternalStore`), so ids and headings are not repeated.
   - Loading: two skeleton day cards with three item rows each.
   - A 404, or a plan with no days: `EmptyState` "Nothing planned yet" with a link to the generate page. Other errors: `ErrorState` with the request ID and "Try again".
-- `apps/web/components/itinerary/DayColumn.tsx` (created). The day card of guide §14: the overline "Day 1" and the date as the h2 ("Sat 14 Nov", read in UTC so the date-only string never shifts), then the items in API order.
-- `apps/web/components/itinerary/ItineraryItemCard.tsx` (created). The guide's timeline row: a 56 px time column with `start_time` as given, a thin rule, and a card with the place name (16 px semibold) and "1 h 30 min · <slot badge>" (outline pill).
-- `apps/web/tests/unit/generation/GenerationProgress.test.tsx` (created). 8 tests, listed below.
+- `apps/frontend-sample/components/itinerary/DayColumn.tsx` (created). The day card of guide §14: the overline "Day 1" and the date as the h2 ("Sat 14 Nov", read in UTC so the date-only string never shifts), then the items in API order.
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx` (created). The guide's timeline row: a 56 px time column with `start_time` as given, a thin rule, and a card with the place name (16 px semibold) and "1 h 30 min · <slot badge>" (outline pill).
+- `apps/frontend-sample/tests/unit/generation/GenerationProgress.test.tsx` (created). 8 tests, listed below.
 
 Files the run prompt adds:
 
-- `apps/web/lib/api/queries.ts` (modified; hooks live here, PD-IMP-212-3):
+- `apps/frontend-sample/lib/api/queries.ts` (modified; hooks live here, PD-IMP-212-3):
   - `useStartGeneration` (API-22; seeds `['generation', id]` with the 202 body);
   - `useGeneration` (API-23; `refetchInterval` 2, 3, 4, then 5 s from `dataUpdateCount`; off when ended, when `poll` is false or after a read error with no data; `staleTime: Infinity`, so a status seeded from the 202 waits the first 2 s);
   - `useItinerary` (API-24, key `['itinerary', tripId, 'current']`; a 404 is not retried).
-- `apps/web/app/globals.css` (modified): `--radius-lg: 0.5rem` (step D, see the open issues).
+- `apps/frontend-sample/app/globals.css` (modified): `--radius-lg: 0.5rem` (step D, see the open issues).
 
 Extra files:
 
-- `apps/web/app/(app)/layout.tsx` (modified): `<Suspense>` around `AuthGuard`, with the guard's own loading skeleton as the fallback. Without it, `next build` fails on both new routes (see "Commands run"). The cause is that AuthGuard reads `usePathname()`, which a dynamic route knows only at request time under `cacheComponents`. `/dashboard` and `/trips/new` stay fully static (○ in the build output).
-- `apps/web/components/ui/tabs.tsx` (created): shadcn Tabs over the installed `radix-ui` package, for the day tabs. Triggers are at least 44 px high and show the guide's focus ring. No dependency was added.
-- `apps/web/tests/unit/itinerary/DayColumn.test.tsx` and `ItineraryItemCard.test.tsx` (created), with the shared SAMPLE item fixture in `apps/web/tests/unit/itinerary/fixtures.ts` (created).
-- `docs/progress/parts/IMP-213-screens/` (8 screenshots, below).
+- `apps/frontend-sample/app/(app)/layout.tsx` (modified): `<Suspense>` around `AuthGuard`, with the guard's own loading skeleton as the fallback. Without it, `next build` fails on both new routes (see "Commands run"). The cause is that AuthGuard reads `usePathname()`, which a dynamic route knows only at request time under `cacheComponents`. `/dashboard` and `/trips/new` stay fully static (○ in the build output).
+- `apps/frontend-sample/components/ui/tabs.tsx` (created): shadcn Tabs over the installed `radix-ui` package, for the day tabs. Triggers are at least 44 px high and show the guide's focus ring. No dependency was added.
+- `apps/frontend-sample/tests/unit/itinerary/DayColumn.test.tsx` and `ItineraryItemCard.test.tsx` (created), with the shared SAMPLE item fixture in `apps/frontend-sample/tests/unit/itinerary/fixtures.ts` (created).
+- `docs/progress/parts/imp-213-screens/` (8 screenshots, below).
 
 `EmptyState`, `ErrorState` and `LoadingSkeleton` already exist under `components/states/` and were reused unchanged. The itinerary skeleton is built in the page from `Skeleton`, because `LoadingSkeleton` has no day-card shape.
 
@@ -59,7 +59,7 @@ No API, contract, migration, backend or environment file changed. `make openapi-
 
 ## Screenshots
 
-`docs/progress/parts/IMP-213-screens/`, at 360 and 1280 px:
+`docs/progress/parts/imp-213-screens/`, at 360 and 1280 px:
 
 - `1-generate-idle-{360,1280}.png`
 - `2-generate-running-{360,1280}.png`
@@ -92,7 +92,7 @@ The e2e evidence used the local stack:
 | `npx next build` (before the layout change) | failed: ``Route "/trips/[tripId]/generate": Next.js encountered URL data `usePathname()` in a Client Component outside of `<Suspense>`.`` at `components/shell/AuthGuard.tsx:41` |
 | `npx next build` (with `export const instant = false` in a `trips/[tripId]` layout, since removed) | failed on both routes: `The server render could not complete because client rendering was requested outside a Suspense boundary.` |
 | `npx next build` (with `<Suspense>` in `(app)/layout.tsx`) | `✓ Generating static pages using 12 workers (11/11) in 1090ms`; `/trips/[tripId]/generate` and `/trips/[tripId]/itinerary` are `◐ (Partial Prerender)` |
-| `make check` (final) | exit 0. Lint: `All checks passed!`, `139 files already formatted`, `✖ 1 problem (0 errors, 1 warning)` (the existing `window.location.assign` warning in `lib/api/client.ts`), `All matched files use Prettier code style!`. Types: `Success: no issues found in 85 source files`, `✓ Types generated successfully`. Imports: `Contracts: 4 kept, 0 broken.`. Contract: `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`. Tests: unit `385 passed, 1 warning in 9.35s`, contract `35 passed, 1 warning in 0.90s`, api `231 passed, 1 warning in 51.95s`, authz `28 passed in 12.75s`, web `Test Files  14 passed (14)`, `Tests  80 passed (80)` |
+| `make check` (final) | exit 0. Lint: `All checks passed!`, `139 files already formatted`, `✖ 1 problem (0 errors, 1 warning)` (the existing `window.location.assign` warning in `lib/api/client.ts`), `All matched files use Prettier code style!`. Types: `Success: no issues found in 85 source files`, `✓ Types generated successfully`. Imports: `Contracts: 4 kept, 0 broken.`. Contract: `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`. Tests: unit `385 passed, 1 warning in 9.35s`, contract `35 passed, 1 warning in 0.90s`, api `231 passed, 1 warning in 51.95s`, authz `28 passed in 12.75s`, web `Test Files  14 passed (14)`, `Tests  80 passed (80)` |
 
 Failures on the way, all in the test harness:
 

@@ -9,28 +9,28 @@
 - Traces to: US-012, US-163; FR-003; NFR-012, NFR-020, NFR-022; TC-439, TC-440; IMD-03, IMD-14, IMD-101 (Amendment A1 §5.1, §7.2, §7.3)
 - Card steps built: 1 to 6
 - Prerequisites found:
-  - the auth stub SQL is `apps/api/migrations/sql/test_auth_stub.sql` (IMP-106);
-  - `get_or_create_profile` is in `apps/api/app/auth/service.py` (IMP-108), with signature `(session, user_id) -> None`, as IMD-14 describes.
+  - the auth stub SQL is `apps/backend/migrations/sql/test_auth_stub.sql` (IMP-106);
+  - `get_or_create_profile` is in `apps/backend/app/auth/service.py` (IMP-108), with signature `(session, user_id) -> None`, as IMD-14 describes.
 
 ## Changed files
 
-- **Step 1: `apps/api/app/db/auth_stub.py` (created).** `python -m app.db.auth_stub --if-missing`:
+- **Step 1: `apps/backend/app/db/auth_stub.py` (created).** `python -m app.db.auth_stub --if-missing`:
   - reads `DATABASE_URL`, removes the `+psycopg` suffix (`libpq_url`) and connects with synchronous psycopg;
   - when schema `auth` exists, prints `auth schema present; nothing to do` and exits 0;
   - otherwise runs the committed stub file unchanged (path `AUTH_STUB_SQL`, reused from `app/db/reset.py`) and prints `auth stub: applied`. The connection is in autocommit mode, so the file's own `begin; … commit;` is the single transaction;
   - on any error it exits 1 and prints only the exception class name, never the URL, host or credentials.
-- **Step 2: `apps/api/app/core/config.py` (modified).** Adds `db_auth_stub: bool = False` (`DB_AUTH_STUB`).
+- **Step 2: `apps/backend/app/core/config.py` (modified).** Adds `db_auth_stub: bool = False` (`DB_AUTH_STUB`).
 - **Step 3: mirroring.** These are the auth module's profile creation code: the service holds `get_or_create_profile`, the repository holds the SQL, and the `CurrentUser` dependency passes the setting.
-  - `apps/api/app/auth/service.py` (modified): `get_or_create_profile(session, user_id, *, mirror_auth_user=False)`. When true, it first calls `repository.mirror_auth_user`, in the request's transaction and before the profile insert.
-  - `apps/api/app/auth/repository.py` (modified): `mirror_auth_user` runs `insert into auth.users (id) values (:user_id) on conflict (id) do nothing`. It stores the ID only; the e-mail claim is never written (NFR-020).
-  - `apps/api/app/auth/deps.py` (modified): `current_user` reads `request.app.state.settings.db_auth_stub` (the same settings object `verified_claims` uses) and passes it on. When the setting is false nothing touches `auth.users`, and a token for an unknown user still gets 401, as IMP-108 does.
-- **Step 4: `Makefile` (modified).** `make db-bootstrap` runs `cd apps/api && .venv/bin/python -m app.db.auth_stub --if-missing && .venv/bin/alembic upgrade head`, exactly as A1 §7.3. It is listed in `.PHONY` and in `make help`.
+  - `apps/backend/app/auth/service.py` (modified): `get_or_create_profile(session, user_id, *, mirror_auth_user=False)`. When true, it first calls `repository.mirror_auth_user`, in the request's transaction and before the profile insert.
+  - `apps/backend/app/auth/repository.py` (modified): `mirror_auth_user` runs `insert into auth.users (id) values (:user_id) on conflict (id) do nothing`. It stores the ID only; the e-mail claim is never written (NFR-020).
+  - `apps/backend/app/auth/deps.py` (modified): `current_user` reads `request.app.state.settings.db_auth_stub` (the same settings object `verified_claims` uses) and passes it on. When the setting is false nothing touches `auth.users`, and a token for an unknown user still gets 401, as IMP-108 does.
+- **Step 4: `Makefile` (modified).** `make db-bootstrap` runs `cd apps/backend && .venv/bin/python -m app.db.auth_stub --if-missing && .venv/bin/alembic upgrade head`, exactly as A1 §7.3. It is listed in `.PHONY` and in `make help`.
 - **Step 2: `.env.example` (modified).** The A1 §7.2 comment line and `DB_AUTH_STUB=false` are added under the existing "database and authentication" section. That section already has a header, so the A1 header line was not repeated. `GEMINI_EMBEDDING_MODEL_ID` is not added (IMP-312).
-- **Step 6: `apps/api/app/db/admin.py` (created).** `python -m app.db.admin delete-user --user-id <uuid>`:
+- **Step 6: `apps/backend/app/db/admin.py` (created).** `python -m app.db.admin delete-user --user-id <uuid>`:
   - refuses with exit 1 unless `DB_AUTH_STUB` is true;
   - deletes the `auth.users` row in one transaction, which cascades to the profile and its trips and plans;
   - prints only `delete-user: N row(s) deleted`.
-- **Step 5: `apps/api/tests/api/test_auth_stub_mirror.py` (created; TC-439, TC-440).** It holds 8 tests:
+- **Step 5: `apps/backend/tests/api/test_auth_stub_mirror.py` (created; TC-439, TC-440).** It holds 8 tests:
   - TC-439, first call: an unknown user's first `GET /me` with the setting on creates `auth.users` with a null `email` and the profile; a second call creates nothing.
   - An existing `auth.users` row is kept unchanged.
   - With the setting false, an unknown user gets 401 and no `auth.users` or profile row is written.
@@ -41,7 +41,7 @@
   - `delete-user` with the setting true deletes 1 row, and the profile and trip are gone by cascade. These rows are committed and cleaned up in `finally`.
 - This record (created).
 
-Unchanged: the API-03 shape and its first-call profile creation (IMD-14), token verification, migrations 0001 to 0007, `contracts/`, the authz suites, `infra/aws/`, the deploy workflows and the Dockerfiles. `apps/api/.env` and `apps/web/.env.local` were neither read nor written.
+Unchanged: the API-03 shape and its first-call profile creation (IMD-14), token verification, migrations 0001 to 0007, `contracts/`, the authz suites, `infrastructure/aws/`, the deploy workflows and the Dockerfiles. `apps/backend/.env` and `apps/frontend-sample/.env.local` were neither read nor written.
 
 ## Checks that the tests can fail
 
@@ -57,7 +57,7 @@ Unchanged: the API-03 shape and its first-call profile creation (IMD-14), token 
 | `make lint` | `All checks passed!`, `127 files already formatted`, `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 78 source files`; `✓ Types generated successfully` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` | unit `374 passed, 1 warning in 7.35s`; contract `35 passed, 1 warning in 0.73s`; api `202 passed, 1 warning in 44.13s`; authz `9 passed in 1.54s` (unchanged suite); web `Tests  54 passed (54)` |
 | `make check` | exit 0, with the lines above |
 
@@ -87,5 +87,5 @@ None.
 
 ## Open issues
 
-- **A local `apps/api/.env` with `DB_AUTH_STUB=true`:** pydantic-settings would read it in tests that do not use `clean_settings_env`. `test_me.py`'s "deleted account answers 401" case would then mirror instead of refusing. CI has no `.env` file, and the A1 §7.2 value for the Supabase local stack is `false`. The new tests set the value explicitly.
+- **A local `apps/backend/.env` with `DB_AUTH_STUB=true`:** pydantic-settings would read it in tests that do not use `clean_settings_env`. `test_me.py`'s "deleted account answers 401" case would then mirror instead of refusing. CI has no `.env` file, and the A1 §7.2 value for the Supabase local stack is `false`. The new tests set the value explicitly.
 - **On RDS, the release task must have `DB_AUTH_STUB=true` set before `delete-user` is used.** The setting is read per process, and the command refuses otherwise. This belongs to IMP-217 and IMP-218 (task definition).

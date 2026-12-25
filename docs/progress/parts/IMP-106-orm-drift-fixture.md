@@ -11,27 +11,27 @@
 
 ## Changed files
 
-- `apps/api/app/db/__init__.py` (created): package docstring.
-- `apps/api/app/db/session.py` (created, step 3): this is the only module that creates an engine. `create_engine(url, **options)` returns an async engine (`postgresql+psycopg`, `pool_pre_ping`). `get_engine()` and `get_sessionmaker()` are built once, from `DATABASE_URL` in the settings. `transaction()` is the async context manager the services use (`async with transaction() as session:`). It commits at the end of the block and rolls back on an error (§5.8). `psycopg_url()` makes sure the URL uses the psycopg 3 driver. The URL is never logged.
-- `apps/api/app/db/models/` (created, step 4): `base.py` (`Base(DeclarativeBase)`); `profiles.py` (Profile); `trips.py` (Trip, TripPreferences); `places.py` (Destination, DataSource, Place, PlaceOpeningHours, TripPlace); `generation.py` (AiGeneration); `itinerary.py` (ItineraryDay, ItineraryItem, ItineraryWarning, ItineraryVersion); `budget.py` (BudgetSettings); `routing.py` (RouteCache). `__init__.py` imports them all and exposes `metadata = Base.metadata`.
+- `apps/backend/app/db/__init__.py` (created): package docstring.
+- `apps/backend/app/db/session.py` (created, step 3): this is the only module that creates an engine. `create_engine(url, **options)` returns an async engine (`postgresql+psycopg`, `pool_pre_ping`). `get_engine()` and `get_sessionmaker()` are built once, from `DATABASE_URL` in the settings. `transaction()` is the async context manager the services use (`async with transaction() as session:`). It commits at the end of the block and rolls back on an error (§5.8). `psycopg_url()` makes sure the URL uses the psycopg 3 driver. The URL is never logged.
+- `apps/backend/app/db/models/` (created, step 4): `base.py` (`Base(DeclarativeBase)`); `profiles.py` (Profile); `trips.py` (Trip, TripPreferences); `places.py` (Destination, DataSource, Place, PlaceOpeningHours, TripPlace); `generation.py` (AiGeneration); `itinerary.py` (ItineraryDay, ItineraryItem, ItineraryWarning, ItineraryVersion); `budget.py` (BudgetSettings); `routing.py` (RouteCache). `__init__.py` imports them all and exposes `metadata = Base.metadata`.
   - Each file belongs to the module that writes the table (§5.2). `trip_places` sits in `places.py` because MOD-B04 writes it.
   - The models use exactly the SQL's column names, types, nullability and server defaults. They also declare the primary keys and the foreign keys inside schema public, including the composite `(day_id, trip_id)` key of `itinerary_items`.
   - `trips.num_days` is `Computed("end_date - start_date + 1", persisted=True)`, so the ORM never writes it.
   - CHECK constraints, indexes and policies stay in the SQL only.
   - `profiles.id → auth.users(id)` is not declared, because the auth schema belongs to Supabase and is not in this metadata (a comment in `profiles.py` says so).
-- `apps/api/tests/fixtures/db.py` (created, step 5):
+- `apps/backend/tests/fixtures/db.py` (created, step 5):
   - `migrated_database_url` (session scope) reads `TEST_DATABASE_URL` from the settings, falling back to the §4.7 default. It creates the database when it is missing, applies `test_auth_stub.sql` only when schema `auth` is absent, and runs `alembic upgrade head`. Alembic gets the fixture's own connection through `config.attributes["connection"]`, which the sql-migrations part's `env.py` accepts.
   - `db_session` gives each test an `AsyncSession` inside one outer transaction, which is rolled back at the end (`join_transaction_mode="create_savepoint"`, so a commit in the code under test only releases a savepoint).
   - `insert_auth_user(session, user_id=None, email=None)` inserts the `auth.users` row for a test user.
-- `apps/api/tests/api/test_schema_drift.py` (created, step 6, TC-337): it reflects the migrated test database. The table set must be exactly the 15 MVP tables (`alembic_version` aside), in both the ORM and the database. Then, for each of the 15 tables, two parametrised tests compare:
+- `apps/backend/tests/api/test_schema_drift.py` (created, step 6, TC-337): it reflects the migrated test database. The table set must be exactly the 15 MVP tables (`alembic_version` aside), in both the ORM and the database. Then, for each of the 15 tables, two parametrised tests compare:
   - columns, both ways: missing or extra;
   - per column: compiled PostgreSQL type, nullability, server default (casts, brackets and spaces normalised) and generated expression;
   - primary key columns, and foreign keys inside schema public with their `ondelete`.
 
   §5.5 asks for the server default as well as the card's tables, columns, types and nullability, so it is compared too. 31 tests in all.
-- `apps/api/tests/authz/test_rls.py` (created, step 6, TC-345): it writes one row into each of the 15 tables through the ORM models, which also shows that the models can write: 15 inserts accepted by every CHECK and foreign key. It then checks that the privileged connection sees at least one row in every public table. For roles `anon` and `authenticated` it reads every public table, `alembic_version` included (16 tables, 32 reads). Each read runs in a savepoint with `set local role` and `request.jwt.claim.sub` set to the row owner, so `authenticated` reads as the owner of the rows. It asserts that every read gives zero rows. A read refused with `InsufficientPrivilege` counts as zero; any other error fails.
-- `apps/api/tests/conftest.py` (modified, Het's file): one import line only, `from fixtures.db import db_session, migrated_database_url  # noqa: F401  # registers the DB fixtures`. **Reason:** pytest registers fixtures from a module only when a conftest imports them, and the run prompt allows exactly this line. The socket guard and the settings fixtures are unchanged.
-- `apps/api/pyproject.toml` (modified, Het's file, one token): `sqlalchemy>=2.1,<3` became `sqlalchemy[asyncio]>=2.1,<3`. **Reason:** SQLAlchemy 2.1 no longer installs `greenlet` by default, and without it `sqlalchemy.ext.asyncio` fails on import ("requires that the Python 'greenlet' library is installed"). §5.5 requires the async engine. The extra adds `greenlet` (3.5.6 installed), and no new top-level dependency. The change is in the session commit, the first one that needs it.
+- `apps/backend/tests/authorization/test_rls.py` (created, step 6, TC-345): it writes one row into each of the 15 tables through the ORM models, which also shows that the models can write: 15 inserts accepted by every CHECK and foreign key. It then checks that the privileged connection sees at least one row in every public table. For roles `anon` and `authenticated` it reads every public table, `alembic_version` included (16 tables, 32 reads). Each read runs in a savepoint with `set local role` and `request.jwt.claim.sub` set to the row owner, so `authenticated` reads as the owner of the rows. It asserts that every read gives zero rows. A read refused with `InsufficientPrivilege` counts as zero; any other error fails.
+- `apps/backend/tests/conftest.py` (modified, Het's file): one import line only, `from fixtures.db import db_session, migrated_database_url  # noqa: F401  # registers the DB fixtures`. **Reason:** pytest registers fixtures from a module only when a conftest imports them, and the run prompt allows exactly this line. The socket guard and the settings fixtures are unchanged.
+- `apps/backend/pyproject.toml` (modified, Het's file, one token): `sqlalchemy>=2.1,<3` became `sqlalchemy[asyncio]>=2.1,<3`. **Reason:** SQLAlchemy 2.1 no longer installs `greenlet` by default, and without it `sqlalchemy.ext.asyncio` fails on import ("requires that the Python 'greenlet' library is installed"). §5.5 requires the async engine. The extra adds `greenlet` (3.5.6 installed), and no new top-level dependency. The change is in the session commit, the first one that needs it.
 - This record (created).
 
 ## Checks that the tests can fail
@@ -51,7 +51,7 @@ The tests were run against deliberately broken inputs, and each change was undon
 
 ## Commands run
 
-Local, non-secret URLs only, passed on the command line. `apps/api/.env` does not exist and was neither read nor written.
+Local, non-secret URLs only, passed on the command line. `apps/backend/.env` does not exist and was neither read nor written.
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
@@ -61,7 +61,7 @@ Local, non-secret URLs only, passed on the command line. `apps/api/.env` does no
 | `TEST_DATABASE_URL=… make test-authz ARGS='-k rls'` (TC-345) | `============================== 1 passed in 0.52s ===============================` |
 | Fixture on a database that does not exist yet (`TEST_DATABASE_URL=…/travel_fixture_check`, drift and RLS tests), then `psql` checks, then `drop database` | `32 passed, 13 deselected, 1 warning in 2.07s`; `auth.users`, `0006`, 16 public tables, 0 rows left in `trips` |
 | Same two tests against the Supabase local stack (`TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@127.0.0.1:54322/postgres`; stub skipped because `auth` exists) | `32 passed, 13 deselected, 1 warning in 2.00s` |
-| `alembic heads` (from `apps/api`) | `0006 (head)` |
+| `alembic heads` (from `apps/backend`) | `0006 (head)` |
 | `make lint` | `All checks passed!` / `54 files already formatted` / `All matched files use Prettier code style!`, exit 0 |
 | `make typecheck` | `Success: no issues found in 31 source files` / `✓ Types generated successfully`, exit 0 |
 | `make imports` | `Contracts: 3 kept, 0 broken.` |

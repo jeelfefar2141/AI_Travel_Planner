@@ -67,7 +67,7 @@ def summarize(root: Path, run_url: str, commit: str) -> None:
     for name, data in sorted(web.items()):
         if name == "total":
             continue
-        relative = name.split("/apps/web/", 1)[-1]
+        relative = name.split("/apps/frontend-sample/", 1)[-1]
         parts = Path(relative).parts
         package = "/".join(parts[:2]) if len(parts) > 2 else parts[0]
         values = [

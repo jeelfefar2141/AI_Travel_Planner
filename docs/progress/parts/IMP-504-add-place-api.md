@@ -10,21 +10,21 @@
 
 ## Changed files
 
-- `apps/api/app/itinerary/edits.py`:
+- `apps/backend/app/itinerary/edits.py`:
   - `add_item(session, user_id, trip_id, body)` turns the API-25 body into the IMP-407 `Add` operation and runs `apply_edit`.
   - Without `start_time` the place goes after the day's last item at previous end + travel + buffer (FR-062 AC1), with `origin user` and the place's typical duration.
   - With `start_time` but no `position`, the item is inserted in start-time order instead of being appended out of order.
   - IMD-152 (PD-IMP-407-2), decided as below: `_day` gives a trip day without a row its `itinerary_days` row on the first add or move. A day outside 1..num_days is still 422 INVALID_EDIT. `apply_edit` builds its response from the day rows after the operation, so the new day appears in `changed_days` and in the snapshot.
-- `apps/api/app/itinerary/router.py`: API-25 is wired to `edits.add_item` (it answered 501 before).
-- `apps/api/tests/api/test_edits.py`: TC-202, TC-203 (a duplicate place at a clashing time is kept as a second item, reported as OVERLAP, with no merge), INVALID_EDIT for day num_days+1 and for an unknown place, the empty-day row (IMD-152), TC-217 (a second tab's add, retime and remove on the old revision all answer 409 STALE_PLAN, and both the rows and API-24 are identical before and after), active generation 409, and a foreign trip 404.
-- `apps/api/tests/authz/route_matrix.py`: an API-25 entry. This file is not in the card's list. The TC-065 walk fails for any built owned route that is not in the matrix, and the project rules (docs/guides/project-rules.md) §9 requires an authorization test for every new owned route.
-- `apps/api/app/itinerary/schemas.py`: unchanged. `ItemAddIn` and `EditResultOut` are already contract v1, so no regeneration is needed. The exported OpenAPI was diffed against `contracts/`, with no difference.
+- `apps/backend/app/itinerary/router.py`: API-25 is wired to `edits.add_item` (it answered 501 before).
+- `apps/backend/tests/api/test_edits.py`: TC-202, TC-203 (a duplicate place at a clashing time is kept as a second item, reported as OVERLAP, with no merge), INVALID_EDIT for day num_days+1 and for an unknown place, the empty-day row (IMD-152), TC-217 (a second tab's add, retime and remove on the old revision all answer 409 STALE_PLAN, and both the rows and API-24 are identical before and after), active generation 409, and a foreign trip 404.
+- `apps/backend/tests/authorization/route_matrix.py`: an API-25 entry. This file is not in the card's list. The TC-065 walk fails for any built owned route that is not in the matrix, and the project rules (docs/guides/project-rules.md) §9 requires an authorization test for every new owned route.
+- `apps/backend/app/itinerary/schemas.py`: unchanged. `ItemAddIn` and `EditResultOut` are already contract v1, so no regeneration is needed. The exported OpenAPI was diffed against `contracts/`, with no difference.
 
 Step 4 (revision check on every edit route) already holds in the shared `apply_edit`, as IMP-407 built it: lock the trip, then 409 GENERATION_IN_PROGRESS, then 409 STALE_PLAN, before anything is written. API-25 to API-27, and API-29 in IMP-505, all go through it.
 
 ## Commands and results
 
-Python tools were run from the worktree's `apps/api` with `PYTHONPATH=.` (and `app.__file__` was checked to point into the worktree).
+Python tools were run from the worktree's `apps/backend` with `PYTHONPATH=.` (and `app.__file__` was checked to point into the worktree).
 
 | Command | Result |
 | --- | --- |
@@ -32,7 +32,7 @@ Python tools were run from the worktree's `apps/api` with `PYTHONPATH=.` (and `a
 | `.venv/bin/ruff format --check app tests` | `205 files already formatted` |
 | `.venv/bin/mypy app` | `Success: no issues found in 118 source files` |
 | `.venv/bin/lint-imports` | `Contracts: 6 kept, 0 broken.` |
-| `pytest -q tests/authz/test_ownership.py -k tc_065` | `2 passed, 32 deselected in 0.23s` |
+| `pytest -q tests/authorization/test_ownership.py -k tc_065` | `2 passed, 32 deselected in 0.23s` |
 | `pytest -q tests/contract/test_openapi_contract.py` | `7 passed, 1 warning in 0.76s` |
 | `pytest -q --collect-only tests/api/test_edits.py -k "add_place or stale"` | `11/37 tests collected (26 deselected) in 0.03s` |
 | `python -m app.openapi_export` diffed with `contracts/` | no difference |
@@ -47,9 +47,9 @@ With `TEST_DATABASE_URL` pointing at the lead's PostgreSQL 16 + pgvector (databa
 | --- | --- |
 | `pytest -q tests/api/test_edits.py -k "add_place or stale"` | `13 passed, 32 deselected in 6.67s` |
 | `pytest -q tests/api/test_edits.py` | `45 passed in 23.63s` |
-| `pytest -q tests/authz` | `47 passed in 21.91s` |
+| `pytest -q tests/authorization` | `47 passed in 21.91s` |
 | `pytest -q tests/api/test_itinerary.py` | `23 passed in 14.61s` |
-| `pytest -q tests/api/test_edits.py tests/authz tests/api/test_itinerary.py` | `115 passed in 58.71s` |
+| `pytest -q tests/api/test_edits.py tests/authorization tests/api/test_itinerary.py` | `115 passed in 58.71s` |
 | `ruff check app tests` / `ruff format --check app tests` | `All checks passed!` / `205 files already formatted` |
 | `mypy app` / `lint-imports` | `Success: no issues found in 118 source files` / `Contracts: 6 kept, 0 broken.` |
 

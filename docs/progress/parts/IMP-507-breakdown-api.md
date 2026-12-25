@@ -21,7 +21,7 @@ So this part adds no engine, router or schema change. It adds the card's test fi
 
 ## Changed files
 
-- `apps/api/tests/unit/budget/test_breakdown.py` (created)
+- `apps/backend/tests/unit/budget/test_breakdown.py` (created)
   - TC-225: on a fixture trip, the day table (max + contingency_share) and the category table (max) each add up to `planning_total`. This is checked after conversion to the API-33 `DayCostLine` and `CategoryCostLine` JSON strings.
   - TC-300: the same sums, plus contingency equals the sum of the shares and the contingency row, for both SAMPLE itineraries (`two_day_walking`, `five_day_local_transport`) priced from `data/fixtures/sampleton/places.csv` with `item_cost`. Each runs under four input sets: no allowances and 0 %; allowances and 10 %; an uneven 7 % split; 50 %.
   - Low estimates add up to `estimate_lo`.

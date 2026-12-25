@@ -13,20 +13,20 @@
 
 ## Changed files
 
-- `apps/api/Dockerfile` (created, step 1). It builds in two stages on `python:3.12-slim`:
-  - **build stage:** builds a wheel of `apps/api`;
+- `apps/backend/Dockerfile` (created, step 1). It builds in two stages on `python:3.12-slim`:
+  - **build stage:** builds a wheel of `apps/backend`;
   - **runtime stage:** installs the wheel (non-editable, so the templates ship as package data), with no dev extras, tests or migrations, and runs as a non-root user `app` (uid 10001).
   - **Command:** `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`, started through `exec`.
   - **Version:** `BUILD_VERSION` falls back to Render's `RENDER_GIT_COMMIT`, then to `dev`, so `/health` reports the deployed commit for the deploy wait.
   - **Migrations:** none on start (IMD-38).
-- `apps/api/.dockerignore` (created). The build context is limited to `pyproject.toml` and `app/`, so `.venv`, tests and env files never reach the image. This file is not in the card's list; it keeps the image and the context small.
-- `apps/api/tests/smoke/conftest.py` (created): the `--base-url` and `--web-origin` options and the `base_url`, `web_origin` and `smoke_client` fixtures. Without `--base-url` every smoke test skips.
-- `apps/api/tests/smoke/test_deployed.py` (created, step 5; TC-288, TC-351):
+- `apps/backend/.dockerignore` (created). The build context is limited to `pyproject.toml` and `app/`, so `.venv`, tests and env files never reach the image. This file is not in the card's list; it keeps the image and the context small.
+- `apps/backend/tests/smoke/conftest.py` (created): the `--base-url` and `--web-origin` options and the `base_url`, `web_origin` and `smoke_client` fixtures. Without `--base-url` every smoke test skips.
+- `apps/backend/tests/smoke/test_deployed.py` (created, step 5; TC-288, TC-351):
   - `GET /health` returns 200 with `status`, `provider` and `environment`;
   - `GET /health/ready` must be 200 when present, and a 404 counts as "not present" (it arrives with IMP-201);
   - a CORS preflight and a simple request from a foreign origin get no `access-control-allow-origin`;
   - with `--web-origin`, the preflight from that origin is allowed.
-- `apps/api/tests/smoke/README.md` (modified): how to run the tests locally and against a deployment.
+- `apps/backend/tests/smoke/README.md` (modified): how to run the tests locally and against a deployment.
 - `.github/workflows/deploy-staging.yml` (created, step 4), job `deploy-staging`:
   - **Trigger:** `workflow_run` of CI, completed on `main`, with the job running only when CI's conclusion is success and its event is push. It never runs on pull requests.
   - **Configuration check:** checks the four `STAGING_*` secrets. If any is missing it prints `staging not configured (blocked by IMP-113)` with the missing names and succeeds.
@@ -51,7 +51,7 @@
 Not changed:
 
 - app code;
-- the `Makefile`: its `smoke` target already runs `pytest tests/smoke --base-url "$(URL)" $(ARGS)` in `apps/api`, as §4.7 says;
+- the `Makefile`: its `smoke` target already runs `pytest tests/smoke --base-url "$(URL)" $(ARGS)` in `apps/backend`, as §4.7 says;
 - `docker-compose.yml`: the `api` profile and its optional env file from IMP-105 were enough;
 - `docs/secrets.md`: draft PR #200 changes it;
 - migrations, contracts and CI job names.
@@ -77,11 +77,11 @@ Store: GitHub Actions secrets store (repository secrets). Owner role: DevOps Eng
 | --- | --- |
 | `git rev-parse --short origin/main` (preflight) | `daeb8e0` |
 | `docker info --format '{{.ServerVersion}}'` (preflight) | `29.9.2` |
-| `docker build -t group12-api:imp112 apps/api` | `#13 DONE 9.5s` |
+| `docker build -t group12-api:imp112 apps/backend` | `#13 DONE 9.5s` |
 | `docker image ls group12-api:imp112` | `image size: 366MB` |
 | Inside the image: `id`; `ls <site-packages>/app/ai/prompts/templates/itinerary_generate/v1/`; `pip list` filtered for pytest, ruff, mypy and respx | `uid=10001(app) gid=999(app) groups=999(app)`; `meta.json system.txt user.txt`; `no dev extras`; `no tests or migrations dirs` |
 | `make db-up` | ` Container group12-db-1 Healthy ` |
-| `docker compose exec -T db psql ... < apps/api/migrations/sql/test_auth_stub.sql` | `auth stub exit 0` |
+| `docker compose exec -T db psql ... < apps/backend/migrations/sql/test_auth_stub.sql` | `auth stub exit 0` |
 | `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/travel_test make db-migrate` | `INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, 0006 updated_at triggers; revokes the helper functions and alembic_version from browser roles (Appendix A.7).` |
 | `docker compose -f docker-compose.yml -f <scratch override: APP_ENV=local, AI_PROVIDER=MOCK, DATABASE_URL=...@db:5432/travel_test, ALLOWED_ORIGINS=http://localhost:3000> --profile api up -d --build --wait api` | ` Container group12-api-1 Healthy ` (logs: `Uvicorn running on http://0.0.0.0:8000`; no migration on start) |
 | `curl -s http://localhost:8000/health` | `{"status":"ok","version":"dev","environment":"local","provider":"MOCK"}` (`/health/ready`: 404, not present yet) |
@@ -105,7 +105,7 @@ Store: GitHub Actions secrets store (repository secrets). Owner role: DevOps Eng
 ## Blocked items (owner Kirtan, 2026-11-02, blocked by IMP-113)
 
 1. **Step 2:** the Render staging web service, with environment variables and auto-deploy off.
-2. **Step 3:** the Vercel project for `apps/web`, with the `NEXT_PUBLIC_*` variables.
+2. **Step 3:** the Vercel project for `apps/frontend-sample`, with the `NEXT_PUBLIC_*` variables.
 3. **Secrets:** the staging deploy secrets in the GitHub Actions store.
 4. **Step 6:** the cold-start measurements (three) and the wake-up routine.
 5. **The first configured deploy-staging run,** with the staging web page and `/health` checked.

@@ -8,10 +8,10 @@
 
 ## Files changed
 
-- apps/web/app/(app)/trips/[tripId]/costs/page.tsx: API-only summary, incomplete note, budget inputs and labelled breakdowns, loading/error/retry states.
-- apps/web/components/costs/CostBreakdown.tsx: two accessible tables, exact §6.5 day/category shapes and contingency shares, server values only; unavailable category prices hidden.
-- apps/web/components/labels/SourceBadge.tsx: Traveller input label for server allowance lines.
-- apps/web/tests/unit/costs/CostBreakdown.test.tsx; docs/test-reports/label-review.md; this record.
+- apps/frontend-sample/app/(app)/trips/[tripId]/costs/page.tsx: API-only summary, incomplete note, budget inputs and labelled breakdowns, loading/error/retry states.
+- apps/frontend-sample/components/costs/CostBreakdown.tsx: two accessible tables, exact §6.5 day/category shapes and contingency shares, server values only; unavailable category prices hidden.
+- apps/frontend-sample/components/labels/SourceBadge.tsx: Traveller input label for server allowance lines.
+- apps/frontend-sample/tests/unit/costs/CostBreakdown.test.tsx; docs/test-reports/label-review.md; this record.
 - Minimal itinerary label addition: ItineraryItemCard.tsx now shows hours_label; ItineraryItemCard.test.tsx and labels/AiBadge.test.tsx explicitly require both curated price/hours badges. These tests changed because the review adds the second factual label.
 - Explore already labels its values. Place-detail and summary screens/API implementations are absent (IMP-604/609), recorded as pending in label-review.md; no unrelated screens built.
 
@@ -21,7 +21,7 @@
 - Initial full web run: one old assertion assumed one Curated badge; updated it to require both price and hours badges.
 - `make test-web`: `Test Files  32 passed (32)`; `Tests  214 passed (214)`.
 - `make typecheck`: `Success: no issues found in 122 source files`; `✓ Types generated successfully` (exit 0).
-- `npm run lint --prefix apps/web`: `✖ 1 problem (0 errors, 1 warning)` (existing client navigation warning; exit 0).
+- `npm run lint --prefix apps/frontend-sample`: `✖ 1 problem (0 errors, 1 warning)` (existing client navigation warning; exit 0).
 
 ## Acceptance
 

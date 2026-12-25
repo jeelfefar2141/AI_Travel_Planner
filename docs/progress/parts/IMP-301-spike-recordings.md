@@ -12,8 +12,8 @@
 ## Changed files
 
 - `docs/decisions/gemini-setup.md` (created): each fact with its source, date and status, and the live smoke line.
-- `apps/api/tests/fixtures/provider_recordings/gemini/` (created): ten JSON format fixtures and a README saying they are format fixtures until a live recording replaces them.
-- `apps/api/tests/unit/ai/test_gemini_adapter.py` (created, 58 tests): each fixture is replayed through the real SDK over a fake HTTP transport.
+- `apps/backend/tests/fixtures/provider_recordings/gemini/` (created): ten JSON format fixtures and a README saying they are format fixtures until a live recording replaces them.
+- `apps/backend/tests/unit/ai/test_gemini_adapter.py` (created, 58 tests): each fixture is replayed through the real SDK over a fake HTTP transport.
 
 ## Spike result
 
@@ -31,7 +31,7 @@
 | `make lint` | `All checks passed!` (ruff); `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 87 source files` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` (via `make check`, `TEST_DATABASE_URL` = the §4.7 default on `pgvector/pgvector:pg16`) | unit `446 passed, 1 warning`; contract `64 passed, 1 deselected, 1 warning`; api `232 passed, 1 warning`; authz `28 passed`; web `Tests  80 passed (80)` |
 | `make check` | exit 0 |
 

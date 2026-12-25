@@ -11,10 +11,10 @@
 
 ## Changed files
 
-- `apps/api/app/itinerary/repository.py`: `current_warnings` reads `itinerary_warnings` of the current `plan_revision`; `latest_version_id` now filters by `plan_revision`.
-- `apps/api/app/itinerary/service.py`: `findings` comes from those rows; `version_id` follows §5.9 (the newest version of the current revision, else null).
-- `apps/api/app/itinerary/router.py`: docstring.
-- `apps/api/tests/api/test_itinerary.py`: TC-195, findings of the current revision only, null `version_id`.
+- `apps/backend/app/itinerary/repository.py`: `current_warnings` reads `itinerary_warnings` of the current `plan_revision`; `latest_version_id` now filters by `plan_revision`.
+- `apps/backend/app/itinerary/service.py`: `findings` comes from those rows; `version_id` follows §5.9 (the newest version of the current revision, else null).
+- `apps/backend/app/itinerary/router.py`: docstring.
+- `apps/backend/tests/api/test_itinerary.py`: TC-195, findings of the current revision only, null `version_id`.
 
 Everything else the card's step 1 lists was already built by IMP-211 and IMP-308. `schemas.py` did not need a change, so API-24 keeps its declared shape.
 
@@ -25,7 +25,7 @@ Everything else the card's step 1 lists was already built by IMP-211 and IMP-308
 | Command | Result |
 | --- | --- |
 | `make test-api ARGS='-k itinerary'` | `21 passed, 305 deselected, 1 warning` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | exit 0: unit `755 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `326 passed, 1 warning`; authz `31 passed`; web `Tests  105 passed (105)`. Run before two comment-only edits |
 
 ## Acceptance

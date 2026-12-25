@@ -9,5 +9,5 @@ if [[ -e "$fixture_link" || -L "$fixture_link" ]]; then
 fi
 ln -s ../data "$fixture_link"
 trap 'rm -- "$fixture_link"' EXIT
-cd "$repo_dir/apps/api"
+cd "$repo_dir/apps/backend"
 timeout --signal=INT --kill-after=20s 15m .venv/bin/mutmut run --max-children 4 "$@"

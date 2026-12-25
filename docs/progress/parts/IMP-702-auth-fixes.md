@@ -8,19 +8,19 @@
 
 ## Changed files
 
-- `apps/api/app/auth/tokens.py`: require `iss` and check it against `settings.supabase_url.rstrip("/") + "/auth/v1"` for HS256 and JWKS. Audience, expiry, algorithms and 30 s leeway are unchanged.
-- `apps/api/tests/unit/auth/test_tokens.py`: failing-then-passing foreign-issuer regression with the same 401 UNAUTHENTICATED envelope as a bad signature; required issuer, configured host, trailing slash, RS256 and ES256 cases.
-- `apps/api/tests/fixtures/auth.py`: shared token helper supplies the local issuer, and test settings use the same Supabase URL.
+- `apps/backend/app/auth/tokens.py`: require `iss` and check it against `settings.supabase_url.rstrip("/") + "/auth/v1"` for HS256 and JWKS. Audience, expiry, algorithms and 30 s leeway are unchanged.
+- `apps/backend/tests/unit/auth/test_tokens.py`: failing-then-passing foreign-issuer regression with the same 401 UNAUTHENTICATED envelope as a bad signature; required issuer, configured host, trailing slash, RS256 and ES256 cases.
+- `apps/backend/tests/fixtures/auth.py`: shared token helper supplies the local issuer, and test settings use the same Supabase URL.
 - This part record.
 
 ## Commands and result lines
 
 | Command | Result line |
 | --- | --- |
-| `apps/api/.venv/bin/pytest apps/api/tests/unit/auth/test_tokens.py -k wrong_issuer -q` (before fix) | `1 failed, 30 deselected in 0.16s`; `E       Failed: DID NOT RAISE Unauthenticated` |
-| `apps/api/.venv/bin/pytest apps/api/tests/unit/auth/test_tokens.py -k wrong_issuer -q` (after fix) | `1 passed, 35 deselected in 0.27s` |
-| `apps/api/.venv/bin/pytest apps/api/tests/unit/auth/test_tokens.py -q` | `36 passed in 1.11s` |
-| `apps/api/.venv/bin/ruff check apps/api/app/auth/tokens.py apps/api/tests/fixtures/auth.py apps/api/tests/unit/auth/test_tokens.py` | `All checks passed!` |
+| `apps/backend/.venv/bin/pytest apps/backend/tests/unit/auth/test_tokens.py -k wrong_issuer -q` (before fix) | `1 failed, 30 deselected in 0.16s`; `E       Failed: DID NOT RAISE Unauthenticated` |
+| `apps/backend/.venv/bin/pytest apps/backend/tests/unit/auth/test_tokens.py -k wrong_issuer -q` (after fix) | `1 passed, 35 deselected in 0.27s` |
+| `apps/backend/.venv/bin/pytest apps/backend/tests/unit/auth/test_tokens.py -q` | `36 passed in 1.11s` |
+| `apps/backend/.venv/bin/ruff check apps/backend/app/auth/tokens.py apps/backend/tests/fixtures/auth.py apps/backend/tests/unit/auth/test_tokens.py` | `All checks passed!` |
 | `supabase status -o env` (only API_URL inspected) and the running auth container issuer | `API_URL=http://127.0.0.1:54321`; `GOTRUE_JWT_ISSUER=http://127.0.0.1:54321/auth/v1` |
 
 ## Acceptance

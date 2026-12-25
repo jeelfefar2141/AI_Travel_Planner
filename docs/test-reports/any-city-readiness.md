@@ -20,11 +20,11 @@
 
 | Criterion | Tests on `main` | Last recorded result | Only staging can show |
 | --- | --- | --- | --- |
-| (a) itinerary or "not enough data", never a 5xx or blank screen | TC-467 `apps/api/tests/unit/livedata/test_normalise.py:507`, `:535`; TC-473 `apps/api/tests/api/test_live_destinations.py:259` to `:372`; TC-475 `apps/api/tests/api/test_live_import_jobs.py:391` to `:487`; TC-483 `apps/web/tests/unit/trips/CitySearch.test.tsx:230`, `ImportProgress.test.tsx:122`; TC-486 `apps/web/e2e/live-city.spec.ts:68`, `:158` | CI and E2E `live`: passed | ACC-21 with real data. A geocoder outage answers 503 by design (`app/places/live_service.py:130-132`, A2 §5), which the web shows as a message (`CitySearch.tsx:175-178`) |
-| (b) stored places only; tier, badges, attribution, "Price unknown" | TC-479 `apps/api/tests/api/test_live_generation.py:195`, `:211`; TC-484 `apps/web/tests/unit/labels/TierBadge.test.tsx:167` to `:388`, `LiveAttribution.test.tsx:70`; TC-485 `apps/web/tests/unit/costs/CostBreakdown.live.test.tsx:151`, `:209`; TC-486 (footer asserted on itinerary and costs, `live-city.spec.ts:133`, `:152`; explore in `TierBadge.test.tsx:388`) | CI and E2E `live`: passed | ACC-20. The summary page and the trip form's places and review steps carry no attribution (gap G6) |
+| (a) itinerary or "not enough data", never a 5xx or blank screen | TC-467 `apps/backend/tests/unit/livedata/test_normalise.py:507`, `:535`; TC-473 `apps/backend/tests/api/test_live_destinations.py:259` to `:372`; TC-475 `apps/backend/tests/api/test_live_import_jobs.py:391` to `:487`; TC-483 `apps/frontend-sample/tests/unit/trips/CitySearch.test.tsx:230`, `ImportProgress.test.tsx:122`; TC-486 `apps/frontend-sample/e2e/live-city.spec.ts:68`, `:158` | CI and E2E `live`: passed | ACC-21 with real data. A geocoder outage answers 503 by design (`app/places/live_service.py:130-132`, A2 §5), which the web shows as a message (`CitySearch.tsx:175-178`) |
+| (b) stored places only; tier, badges, attribution, "Price unknown" | TC-479 `apps/backend/tests/api/test_live_generation.py:195`, `:211`; TC-484 `apps/frontend-sample/tests/unit/labels/TierBadge.test.tsx:167` to `:388`, `LiveAttribution.test.tsx:70`; TC-485 `apps/frontend-sample/tests/unit/costs/CostBreakdown.live.test.tsx:151`, `:209`; TC-486 (footer asserted on itinerary and costs, `live-city.spec.ts:133`, `:152`; explore in `TierBadge.test.tsx:388`) | CI and E2E `live`: passed | ACC-20. The summary page and the trip form's places and review steps carry no attribution (gap G6) |
 | (c) provider failure → rule-based plan | TC-480 `test_live_generation.py:227` (timeout), `:247` (quota, IMD-44) | CI: passed | ACC-22 on staging (gap G4) |
-| (d) OFF = `c23d78b`; ON keeps the existing tests | TC-460 `apps/api/tests/unit/core/test_any_city_switch.py:56` to `:68`; TC-461 `apps/api/tests/contract/test_any_city_contract.py:52` to `:99`; TC-490 record [any-city-switch.md](any-city-switch.md) | OFF: CI on `07b4395` passed. ON: RUN-092 record on that branch: unit 1851, contract 96, api 678 passed; authz 84 passed with the two tests of IMD-219 also deselected. **Not verified:** an ON run of the unit, contract, authz and full api suites at `07b4395`, and any ON run of the web suite (the record has no web row) or of the existing curated E2E journeys (the `live` job runs `live-city` only) | ACC-23 on Ahmedabad |
-| (e) offline tests use fakes only | TC-471 `apps/api/tests/unit/livedata/test_fakes.py:195` to `:218`; socket guard `apps/api/tests/conftest.py:31`, `test_throttle.py:496`, `:503` | CI: passed | nothing |
+| (d) OFF = `c23d78b`; ON keeps the existing tests | TC-460 `apps/backend/tests/unit/core/test_any_city_switch.py:56` to `:68`; TC-461 `apps/backend/tests/contract/test_any_city_contract.py:52` to `:99`; TC-490 record [any-city-switch.md](any-city-switch.md) | OFF: CI on `07b4395` passed. ON: RUN-092 record on that branch: unit 1851, contract 96, api 678 passed; authz 84 passed with the two tests of IMD-219 also deselected. **Not verified:** an ON run of the unit, contract, authz and full api suites at `07b4395`, and any ON run of the web suite (the record has no web row) or of the existing curated E2E journeys (the `live` job runs `live-city` only) | ACC-23 on Ahmedabad |
+| (e) offline tests use fakes only | TC-471 `apps/backend/tests/unit/livedata/test_fakes.py:195` to `:218`; socket guard `apps/backend/tests/conftest.py:31`, `test_throttle.py:496`, `:503` | CI: passed | nothing |
 
 ## 2. "Cut if late" items (A2 §1.3)
 
@@ -33,10 +33,10 @@
 | Refresh of an expired live destination | Built for `completed`; **not for an expired `insufficient_data`** city through API-77 | `app/places/live_service.py:251-258` requeues `failed`, or `completed` and expired; the CLI also re-runs an expired `insufficient_data` row (`app/places/live_import.py:117-132`). A2 §6.1 says "failed, or past `expires_at`" (gap G15) |
 | Wikipedia as second guide source | Built | `app/livedata/providers/wiki.py:24-34` (both sources) |
 | Lexical guide passages without embeddings | Cut | `IMP-726-whole-task.md` "Cut if late"; `app/rag/service.py:464-465` falls back with no guides |
-| Prompt template v4 and its activation | Template built, hashed, **not activated** | `app/ai/prompts/templates/itinerary_generate/v4/`; `app/core/config.py:74` is `v2`; `eval/reports/live-v1-gemini-2026-11-25.md`; IMD-220 (e) |
+| Prompt template v4 and its activation | Template built, hashed, **not activated** | `app/ai/prompts/templates/itinerary_generate/v4/`; `app/core/config.py:74` is `v2`; `evaluation/reports/live-v1-gemini-2026-11-25.md`; IMD-220 (e) |
 | Nearby-city lookup through Overpass | Built, capital as fallback | `app/places/live_jobs.py:215-231`; `app/livedata/providers/base.py:178-186` |
 | Multi-zone countries (no longer "cut if late", IMD-216) | Built | `app/livedata/countries.py:813-824`; TC-464 (`IMP-724-countries.md`) |
-| Curated-versus-live evaluation report | Built (MOCK comparison) | `eval/reports/live-v1-2026-11-23.md` "Comparison with trips/v1" |
+| Curated-versus-live evaluation report | Built (MOCK comparison) | `evaluation/reports/live-v1-2026-11-23.md` "Comparison with trips/v1" |
 
 ## 3. Real-provider readiness
 
@@ -86,7 +86,7 @@ Tests: TC-475 `test_live_import_jobs.py:391`, TC-469 `test_clients.py:234`. Nomi
 
 **Only the fakes or SAMPLE recordings have exercised** (no record in the repository shows a real call):
 
-- every real response shape, size and duration: the client fixtures are SAMPLE (`apps/api/tests/unit/livedata/test_clients.py:1-4`);
+- every real response shape, size and duration: the client fixtures are SAMPLE (`apps/backend/tests/unit/livedata/test_clients.py:1-4`);
 - which `addresstype` Nominatim gives the demo cities: only city, town, village and municipality are kept (`osm.py:38-43`);
 - element counts, response size, import time (NFR-051 not measured) and memory of a large city;
 - the gate on real data, and which small town fails it;
@@ -96,11 +96,11 @@ Tests: TC-475 `test_live_import_jobs.py:391`, TC-469 `test_clients.py:234`. Nomi
 
 ## 4. Deployment readiness
 
-- **A2 §7.2 values for staging.** They are documented in `docs/guides/deployment.md:158-172`, with defaults in `app/core/config.py:91-103`. They are **not** in `infra/aws/services/api.staging.json.tmpl:21-44`. Each deploy sends the full rendered template (`deploy-staging.yml:158-159`), so a value added by hand in AWS would be replaced. With the switch ON and no `LIVE_DATA_PROVIDER`, the default `FAKE` stops start-up (`config.py:200-205`; TC-462 `test_any_city_switch.py:124`). Gap G1.
+- **A2 §7.2 values for staging.** They are documented in `docs/guides/deployment.md:158-172`, with defaults in `app/core/config.py:91-103`. They are **not** in `infrastructure/aws/services/api.staging.json.tmpl:21-44`. Each deploy sends the full rendered template (`deploy-staging.yml:158-159`), so a value added by hand in AWS would be replaced. With the switch ON and no `LIVE_DATA_PROVIDER`, the default `FAKE` stops start-up (`config.py:200-205`; TC-462 `test_any_city_switch.py:124`). Gap G1.
 - **Switch variable.** `STAGING_FEATURES_DISABLED` feeds the API (`api.staging.json.tmpl:26`) and the web build argument (`deploy-staging.yml:296`). Its present value: not verified (a repository variable).
 - **`WIKI_USER_AGENT` contact.** Still open, owner Kirtan (`deployment.md:163`; `IMP-733-environment.md` open issues). Gap G2.
-- **Production task template.** None: `infra/aws/services/` holds only the two staging templates (A2 §15.1), and `deploy-production.yml:201-202` needs `api.production.json.tmpl` and `web.production.json.tmpl`. Production is not created yet (`deployment.md:182`). Gap G5.
-- **ACC-22.** The staging template fixes `AI_PROVIDER` to `GEMINI` (`api.staging.json.tmpl:30`) and has no `MOCK_PROVIDER_SCENARIO`; no guide holds the steps to switch staging to the MOCK timeout and back. Gap G4. A release task run while the service environment is MOCK would re-embed the curated corpus with MOCK vectors, because the task uses the service's current environment (`deploy-staging.yml:198`), indexes every run (`apps/api/scripts/release.sh:22`) and re-embeds chunks of another model (`app/rag/repository.py:155`).
+- **Production task template.** None: `infrastructure/aws/services/` holds only the two staging templates (A2 §15.1), and `deploy-production.yml:201-202` needs `api.production.json.tmpl` and `web.production.json.tmpl`. Production is not created yet (`deployment.md:182`). Gap G5.
+- **ACC-22.** The staging template fixes `AI_PROVIDER` to `GEMINI` (`api.staging.json.tmpl:30`) and has no `MOCK_PROVIDER_SCENARIO`; no guide holds the steps to switch staging to the MOCK timeout and back. Gap G4. A release task run while the service environment is MOCK would re-embed the curated corpus with MOCK vectors, because the task uses the service's current environment (`deploy-staging.yml:198`), indexes every run (`apps/backend/scripts/release.sh:22`) and re-embeds chunks of another model (`app/rag/repository.py:155`).
 - **One task.** `minTaskCount` and `maxTaskCount` are 1 (`api.staging.json.tmpl:10-13`), as A2 §7.3 needs. The task has 256 CPU units and 512 MB (`:7-8`); the import parses and normalises in that process (`live_jobs.py:158-159`). Gap G12.
 - **Pre-import command.** The runbook gives the CLI lines "in the same way as the release task" but no `run-task` command (`any-city-staging.md:18-25`). The only written one-off pattern is for another command, marked "Not verified — run by Kirtan" (`deployment-guide.md:231-245`). Gap G13.
 
@@ -111,7 +111,7 @@ Tests: TC-475 `test_live_import_jobs.py:391`, TC-469 `test_clients.py:234`. Nomi
 - **Step-free is mostly unknown.** Only `wheelchair=yes` counts, and step-free trips leave out every place with an unknown value, so the list may be short (`normalise.py:195-201`; `app/generation/retrieval.py:119`).
 - **Ranking.** With no prices, the budget priority has no effect on live places (`IMP-727-whole-task.md` "Ranking note").
 - **Not checked by the team.** Places and texts come from OpenStreetMap, Wikivoyage and Wikipedia contributors (`CitySearch.tsx:16-17`). At most 300 places per city, the richest first (`normalise.py:21`, `:343-360`), inside a box of about 28 km around the centre (`countries.py:56`).
-- **Gemini overload.** While Gemini answers 503, plans end as the labelled rule-based plan (IMD-33; `eval/reports/live-v1-gemini-2026-11-25.md` sections 3, 4 and 6: 1 usable attempt of 24).
+- **Gemini overload.** While Gemini answers 503, plans end as the labelled rule-based plan (IMD-33; `evaluation/reports/live-v1-gemini-2026-11-25.md` sections 3, 4 and 6: 1 usable attempt of 24).
 - **No guide citations without embeddings.** If embedding fails during the import, plans cite no guide passage, and nothing embeds that city again before it expires (section 7, G9).
 - **Shared public services.** Nominatim, Overpass and MediaWiki are public instances with no guarantee. A busy Overpass fails an import, and the "regular use" budget is far below the app's caps (`IMP-723-throttle-isolation.md`).
 - **Old prompt wording.** v2 calls passages "curated sources", which is inexact for live guides (A2 §1.3).
@@ -149,7 +149,7 @@ The last line matters: the CLI itself does not check it (G11).
 ### 6.3 Import the four cities, one at a time
 
 ```sh
-cd apps/api
+cd apps/backend
 time .venv/bin/python -m app.places.live_import --query 'Jaipur, Rajasthan, India'
 time .venv/bin/python -m app.places.live_import --query 'Udaipur, Rajasthan, India'
 time .venv/bin/python -m app.places.live_import --query 'Mumbai, Maharashtra, India'
@@ -214,7 +214,7 @@ Severity 1 blocks an IMD-220 production-ON condition; 2 is a visible defect; 3 i
 | G3 | 1 | The Nominatim policy and the exact OSM credit text are not read; A2 §7.3 requires it before the first real call, so it blocks section 6 and TC-491. Facts recorded by the planner (section 3); Junaid's confirmation pending | Junaid (IMP-723, IMP-731) | yes (reading and a record) |
 | G4 | 1 | ACC-22 cannot be run on staging from the template, and no procedure is written (section 4) | Kirtan (IMP-733) | yes (procedure) |
 | G5 | 1 | No production template, so the production A2 §7.2 values cannot be reviewed (A2 §15.1) | Kirtan (IMP-733, IMP-801) | not needed; before IMP-801 |
-| G6 | 1 | Live place names without attribution on the summary page (`apps/web/app/(app)/trips/[tripId]/summary/page.tsx:53`, `PrintLayout.tsx:92`) and in the trip form (`PlacesStep.tsx:155`, `ReviewStep.tsx:171`); `LiveAttribution` is used on explore, itinerary and costs only. A2 §9.2 lists those three, A2 §10 says every screen: the team decides which reading IMD-220 (c) means | Krrish (IMP-729) | yes |
+| G6 | 1 | Live place names without attribution on the summary page (`apps/frontend-sample/app/(app)/trips/[tripId]/summary/page.tsx:53`, `PrintLayout.tsx:92`) and in the trip form (`PlacesStep.tsx:155`, `ReviewStep.tsx:171`); `LiveAttribution` is used on explore, itinerary and costs only. A2 §9.2 lists those three, A2 §10 says every screen: the team decides which reading IMD-220 (c) means | Krrish (IMP-729) | yes |
 | G7 | 1 | No real import has run (TC-491, NFR-051 not measured) | operator (section 6), Kirtan (staging) | local check yes; TC-491 on 28 November |
 | G8 | 2 | An Overpass HTTP 200 answer with an error note would count as data: a false "not enough data" (or a partial city) kept 30 days, with no forced re-import (section 3) | Manal (IMP-723, IMP-725) | yes |
 | G9 | 2 | Chunks left without embeddings are never embedded later: the release index is curated-only (`release.sh:18-22`), and `embed_destinations` is called by the import only (`live_jobs.py:236`). The Gemini overload of 24 and 25 November makes this likely during a pre-import | Nidhi (IMP-726) | yes |

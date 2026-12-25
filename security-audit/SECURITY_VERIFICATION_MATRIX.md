@@ -130,12 +130,12 @@ Evidence abbreviations: *Prod* = single read-only request to production, signed 
 | --- | --- | --- |
 | Every change through a reviewed pull request; Rebase and merge only | Pass | Repository settings described in the project rules §12; PR history |
 | CI gates: lint, types, import boundaries, tests, contract, audit, secrets, attribution | Pass | `.github/workflows/ci.yml` |
-| Secrets in a managed store, never in images or workflows | Pass | SSM `secrets` references in `infra/aws/services/*.tmpl` |
+| Secrets in a managed store, never in images or workflows | Pass | SSM `secrets` references in `infrastructure/aws/services/*.tmpl` |
 | Deploy credentials short-lived | Pass | OIDC role; `id-token: write` only in deploy jobs |
 | Third-party actions pinned to SHAs | Fail | SEC-12 |
 | Container image scanning in CI | Not tested | No scan step found; no Docker on the audit machine |
 | Dependency update automation | Fail (Low) | No `.github/dependabot.yml` in the repository; GitHub-side Dependabot alerts may still be on (repository admin to check). Recommended with SEC-12 |
-| CloudWatch alarms on errors and health | Not tested (PA) | No alarm set-up found in `infra/aws/` |
+| CloudWatch alarms on errors and health | Not tested (PA) | No alarm set-up found in `infrastructure/aws/` |
 
 ## Tests that need people or access the audit did not have
 

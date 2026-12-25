@@ -10,19 +10,19 @@
 | Base commit | `3ef57f4b276ff2a927396db67a4f6d570e3350cb` (`origin/main` when the branch was made) |
 | Date | 3 December 2026 |
 
-Only `apps/demo-web/**` and this record are touched. There is no backend, contract, migration, environment-variable or secret change.
+Only `apps/frontend/**` and this record are touched. There is no backend, contract, migration, environment-variable or secret change.
 
 ## Problem
 
-In `apps/demo-web/lib/data.ts`, the `destinations` entries for Udaipur and Varanasi had `img: null`. The landing cards under "Choose a city in the planner" showed an icon for them instead of a photo.
+In `apps/frontend/lib/data.ts`, the `destinations` entries for Udaipur and Varanasi had `img: null`. The landing cards under "Choose a city in the planner" showed an icon for them instead of a photo.
 
 ## Files by owner
 
 | Owner | Files | Change |
 | --- | --- | --- |
-| Manasvi Rathore | `apps/demo-web/lib/data.ts` | Commons photos, alt text and `credit` for Udaipur and Varanasi. New `LandingDestination` type with an optional `credit` for every entry |
-| Manasvi Rathore | `apps/demo-web/components/destination-card.tsx` (new), `apps/demo-web/app/page.tsx` | The landing card moved into `DestinationCard`. Adds the credit caption and the icon fallback when the image fails to load |
-| Krrish Kamani | `apps/demo-web/tests/unit/landing-cards.test.tsx` | New and updated tests |
+| Manasvi Rathore | `apps/frontend/lib/data.ts` | Commons photos, alt text and `credit` for Udaipur and Varanasi. New `LandingDestination` type with an optional `credit` for every entry |
+| Manasvi Rathore | `apps/frontend/components/destination-card.tsx` (new), `apps/frontend/app/page.tsx` | The landing card moved into `DestinationCard`. Adds the credit caption and the icon fallback when the image fails to load |
+| Krrish Kamani | `apps/frontend/tests/unit/landing-cards.test.tsx` | New and updated tests |
 | Nidhi Chauhan | `docs/progress/parts/RUN-142-landing-photos.md` | This record |
 
 ## Photos (found through the Commons API)
@@ -54,13 +54,13 @@ Alt text:
   - Link: the whole caption links to the Commons file page and opens in a new tab, with screen-reader text saying so.
   - Placement: the caption is a sibling of the card's button, not inside it, because a link inside a button is invalid HTML and cannot be reached by keyboard.
 - **Load failure:** `onError` swaps the image back to the existing icon visual and hides the credit.
-- **Images config (step 4):** `next.config.ts` already sets `images: { unoptimized: true }` in both modes, so Next.js needs no `remotePatterns`. No Content-Security-Policy is set anywhere in `apps/demo-web` (searched for `Content-Security` and `img-src`). The itinerary photos load from `upload.wikimedia.org` the same way. No change was needed.
+- **Images config (step 4):** `next.config.ts` already sets `images: { unoptimized: true }` in both modes, so Next.js needs no `remotePatterns`. No Content-Security-Policy is set anywhere in `apps/frontend` (searched for `Content-Security` and `img-src`). The itinerary photos load from `upload.wikimedia.org` the same way. No change was needed.
 
 ## Commands
 
 | Command | Result |
 | --- | --- |
-| `cd apps/demo-web && npm ci --no-audit --no-fund` | `added 497 packages in 5s` |
+| `cd apps/frontend && npm ci --no-audit --no-fund` | `added 497 packages in 5s` |
 | `npx vitest run tests/unit/landing-cards.test.tsx` | `Tests  19 passed (19)` |
 | `npm run lint` | exit 0, no output from eslint |
 | `npx tsc --noEmit` | exit 0, no output |

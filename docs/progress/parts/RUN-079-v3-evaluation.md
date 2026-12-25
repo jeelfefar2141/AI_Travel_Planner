@@ -9,8 +9,8 @@
 
 ## Changed files
 
-- `eval/results/20261116T042221Z-mock/`, `eval/results/20261116T042224Z-mock/`, `eval/results/20261116T042246Z-gemini/`: `run.json` and `scores.json`, copied unchanged from the clean evaluation worktree at BASE. `raw/` is not committed, as for earlier runs.
-- `eval/reports/RUN-079-prompt-v3.md`: commands, records, tables and gate verdict.
+- `evaluation/results/20261116T042221Z-mock/`, `evaluation/results/20261116T042224Z-mock/`, `evaluation/results/20261116T042246Z-gemini/`: `run.json` and `scores.json`, copied unchanged from the clean evaluation worktree at BASE. `raw/` is not committed, as for earlier runs.
+- `evaluation/reports/RUN-079-prompt-v3.md`: commands, records, tables and gate verdict.
 - `docs/progress/parts/RUN-079-v3-evaluation.md` (this record).
 
 ## Runs
@@ -35,7 +35,7 @@ The checks used a throwaway local PostgreSQL 16 + pgvector (pgserver, port 55432
 - `make lint` → `All matched files use Prettier code style!`
 - `make typecheck` → `✓ Types generated successfully`
 - `make imports` → `Contracts: 6 kept, 0 broken.`
-- `make openapi-check` → `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`
+- `make openapi-check` → `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`
 - `make test-unit` → `1204 passed, 1 warning in 26.25s`
 - `make test-contract` → `91 passed, 2 deselected, 1 warning in 20.76s`
 - `make test-api` → `565 passed, 1 warning in 217.65s (0:03:37)`

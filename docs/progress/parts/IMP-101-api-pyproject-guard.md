@@ -11,10 +11,10 @@
 
 ## Changed files
 
-- `apps/api/pyproject.toml` (created): Python 3.12 (`>=3.12,<3.13`); the runtime dependencies and dev extra of step 3, nothing else; setuptools build backend (needed by `pip install -e`, not a runtime dependency); ruff, mypy (strict on `app/`) and pytest configuration with the markers `live` and `slow`.
-- `apps/api/.importlinter` (created): the §4.4 Layers contract and the §4.4 Vendor isolation row (two import-linter sections, one per half of the row).
-- `apps/api/tests/conftest.py` (created): the provider socket guard.
-- `apps/api/tests/unit/test_socket_guard.py` (created): the test for card criterion 6.
+- `apps/backend/pyproject.toml` (created): Python 3.12 (`>=3.12,<3.13`); the runtime dependencies and dev extra of step 3, nothing else; setuptools build backend (needed by `pip install -e`, not a runtime dependency); ruff, mypy (strict on `app/`) and pytest configuration with the markers `live` and `slow`.
+- `apps/backend/.importlinter` (created): the §4.4 Layers contract and the §4.4 Vendor isolation row (two import-linter sections, one per half of the row).
+- `apps/backend/tests/conftest.py` (created): the provider socket guard.
+- `apps/backend/tests/unit/test_socket_guard.py` (created): the test for card criterion 6.
 - This record (created).
 
 The Makefile was not changed: its API lines ran as soon as `pyproject.toml` and `.importlinter` existed.
@@ -46,7 +46,7 @@ Hosts in `PROVIDER_HOSTS` (the one list later cards add to):
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
-| `rm -rf apps/api/.venv apps/web/node_modules`, then `make setup && make lint && make typecheck && make imports` (TC-335) | `Contracts: 3 kept, 0 broken.`; exit 0; both directories present afterwards. Inside the run: `All checks passed!`, `23 files already formatted` (ruff), `All matched files use Prettier code style!`, `Success: no issues found in 13 source files` (mypy) |
+| `rm -rf apps/backend/.venv apps/frontend-sample/node_modules`, then `make setup && make lint && make typecheck && make imports` (TC-335) | `Contracts: 3 kept, 0 broken.`; exit 0; both directories present afterwards. Inside the run: `All checks passed!`, `23 files already formatted` (ruff), `All matched files use Prettier code style!`, `Success: no issues found in 13 source files` (mypy) |
 | `make test-unit` | `============================== 20 passed in 0.19s ==============================` |
 | `make test` | `No test files found, exiting with code 0` (vitest); exit 0. API suites: `20 passed in 0.16s` (unit), `pytest: no tests collected (exit 5 treated as success)` (contract, api, authz) |
 | `make check` | `No test files found, exiting with code 0`; exit 0. Inside: `All checks passed!`, `20 passed in 0.22s`, `Contracts: 3 kept, 0 broken.` |
@@ -76,7 +76,7 @@ Installed versions (pip, 2026-10-31): fastapi 0.162.0, uvicorn 0.54.0, pydantic 
 
 | Criterion | Status | How |
 | --- | --- | --- |
-| Card 1: `make setup` exits 0 on a clean clone and creates apps/api/.venv and apps/web/node_modules | verified | TC-335 run after deleting both directories; exit 0; both present afterwards |
+| Card 1: `make setup` exits 0 on a clean clone and creates apps/backend/.venv and apps/frontend-sample/node_modules | verified | TC-335 run after deleting both directories; exit 0; both present afterwards |
 | Card 2: `make lint`, `make typecheck`, `make imports` exit 0, running ruff, mypy and lint-imports | verified | TC-335 output shows ruff check and format, mypy strict and lint-imports with 3 contracts kept; no pending message printed |
 | Card 3 (re-run): every §4.7 target exists | verified | `make -n` loop over the 26 targets printed no `FAIL` line |
 | Card 6: a test that opens a connection to a provider host fails unless it is marked `live` | verified | `tests/unit/test_socket_guard.py`, 20 passed under `make test-unit`; mutation check shows the tests fail without the guard |

@@ -8,12 +8,12 @@
 
 ## Files changed
 
-- apps/api/tests/api/test_versions.py: `test_switch_off_keeps_exactly_one_backup_after_repeated_regenerations`. A named version is saved with the switch on, then the switch is turned off and the whole itinerary is regenerated three times through API-31 (mode rule_based, MOCK job path). It asserts: the named version remains; apart from the current plan's own version (API-24 `version_id`) exactly one automatic version remains, and it is the `regeneration` snapshot of the previous plan (plan_revision current - 1, no generation_id); API-38 restore of it answers 404.
+- apps/backend/tests/api/test_versions.py: `test_switch_off_keeps_exactly_one_backup_after_repeated_regenerations`. A named version is saved with the switch on, then the switch is turned off and the whole itinerary is regenerated three times through API-31 (mode rule_based, MOCK job path). It asserts: the named version remains; apart from the current plan's own version (API-24 `version_id`) exactly one automatic version remains, and it is the `regeneration` snapshot of the previous plan (plan_revision current - 1, no generation_id); API-38 restore of it answers 404.
 - docs/progress/parts/RUN-077-one-backup.md: this record.
 
 ## Finding
 
-The test passed on the first run, before any code change: 1 backup. `service.retain_versions` (called by every version write: `service.save_plan`, `service.save_regeneration`, `edits.apply_edit` and `versions.snapshot_current`, which `snapshot_before_regeneration`, `save_named` and `restore` use) keeps two automatic versions with the switch off: the current plan's version and one backup. The current plan's version cannot go (API-24 and API-23 report it as `version_id` and `itinerary_version_id`, and the newest version is never deleted), so two automatic rows is "one backup copy" in IMD-191's sense. PD-RUN-075-I2 counted those two rows, not two backups. So `apps/api/app/itinerary/versions.py` and `service.py` are unchanged.
+The test passed on the first run, before any code change: 1 backup. `service.retain_versions` (called by every version write: `service.save_plan`, `service.save_regeneration`, `edits.apply_edit` and `versions.snapshot_current`, which `snapshot_before_regeneration`, `save_named` and `restore` use) keeps two automatic versions with the switch off: the current plan's version and one backup. The current plan's version cannot go (API-24 and API-23 report it as `version_id` and `itinerary_version_id`, and the newest version is never deleted), so two automatic rows is "one backup copy" in IMD-191's sense. PD-RUN-075-I2 counted those two rows, not two backups. So `apps/backend/app/itinerary/versions.py` and `service.py` are unchanged.
 
 ## Commands and results
 

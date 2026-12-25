@@ -11,10 +11,10 @@
 
 ## Changed files
 
-- `apps/api/app/validation/rules.py`: rules `must_visit_missing`, `unknown_place`, `outside_trip_dates`, added to `RULES` after the schedule rules in the order of the §8.12 table.
-- `apps/api/app/validation/README.md`: sections for the three rules with their boundary cases.
-- `apps/api/tests/unit/validation/test_rules_references.py` (created).
-- `apps/api/tests/unit/validation/test_rules_schedule.py`: its context now holds the test place as active, so the new UNKNOWN_PLACE rule does not fire on the schedule cases.
+- `apps/backend/app/validation/rules.py`: rules `must_visit_missing`, `unknown_place`, `outside_trip_dates`, added to `RULES` after the schedule rules in the order of the §8.12 table.
+- `apps/backend/app/validation/README.md`: sections for the three rules with their boundary cases.
+- `apps/backend/tests/unit/validation/test_rules_references.py` (created).
+- `apps/backend/tests/unit/validation/test_rules_schedule.py`: its context now holds the test place as active, so the new UNKNOWN_PLACE rule does not fire on the schedule cases.
 
 ## Commands and results
 
@@ -27,8 +27,8 @@
 | `make lint` | exit 0 (`All matched files use Prettier code style!`) |
 | `make typecheck` | `Success: no issues found in 107 source files` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
-| `cd apps/api && python -m pytest tests/unit/validation --cov=app/validation --cov-report=term` | not run to a result: `error: unrecognized arguments: --cov=app/validation --cov-report=term` (pytest-cov is not installed; adding it is RUN-059) |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
+| `cd apps/backend && python -m pytest tests/unit/validation --cov=app/validation --cov-report=term` | not run to a result: `error: unrecognized arguments: --cov=app/validation --cov-report=term` (pytest-cov is not installed; adding it is RUN-059) |
 | `make test-api`, `make test-authz` | not run to a result: no PostgreSQL or Docker on this machine (connection refused on port 5432); this part touches no database code. Evidence comes from the CI `api` job |
 
 ## Acceptance criteria

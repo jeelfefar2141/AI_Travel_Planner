@@ -6,8 +6,8 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-API_DIR := apps/api
-WEB_DIR := apps/web
+API_DIR := apps/backend
+WEB_DIR := apps/frontend-sample
 VENV := $(API_DIR)/.venv
 PY312 := python3.12
 
@@ -62,9 +62,9 @@ stack-up:
 	supabase start
 	@echo ""
 	@echo "stack-up: run 'supabase status -o env' and copy these values into your untracked env files:"
-	@echo "  JWT_SECRET       -> SUPABASE_JWT_SECRET in apps/api/.env"
-	@echo "  ANON_KEY         -> NEXT_PUBLIC_SUPABASE_ANON_KEY in apps/web/.env.local"
-	@echo "  SERVICE_ROLE_KEY -> SUPABASE_SERVICE_ROLE_KEY in apps/api/.env (local E2E only)"
+	@echo "  JWT_SECRET       -> SUPABASE_JWT_SECRET in apps/backend/.env"
+	@echo "  ANON_KEY         -> NEXT_PUBLIC_SUPABASE_ANON_KEY in apps/frontend-sample/.env.local"
+	@echo "  SERVICE_ROLE_KEY -> SUPABASE_SERVICE_ROLE_KEY in apps/backend/.env (local E2E only)"
 	@echo "  Never paste these values into a tracked file, an issue or a pull request (docs/secrets.md)."
 
 stack-down:
@@ -78,7 +78,7 @@ db-down:
 	docker compose down
 
 # Applies migrations 0001 onwards to DATABASE_URL (§5.5). On plain PostgreSQL (compose db, CI), apply
-# apps/api/migrations/sql/test_auth_stub.sql first; the Supabase stack already has the auth schema.
+# apps/backend/migrations/sql/test_auth_stub.sql first; the Supabase stack already has the auth schema.
 db-migrate:
 	cd $(API_DIR) && .venv/bin/alembic upgrade head
 
@@ -139,7 +139,7 @@ test-api:
 	else echo "test-api: $(API_PENDING)"; fi
 
 test-authz:
-	@if $(API_READY); then cd $(API_DIR) && .venv/bin/pytest tests/authz $(ARGS); $(PYTEST_EXIT); \
+	@if $(API_READY); then cd $(API_DIR) && .venv/bin/pytest tests/authorization $(ARGS); $(PYTEST_EXIT); \
 	else echo "test-authz: $(API_PENDING)"; fi
 
 test-web:
@@ -149,7 +149,7 @@ test: test-unit test-contract test-api test-authz test-web
 
 # IMD-225: the demo-web front-end's checks (the CI job demo-web runs the same). Build placeholders
 # only fill in NEXT_PUBLIC_* values that are not set; no page calls them during the build.
-DEMO_WEB_DIR := apps/demo-web
+DEMO_WEB_DIR := apps/frontend
 demo-web-check:
 	npm ci --prefix $(DEMO_WEB_DIR)
 	npm run lint --prefix $(DEMO_WEB_DIR)

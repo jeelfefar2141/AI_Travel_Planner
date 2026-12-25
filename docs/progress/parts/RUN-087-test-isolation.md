@@ -9,19 +9,19 @@
 
 ## Problem
 
-With a real `ORS_API_KEY` in a developer's untracked `apps/api/.env` (or shell), `make test-authz` gave `25 passed, 14 skipped, 62 errors`: the routing client read the key through `get_settings()`, called OpenRouteService, and the socket guard refused the call. CI has no `.env` and passed. Reproduced in this run with a dummy shell value: `ORS_API_KEY=dummy-not-a-key make test-authz` gave `============ 25 passed, 14 skipped, 1 warning, 62 errors in 19.16s =============` before the change.
+With a real `ORS_API_KEY` in a developer's untracked `apps/backend/.env` (or shell), `make test-authz` gave `25 passed, 14 skipped, 62 errors`: the routing client read the key through `get_settings()`, called OpenRouteService, and the socket guard refused the call. CI has no `.env` and passed. Reproduced in this run with a dummy shell value: `ORS_API_KEY=dummy-not-a-key make test-authz` gave `============ 25 passed, 14 skipped, 1 warning, 62 errors in 19.16s =============` before the change.
 
 ## Change (tests only)
 
-- `apps/api/tests/conftest.py`: new autouse fixture `isolate_local_provider_keys`. For every test not marked `live` it removes `ORS_API_KEY` from the environment and wraps `app.core.config.load_settings` so the accessor `get_settings()` returns an empty ORS key, unless the test sets `ORS_API_KEY` itself; it clears the `get_settings` cache and the routing `get_client` cache before and after the test. Live tests keep their real environment.
+- `apps/backend/tests/conftest.py`: new autouse fixture `isolate_local_provider_keys`. For every test not marked `live` it removes `ORS_API_KEY` from the environment and wraps `app.core.config.load_settings` so the accessor `get_settings()` returns an empty ORS key, unless the test sets `ORS_API_KEY` itself; it clears the `get_settings` cache and the routing `get_client` cache before and after the test. Live tests keep their real environment.
 - Why not `ORS_API_KEY=""`: `Settings` uses `env_ignore_empty=True`, so an empty value falls back to the `.env` file and the local key would still apply.
 - The fixture uses a private `pytest.MonkeyPatch.context()` rather than the shared `monkeypatch` fixture. A first version that shared it changed the teardown order with the socket guard and left the guard patched after `test_tc_035_generate_runs_with_socket_connect_patched_to_raise`, which failed `test_live_test_is_not_blocked_by_the_guard` (2 failed); the private context fixed this.
 - No change to app code, the socket guard, the ORS client, CI files or any `.env` file.
 
 ## Changed files
 
-- apps/api/tests/conftest.py (modified)
-- apps/api/tests/unit/core/test_local_key_isolation.py (created)
+- apps/backend/tests/conftest.py (modified)
+- apps/backend/tests/unit/core/test_local_key_isolation.py (created)
 - docs/progress/parts/RUN-087-test-isolation.md (created)
 
 ## Commands run
@@ -52,7 +52,7 @@ The full `make check` for the branch is recorded in the pull request and the SYN
 | Non-live tests never depend on, or reach the network because of, a local `ORS_API_KEY` | verified | `test_local_key_isolation.py`: shell variable removed, a key in a local env file is not used (other values from the file still apply), routing client built without the key; proof runs above give the same counts as plain runs with 0 errors |
 | A test that sets `ORS_API_KEY` itself keeps it | verified | `test_a_key_the_test_sets_itself_is_kept`; existing `test_get_client_reads_the_settings_once` passes |
 | Live tests keep their real environment | verified (by code) | the fixture returns early for tests marked `live`; no live test ran in this run |
-| No app-code change | verified | `git diff --stat` touches only `apps/api/tests/` and this record |
+| No app-code change | verified | `git diff --stat` touches only `apps/backend/tests/` and this record |
 
 ## Blockers
 

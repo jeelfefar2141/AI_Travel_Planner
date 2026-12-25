@@ -23,7 +23,7 @@
 | `make lint` | `All checks passed!`, `269 files already formatted`, `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 139 source files`, `✓ Types generated successfully` |
 | `make imports` | `Contracts: 7 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date` |
 | `make test` (exit 0): test-unit | `1851 passed, 1 warning in 8.87s` |
 | test-contract | `99 passed, 2 deselected, 1 warning in 20.01s` |
 | test-api | `680 passed, 1 warning in 139.31s (0:02:19)` |

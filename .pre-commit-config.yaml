@@ -22,25 +22,25 @@ repos:
     hooks:
       - id: ruff-check
         name: ruff check (api)
-        entry: apps/api/.venv/bin/ruff check --config apps/api/pyproject.toml
+        entry: apps/backend/.venv/bin/ruff check --config apps/backend/pyproject.toml
         language: system
         types: [python]
-        files: ^apps/api/
+        files: ^apps/backend/
       - id: ruff-format
         name: ruff format --check (api)
-        entry: apps/api/.venv/bin/ruff format --check --config apps/api/pyproject.toml
+        entry: apps/backend/.venv/bin/ruff format --check --config apps/backend/pyproject.toml
         language: system
         types: [python]
-        files: ^apps/api/
+        files: ^apps/backend/
       - id: web-lint
         name: eslint (web)
-        entry: npm run lint --prefix apps/web
+        entry: npm run lint --prefix apps/frontend-sample
         language: system
-        files: ^apps/web/.*\.(ts|tsx|js|jsx|mjs)$
+        files: ^apps/frontend-sample/.*\.(ts|tsx|js|jsx|mjs)$
         pass_filenames: false
       - id: web-format
         name: prettier --check (web)
-        entry: npm run format:check --prefix apps/web
+        entry: npm run format:check --prefix apps/frontend-sample
         language: system
-        files: ^apps/web/
+        files: ^apps/frontend-sample/
         pass_filenames: false

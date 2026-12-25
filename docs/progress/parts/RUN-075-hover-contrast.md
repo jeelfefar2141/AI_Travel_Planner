@@ -28,9 +28,9 @@ Dark theme: globals.css defines no dark token set, and ui-design.md §2 says the
 
 ## Files changed
 
-- apps/web/app/globals.css: the two tokens and their `--color-*` theme entries.
-- apps/web/components/ui/button.tsx: the destructive variant classes.
-- apps/web/tests/unit/ui/button.test.tsx: one new case. Destructive uses the solid tokens and no opacity-mixed background.
+- apps/frontend-sample/app/globals.css: the two tokens and their `--color-*` theme entries.
+- apps/frontend-sample/components/ui/button.tsx: the destructive variant classes.
+- apps/frontend-sample/tests/unit/ui/button.test.tsx: one new case. Destructive uses the solid tokens and no opacity-mixed background.
 - docs/guides/ui-design.md: the token table and contrast table rows. The guide requires an update in the same change when a token changes.
 - This record.
 

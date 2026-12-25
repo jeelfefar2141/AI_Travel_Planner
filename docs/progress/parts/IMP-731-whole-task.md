@@ -9,10 +9,10 @@
 
 ## Changed files
 
-- `apps/api/tests/authz/test_any_city_routes.py` (created): 4 TC-487 tests.
+- `apps/backend/tests/authorization/test_any_city_routes.py` (created): 4 TC-487 tests.
   - The route-set test pins the OFF app explicitly (`features_disabled=""`), so it stays correct under `ANY_CITY_SUITE_ON=1`.
-- `apps/api/tests/fixtures/injection_corpus.json`: new keys `osm_names` and `wiki_paragraphs` (3 strings each); the comment names IMP-731. The `sql` and `prompt` lists are unchanged.
-- `apps/api/tests/api/test_injection.py`: 2 TC-488 cases added at the end (with their helpers and imports). The existing TC-349 and TC-357 tests are unchanged.
+- `apps/backend/tests/fixtures/injection_corpus.json`: new keys `osm_names` and `wiki_paragraphs` (3 strings each); the comment names IMP-731. The `sql` and `prompt` lists are unchanged.
+- `apps/backend/tests/api/test_injection.py`: 2 TC-488 cases added at the end (with their helpers and imports). The existing TC-349 and TC-357 tests are unchanged.
 - `docs/test-reports/security-any-city.md` (created): the A2 §7.3 and §11 review, the RUN-090 log-privacy fix, and the open item for the policy pages.
 
 `route_matrix.py` is unchanged.
@@ -23,7 +23,7 @@
 | --- | --- |
 | `make test-authz ARGS='-k any_city'` | 4 passed, 101 deselected, 1 warning in 0.51s |
 | `make test-api ARGS='-k injection'` | 27 passed, 653 deselected, 1 warning in 7.34s |
-| `ANY_CITY_SUITE_ON=1 pytest tests/authz/test_any_city_routes.py tests/api/test_injection.py -k "any_city or tc_488"` | 6 passed, 25 deselected in 1.48s |
+| `ANY_CITY_SUITE_ON=1 pytest tests/authorization/test_any_city_routes.py tests/api/test_injection.py -k "any_city or tc_488"` | 6 passed, 25 deselected in 1.48s |
 
 ## Acceptance
 

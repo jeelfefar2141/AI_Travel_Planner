@@ -4,10 +4,10 @@
 - Owner: Het Lathiya (4 points, both endpoint and merge commits)
 - Status: MERGED-READY (local gate passed).
 - Base commit: ce2c63d
-- Files changed: generation/router.py, generation/service.py, tests/api/test_generations.py, tests/contract/test_openapi_contract.py, tests/authz/route_matrix.py; this record. The save half changes generation/pipeline.py and itinerary/service.py; the integration fixture correction also changes tests/api/test_generation_failures.py.
-- Commands: preflight `(cd apps/api && .venv/bin/alembic heads)` → `0007 (head)`; `git diff --check` → empty output.
+- Files changed: generation/router.py, generation/service.py, tests/api/test_generations.py, tests/contract/test_openapi_contract.py, tests/authorization/route_matrix.py; this record. The save half changes generation/pipeline.py and itinerary/service.py; the integration fixture correction also changes tests/api/test_generation_failures.py.
+- Commands: preflight `(cd apps/backend && .venv/bin/alembic heads)` → `0007 (head)`; `git diff --check` → empty output.
 - Acceptance verified by the final real-database suites: snapshot-on-start, idempotency, scope, ownership, stale revision, caps, transactional merge and switch-off. TC-376 browser execution awaits CI.
-- Files outside the run list: tests/authz/route_matrix.py → new implemented routes must enter the mandatory ownership inventory.
+- Files outside the run list: tests/authorization/route_matrix.py → new implemented routes must enter the mandatory ownership inventory.
 - Blockers: none.
 - Proposed decisions: none.
 - Open issues: TC-376 browser execution and member screenshots await CI/member evidence; no backend blocker.
@@ -37,13 +37,13 @@
 
 **Tests**
 
-- apps/api/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
-- apps/web/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
+- apps/backend/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
+- apps/frontend-sample/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
 
 
 ## Transactional merge (second Het commit)
 
-- Files changed: apps/api/app/generation/pipeline.py, apps/api/app/itinerary/service.py, apps/api/tests/api/test_generations.py, apps/api/tests/fixtures/pipeline.py; this record.
+- Files changed: apps/backend/app/generation/pipeline.py, apps/backend/app/itinerary/service.py, apps/backend/tests/api/test_generations.py, apps/backend/tests/fixtures/pipeline.py; this record.
 - The save verifies the start request hash against the current plan revision and compares that revision again under the trip lock. No generation_settings field, table or migration is added.
 - Day scope deletes only target unlocked items. Other days and their row identities and timestamps are read only. Full regeneration merges all days around the existing locked rows. Fixed positions, local times, durations, origin, notes and citations survive; new items use the new validated citations.
 - Target travel and prices are recomputed, the whole trip is validated, the revision is bumped, warnings and a regeneration version are written, and the generation completes in the same transaction. Any failure rolls back the plan; jobs.run then fails the generation.
@@ -64,7 +64,7 @@
 - A1 §6.10: locked citations survive; new items take only the new generation's validated passage citations (`test_regenerate_new_items_take_the_new_generation_citations`).
 - Kept day themes retain their own generation provenance. `test_regenerate_rule_based_day_keeps_other_days_and_their_theme_labels` compares the complete non-target API day payloads and raw row hashes after a rule-based day regeneration.
 - TC-372: verified by 404 from both switched-off routes and a successful manual retime; authorization is verified by the two-user matrix and final 71-case suite.
-- Additional file outside the run list: apps/api/tests/api/test_generation_failures.py → preserve the existing fallback regression by matching the real start-hash protocol.
+- Additional file outside the run list: apps/backend/tests/api/test_generation_failures.py → preserve the existing fallback regression by matching the real start-hash protocol.
 - No dropped parts, blockers or proposed decisions. This is this owner's only integration fix commit.
 
 ## Final batch checks (RUN-076b)
@@ -78,9 +78,9 @@ Database: disposable PostgreSQL 16.15 with pgvector 0.6.0 on loopback port 55476
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test` (all five suites) | `======================= 1185 passed, 1 warning in 19.39s =======================`; `================= 91 passed, 2 deselected, 1 warning in 20.98s =================`; `================== 564 passed, 1 warning in 195.46s (0:03:15) ==================`; `============================= 71 passed in 44.04s ==============================`; `      Tests  283 passed (283)` |
 | `make test-api ARGS='-k regenerate'` | `================ 21 passed, 543 deselected, 1 warning in 16.64s ================` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | `make check exit: 0`; all constituent checks passed. The final `make test` above also includes the subsequently added day-theme provenance regression. |
 | `make e2e ARGS='itinerary-edit --list'` | `Total: 4 tests in 1 file` |
-| `(cd apps/api && .venv/bin/alembic heads)` | `0007 (head)` |
+| `(cd apps/backend && .venv/bin/alembic heads)` | `0007 (head)` |
 
 Not run locally: `make e2e ARGS='itinerary-edit'` requires the local authentication stack, and Docker is unavailable in this WSL distro. Discovery is verified; TC-376 browser execution is not yet verified. The branch's one E2E dispatch includes this file. No live provider or recorded evaluation run was used.

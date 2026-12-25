@@ -10,16 +10,16 @@
 
 ## Sources used (every command below comes from one of these)
 
-- `Makefile` target `eval` (lines 177 to 180): `cd apps/api && .venv/bin/python -m app.evaluation.run --dataset $(DATASET) --provider $(PROVIDER) $(ARGS)`.
-- `apps/api/app/evaluation/run.py`, the CLI options:
+- `Makefile` target `eval` (lines 177 to 180): `cd apps/backend && .venv/bin/python -m app.evaluation.run --dataset $(DATASET) --provider $(PROVIDER) $(ARGS)`.
+- `apps/backend/app/evaluation/run.py`, the CLI options:
   - `--dataset`, `--suite` (default `generation`);
   - `--provider` (`MOCK`, `GEMINI`, `RULE_BASED`);
-  - `--repeats` (default **3**), `--out` (default `eval/results/<run_id>/`);
+  - `--repeats` (default **3**), `--out` (default `evaluation/results/<run_id>/`);
   - `--prompt-version` (the `itinerary_generate` versions in the registry: v1, v2, v3, v4).
   - A GEMINI run is refused (exit 2) without `GEMINI_API_KEY`.
-- `eval/README.md` (the `--prompt-version` usage) and `eval/reports/RUN-079-prompt-v3.md` (how the last prompt-gate GEMINI run was made: clean worktree, commands, what is committed).
-- `eval/reports/final-baseline.md` (IMD-213: the final GEMINI v2 run `20261120T165222Z-gemini`).
-- The Gemini adapter, `apps/api/app/ai/providers/gemini.py`:
+- `evaluation/README.md` (the `--prompt-version` usage) and `evaluation/reports/RUN-079-prompt-v3.md` (how the last prompt-gate GEMINI run was made: clean worktree, commands, what is committed).
+- `evaluation/reports/final-baseline.md` (IMD-213: the final GEMINI v2 run `20261120T165222Z-gemini`).
+- The Gemini adapter, `apps/backend/app/ai/providers/gemini.py`:
   - `MAX_ATTEMPTS = 2`, i.e. at most one retry, for timeouts, rate limits and outages only, as `GEMINI_MAX_RETRIES` (default 1) allows;
   - no repair call in the evaluation harness;
   - the generation suite makes **no embedding calls**, because gr-2 requests are grounded with no passages.
@@ -48,11 +48,11 @@ cd ../group12-eval
 git status --porcelain                                  # must print nothing
 ```
 
-- **`make eval` inside the worktree.** It runs `apps/api/.venv/bin/python`, and a fresh worktree has no `apps/api/.venv` (an untracked directory). Use one of two ways:
+- **`make eval` inside the worktree.** It runs `apps/backend/.venv/bin/python`, and a fresh worktree has no `apps/backend/.venv` (an untracked directory). Use one of two ways:
   - (i) run `make setup` in the worktree first, then use the `make eval` commands below; or
-  - (ii) as in RUN-079, run the same module with the main checkout's environment: `cd apps/api && PYTHONPATH=. <main checkout>/apps/api/.venv/bin/python -m app.evaluation.run …` with the same options.
+  - (ii) as in RUN-079, run the same module with the main checkout's environment: `cd apps/backend && PYTHONPATH=. <main checkout>/apps/backend/.venv/bin/python -m app.evaluation.run …` with the same options.
   - Either way the record is written by the same module.
-- The env names above are needed. Supply them for these commands only, by exporting them in that shell, not in a committed file. The worktree has no `apps/api/.env`.
+- The env names above are needed. Supply them for these commands only, by exporting them in that shell, not in a committed file. The worktree has no `apps/backend/.env`.
 
 ## Command list, in order (minimum Gemini calls)
 
@@ -81,14 +81,14 @@ Notes on the list:
 
 As in RUN-079 and IMP-732:
 
-- Each run prints `evaluation <run_id>: <N> attempts, written to …/eval/results/<run_id>`. Keep the printed line for the report.
-- Commit `eval/results/<run_id>/run.json` and `scores.json`, copied unchanged. **Do not commit `raw/`** (model outputs). The worktree keeps them until the report merges (IMD-200).
-- Write `eval/reports/live-v1-gemini-<date>.md`, named like `live-v1-2026-11-23.md`. It holds:
+- Each run prints `evaluation <run_id>: <N> attempts, written to …/evaluation/results/<run_id>`. Keep the printed line for the report.
+- Commit `evaluation/results/<run_id>/run.json` and `scores.json`, copied unchanged. **Do not commit `raw/`** (model outputs). The worktree keeps them until the report merges (IMD-200).
+- Write `evaluation/reports/live-v1-gemini-<date>.md`, named like `live-v1-2026-11-23.md`. It holds:
   - the run ids and commands;
   - `git_commit`, `prompt_version` and `prompt_version_overridden` quoted from each `run.json`;
   - the tables below and the gate verdict.
-- These go on a branch as one part commit by the IMP-732 owner (Manya, `docs(eval): IMP-732 …`), through the usual pull request. If the operator cannot commit, they can hand back the `eval/results/<run_id>/` folders (without `raw/`) and the printed lines, and Manya's next run writes the report.
-- Check before committing: `git status` in the worktree shows only the new `eval/results/<run_id>/` folders.
+- These go on a branch as one part commit by the IMP-732 owner (Manya, `docs(eval): IMP-732 …`), through the usual pull request. If the operator cannot commit, they can hand back the `evaluation/results/<run_id>/` folders (without `raw/`) and the printed lines, and Manya's next run writes the report.
+- Check before committing: `git status` in the worktree shows only the new `evaluation/results/<run_id>/` folders.
 - Never commit a key or env file. The records hold no key and no prompt body (`run.py`: "Keys and prompt bodies are never written").
 
 ## (e) IMD-195 activation criteria for v4, and the numbers to read
@@ -135,7 +135,7 @@ none
 
 ## Open issues
 
-- **Does not exist:** a `make` variable for the prompt version or the repeat count. Both are passed through `ARGS` (`--prompt-version`, `--repeats`), as `eval/README.md` shows.
+- **Does not exist:** a `make` variable for the prompt version or the repeat count. Both are passed through `ARGS` (`--prompt-version`, `--repeats`), as `evaluation/README.md` shows.
 - **Does not exist:** a ready virtual environment in a fresh evaluation worktree for `make eval`. Use `make setup` there, or the RUN-079 direct-module form.
 - live-v1 with no passages cannot show v4's passage-title sentence at work. A gr-2 live dataset with passages is future work (IMP-732 record).
 

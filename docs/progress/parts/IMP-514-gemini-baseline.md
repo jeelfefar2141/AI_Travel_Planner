@@ -9,22 +9,22 @@
 
 ## Changed files
 
-- `eval/results/20261114T104200Z-gemini/run.json` (created): the GEMINI run record of dataset trips/v1, `git_commit` 15475eb. As for the earlier records, only `run.json` is committed; `scores.json` and `raw/` were written and not committed.
-- `eval/reports/baseline-1.md` (created): dataset size 15, metric values, observed prompt problems and the statement that no claim is made beyond these 15 trips.
+- `evaluation/results/20261114T104200Z-gemini/run.json` (created): the GEMINI run record of dataset trips/v1, `git_commit` 15475eb. As for the earlier records, only `run.json` is committed; `scores.json` and `raw/` were written and not committed.
+- `evaluation/reports/baseline-1.md` (created): dataset size 15, metric values, observed prompt problems and the statement that no claim is made beyond these 15 trips.
 
 ## Commands and results
 
 | Command | Result |
 | --- | --- |
-| `make eval PROVIDER=GEMINI DATASET=trips/v1` (clean detached checkout of 15475eb; key read by the application from the untracked `apps/api/.env`, never printed or passed on a command line) | `evaluation 20261114T104200Z-gemini: 45 attempts, written to .../eval/results/20261114T104200Z-gemini` |
+| `make eval PROVIDER=GEMINI DATASET=trips/v1` (clean detached checkout of 15475eb; key read by the application from the untracked `apps/backend/.env`, never printed or passed on a command line) | `evaluation 20261114T104200Z-gemini: 45 attempts, written to .../evaluation/results/20261114T104200Z-gemini` |
 | Secret scan of `run.json`, `scores.json` and `raw/` (`grep -ciE 'api[_-]?key\|AIza'`) | 0 matches |
 
 ## Acceptance criteria
 
 | Criterion | Status | How |
 | --- | --- | --- |
-| TC-391: eval/results contains a GEMINI run record for dataset v1 | verified | `eval/results/20261114T104200Z-gemini/run.json`: provider GEMINI, model `gemini-3.5-flash-lite`, case_count 15, 45 attempts, 1 failure (`schema_violation`) |
-| PR-12: the baseline note states the dataset size and makes no claim beyond it | verified | `eval/reports/baseline-1.md`, sections "Dataset size" and "What this baseline does not claim" |
+| TC-391: evaluation/results contains a GEMINI run record for dataset v1 | verified | `evaluation/results/20261114T104200Z-gemini/run.json`: provider GEMINI, model `gemini-3.5-flash-lite`, case_count 15, 45 attempts, 1 failure (`schema_violation`) |
+| PR-12: the baseline note states the dataset size and makes no claim beyond it | verified | `evaluation/reports/baseline-1.md`, sections "Dataset size" and "What this baseline does not claim" |
 
 ## Blockers
 

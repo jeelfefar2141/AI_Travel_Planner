@@ -54,5 +54,5 @@ Compiled by IMP-499 (RUN-064) on 14 November 2026 from the part records and the 
 | Repair call through the retry allowance; TC-141 in mode ai | IMP-401, IMP-406 | Nidhi, Manya (IMP-502) |
 | API-12 is a 501 stub; staging reset uses a fresh account (IMD-163) | IMP-414 | Kirtan, Manal (IMP-602) |
 | Local `make test-web` flakes under load; CI is the stability signal | RUN-059 fallback-wording | operator (idle-machine run ×10) |
-| `infra/aws/02_rds.sh`, `04_ssm.sh`, `06_services.sh` still use `file:///dev/stdin` | RUN-059 devops-bundle | Kirtan |
+| `infrastructure/aws/02_rds.sh`, `04_ssm.sh`, `06_services.sh` still use `file:///dev/stdin` | RUN-059 devops-bundle | Kirtan |
 | IMD-159 code change: domain wording for a malformed `Money.currency` | RUN-059 devops-bundle | Kirtan |

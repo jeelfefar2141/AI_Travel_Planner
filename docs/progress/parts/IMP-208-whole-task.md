@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/app/ai/factory.py` (created; steps 1 to 3):
+- `apps/backend/app/ai/factory.py` (created; steps 1 to 3):
   - **`get_provider(settings=None) -> ModelProvider`:** cached for the process (`functools.cache` on the provider name, `APP_ENV`, the scenario and the model id); `reset_provider_cache()` is for tests. Each adapter is imported inside its own branch:
     - MOCK gives `MockProvider(MOCK_PROVIDER_SCENARIO, app_env=APP_ENV)`.
     - GEMINI gives `GeminiPendingProvider` until IMP-301 (see the reconciliation below).
@@ -23,11 +23,11 @@
     - It calls `health_check()` once and logs provider, model, adapter version and health. There are no secrets in that log, and a provider that is not `ok` logs a warning without stopping the app.
   - **`get_model_provider(request)` and `ModelProviderDep`:** the FastAPI dependency for generation code (IMP-210). It returns `app.state.model_provider` from start-up, or builds it when the lifespan did not run (tests with a plain `TestClient`). It can be overridden with `app.dependency_overrides`.
   - **Keys:** read only through `Settings`. The module imports no `os`, `pathlib`, `dotenv` or `json` and opens no file.
-- `apps/api/app/main.py` (modified, Manal's file; step 2): `create_app` now passes a `lifespan` that runs `startup_provider(settings)` and stores the result in `app.state.model_provider`. A `ConfigError` is logged as `configuration error: …` and stops start-up.
+- `apps/backend/app/main.py` (modified, Manal's file; step 2): `create_app` now passes a `lifespan` that runs `startup_provider(settings)` and stores the result in `app.state.model_provider`. A `ConfigError` is logged as `configuration error: …` and stops start-up.
   - The existing `check_settings` call still runs first in `create_app`, unchanged.
   - `/health` (API-01, IMD-80), the error envelope and the routers are unchanged.
   - **Reason:** card step 2 (resolve the provider at start-up and expose it through a dependency) and §8.4 (the template check).
-- `apps/api/tests/unit/ai/test_factory.py` (created, 20 tests; step 4): each `AI_PROVIDER` value and its message; caching; GEMINI in staging and production compared with local and test; the GEMINI config error on generate; an unknown value at load and in the factory; FINETUNED_MODEL at `create_app`, in the factory and at start-up; key source and no key in logs (TC-013); `.env` git-ignored; missing prompt template; MOCK start-up with an unchanged `/health`; the existing checks still first; the dependency, with start-up and override and without start-up; only the factory imports concrete adapters (AST scan of `app/`).
+- `apps/backend/tests/unit/ai/test_factory.py` (created, 20 tests; step 4): each `AI_PROVIDER` value and its message; caching; GEMINI in staging and production compared with local and test; the GEMINI config error on generate; an unknown value at load and in the factory; FINETUNED_MODEL at `create_app`, in the factory and at start-up; key source and no key in logs (TC-013); `.env` git-ignored; missing prompt template; MOCK start-up with an unchanged `/health`; the existing checks still first; the dependency, with start-up and override and without start-up; only the factory imports concrete adapters (AST scan of `app/`).
 
 `core/config.py` is unchanged. It already stops start-up for an unknown `AI_PROVIDER` (Literal, `ConfigError` without the value), for FINETUNED_MODEL ("not enabled before Stage 2"), for MOCK in production, and for GEMINI with an empty or placeholder key or model id in staging and production. The factory relies on those checks and does not repeat them.
 

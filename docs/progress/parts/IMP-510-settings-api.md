@@ -18,14 +18,14 @@
 
 ## Changed files
 
-- `apps/api/app/trips/domain.py`
+- `apps/backend/app/trips/domain.py`
   - `PLAN_AFFECTING_FIELDS` (dates, adults, children, group_needs, budget, destination).
   - `plan_affected(before, after)`, which is pure. It flags only a value that really changed. Group needs are compared as a set and budgets by value; a title change never counts.
-- `apps/api/app/trips/service.py`
+- `apps/backend/app/trips/service.py`
   - API-11 compares the stored trip with the merged draft through `domain.plan_affected`. This replaces the old sent-field check, `PLAN_FIELDS`, which is removed.
   - API-14 sets the flag only when a stored preference value or the must-visit set changes, or when no preferences existed before.
   - Step 6: changing the dates never touches itinerary days or items.
-- `apps/api/tests/api/test_trips.py`, with 10 new tests, all matching `-k stale`:
+- `apps/backend/tests/api/test_trips.py`, with 10 new tests, all matching `-k stale`:
   - TC-080: a date change on a planned trip makes it stale.
   - TC-081: a title-only change, and a whole form resent with only a new title, both stay fresh.
   - Each plan-affecting field makes the trip stale (6 cases).

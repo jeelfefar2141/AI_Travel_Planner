@@ -12,7 +12,7 @@
 
 - **IMP-608 objective** (`docs/spec/TASK_REGISTER.md`, `### IMP-608`): "The costs page and itinerary cost strip show near-budget and over-budget alerts and a contingency line that the traveller can set from 0 to 50 percent."
 - **IMP-608 step 4:** "Build BudgetAlert banners (role status, text not colour only) on the costs page and in the itinerary cost strip; add the contingency input to BudgetSettingsForm."
-- **IMP-608 files:** the card lists `apps/web/components/costs/BudgetAlert.tsx` (create) and `BudgetSettingsForm.tsx` (modify). It does not list the itinerary page or a cost-strip component.
+- **IMP-608 files:** the card lists `apps/frontend-sample/components/costs/BudgetAlert.tsx` (create) and `BudgetSettingsForm.tsx` (modify). It does not list the itinerary page or a cost-strip component.
 - **IMP-608 acceptance criteria:** FR-074 AC1-AC2 (TC-227, TC-228), FR-075 AC1-AC2 (TC-229, TC-230), the contingency applies to S_hi and the sums equal the planning total (TC-298, TC-300), and with both switches off "the costs page still shows the estimate and the validator budget warning" (TC-372). None of the acceptance criteria names the itinerary cost strip.
 - **FR-074** (§2 register): "The system shall show a banner when the estimated cost reaches the near-budget threshold or exceeds the budget." AC1/AC2 say "when displayed"; they name no screen.
 - **§7.5.7 Itinerary** (`docs/spec/IMPLEMENTATION_SPEC.md`): the header has "day tabs, cost strip (total and share of budget from API-33 `CostSummaryOut`), stale-plan banner".
@@ -22,15 +22,15 @@
 
 ## 2. What exists on main (f75aa94)
 
-- `apps/web/components/costs/BudgetAlert.tsx`: one `role="status"` banner per API-33 alert (BUDGET_NEAR, BUDGET_EXCEEDED), hidden when `budget_alerts` is off (IMP-608 budget-alert part, RUN-075).
-- `apps/web/app/(app)/trips/[tripId]/costs/page.tsx`: renders `<BudgetAlert alerts={data.alerts} />`, the estimate and planning total, `BudgetSettingsForm` (with the contingency field) and `CostBreakdown`, from `useCosts(tripId)` (API-33).
-- `apps/web/components/costs/BudgetSettingsForm.tsx`, `CostBreakdown.tsx`: present. No `CostSummary` or cost-strip component exists in `apps/web/components/costs/` (the directory holds only these three files).
-- `apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx` (511 lines): renders the title, day tabs or day list, `StalePlanBanner`, `WarningsPanel`, the map or list view and the item controls. It contains no reference to cost, budget, `totals`, `day_cost`, `useCosts` or `BudgetAlert` (searched with `grep -niE "cost|budget|price|estimate"` and `grep -rn "totals|day_cost"` in this run).
-- `apps/web/components/itinerary/` (`DayColumn.tsx`, `ItineraryItemCard.tsx` and the others): no total or day-cost display. Item cards show each item's price with its label.
-- API-33 `CostSummaryOut.budget` (`BudgetStatus`: amount, status, `ratio_pct`, excess) in `apps/api/app/budget/schemas.py` carries the share of budget.
-- API-24 (`apps/api/app/itinerary/schemas.py`): `ItineraryOut.totals` (`Totals`: currency, estimate, planning_total, complete, incomplete_count) and `Day.day_cost` (`DayCost`) are returned, and API-33 (`CostSummaryOut`, with `alerts`) is available through `useCosts` (`apps/web/lib/api/queries.ts`). So the data a strip would need is already served; only the web display is missing.
-- `apps/web/components/versions/PrintLayout.tsx` shows the day estimate and planning total on the summary print view.
-- `apps/web/components/shell/AppShell.tsx`: the trip navigation has a "Costs" tab linking to `/trips/{tripId}/costs`, so the alerts are one tab away from the itinerary.
+- `apps/frontend-sample/components/costs/BudgetAlert.tsx`: one `role="status"` banner per API-33 alert (BUDGET_NEAR, BUDGET_EXCEEDED), hidden when `budget_alerts` is off (IMP-608 budget-alert part, RUN-075).
+- `apps/frontend-sample/app/(app)/trips/[tripId]/costs/page.tsx`: renders `<BudgetAlert alerts={data.alerts} />`, the estimate and planning total, `BudgetSettingsForm` (with the contingency field) and `CostBreakdown`, from `useCosts(tripId)` (API-33).
+- `apps/frontend-sample/components/costs/BudgetSettingsForm.tsx`, `CostBreakdown.tsx`: present. No `CostSummary` or cost-strip component exists in `apps/frontend-sample/components/costs/` (the directory holds only these three files).
+- `apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx` (511 lines): renders the title, day tabs or day list, `StalePlanBanner`, `WarningsPanel`, the map or list view and the item controls. It contains no reference to cost, budget, `totals`, `day_cost`, `useCosts` or `BudgetAlert` (searched with `grep -niE "cost|budget|price|estimate"` and `grep -rn "totals|day_cost"` in this run).
+- `apps/frontend-sample/components/itinerary/` (`DayColumn.tsx`, `ItineraryItemCard.tsx` and the others): no total or day-cost display. Item cards show each item's price with its label.
+- API-33 `CostSummaryOut.budget` (`BudgetStatus`: amount, status, `ratio_pct`, excess) in `apps/backend/app/budget/schemas.py` carries the share of budget.
+- API-24 (`apps/backend/app/itinerary/schemas.py`): `ItineraryOut.totals` (`Totals`: currency, estimate, planning_total, complete, incomplete_count) and `Day.day_cost` (`DayCost`) are returned, and API-33 (`CostSummaryOut`, with `alerts`) is available through `useCosts` (`apps/frontend-sample/lib/api/queries.ts`). So the data a strip would need is already served; only the web display is missing.
+- `apps/frontend-sample/components/versions/PrintLayout.tsx` shows the day estimate and planning total on the summary print view.
+- `apps/frontend-sample/components/shell/AppShell.tsx`: the trip navigation has a "Costs" tab linking to `/trips/{tripId}/costs`, so the alerts are one tab away from the itinerary.
 - Earlier records: `IMP-309-day-view.md` lists the cost strip as "still to come" and says `day_cost` and `totals` "are not shown yet"; `IMP-608-budget-alert.md` marks "Banner in the itinerary cost strip" not verified because no cost strip exists.
 
 ## 3. Gap
@@ -47,9 +47,9 @@ Closing the gap is not a defect fix in an existing component: it needs a new cos
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
-| `grep -niE "cost\|budget\|price\|estimate" "apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx" apps/web/components/itinerary/DayColumn.tsx` | no output (no match) |
-| `grep -rn "planning_total\|day_cost\|\.totals" apps/web/app apps/web/components apps/web/lib` (excluding generated types) | matches only in `costs/page.tsx`, `components/versions/PrintLayout.tsx` and `lib/api/queries.ts:316` |
-| `ls apps/web/components/costs` | `BudgetAlert.tsx`, `BudgetSettingsForm.tsx`, `CostBreakdown.tsx` |
+| `grep -niE "cost\|budget\|price\|estimate" "apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx" apps/frontend-sample/components/itinerary/DayColumn.tsx` | no output (no match) |
+| `grep -rn "planning_total\|day_cost\|\.totals" apps/frontend-sample/app apps/frontend-sample/components apps/frontend-sample/lib` (excluding generated types) | matches only in `costs/page.tsx`, `components/versions/PrintLayout.tsx` and `lib/api/queries.ts:316` |
+| `ls apps/frontend-sample/components/costs` | `BudgetAlert.tsx`, `BudgetSettingsForm.tsx`, `CostBreakdown.tsx` |
 
 ## Not run
 
@@ -76,4 +76,4 @@ none
 
 ## Open issues
 
-- none. (The strip's "share of budget" is already served by API-33 as `CostSummaryOut.budget.ratio_pct` in `apps/api/app/budget/schemas.py`, so the alternative needs no contract change and no client arithmetic.)
+- none. (The strip's "share of budget" is already served by API-33 as `CostSummaryOut.budget.ratio_pct` in `apps/backend/app/budget/schemas.py`, so the alternative needs no contract change and no client arithmetic.)

@@ -51,19 +51,19 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- Makefile (create); CLAUDE.md (create); README.md (create); apps/api/pyproject.toml (create); apps/api/.importlinter (create); apps/web/package.json (create); .editorconfig (create); .gitignore (create); .pre-commit-config.yaml (create); docs/progress/sprint-1.md (create); docs/progress/gates.md (create); docs/spec/ (create); apps/api/tests/conftest.py (create); .claude/settings.json (create); docs/progress/parts/README.md (create)
+- Makefile (create); CLAUDE.md (create); README.md (create); apps/backend/pyproject.toml (create); apps/backend/.importlinter (create); apps/frontend-sample/package.json (create); .editorconfig (create); .gitignore (create); .pre-commit-config.yaml (create); docs/progress/sprint-1.md (create); docs/progress/gates.md (create); docs/spec/ (create); apps/backend/tests/conftest.py (create); .claude/settings.json (create); docs/progress/parts/README.md (create)
 
 **Implementation**
 
 1. Commit the document set the operator placed in docs/spec/ before this run (IMPLEMENTATION_SPEC.md, TASK_REGISTER.md, DECISION_REGISTER.md, TRACEABILITY_MATRIX.md, SPRINT_EXECUTION_GUIDE.md, ORCHESTRATOR_PROMPT.md and sql/ with the Appendix A files) exactly as supplied; if any file is missing, stop and report it.
-2. Create the directory tree of §4 (apps/api/app/<modules> with empty __init__.py, apps/web, contracts/, data/fixtures/, data/places/, docs/{spec,progress,decisions,guides,test-reports,acceptance}, eval/{datasets,results,reports}, .github/workflows) with a one-line README.md or module docstring per directory stating its purpose (NFR-033).
-3. Write apps/api/pyproject.toml for Python 3.12: runtime deps fastapi, uvicorn[standard], pydantic>=2, pydantic-settings, sqlalchemy>=2 with psycopg[binary] 3, alembic, httpx, PyJWT[crypto], google-genai; dev extra: pytest, pytest-asyncio, respx, ruff, mypy, import-linter, pip-audit; configure ruff, mypy (strict on app/), pytest markers live and slow.
-4. Create apps/web with Next.js (App Router, TypeScript strict, ESLint, Tailwind) and add scripts dev, build, lint, typecheck (tsc --noEmit), format:check (prettier --check .), test (vitest run), e2e (playwright test); commit the lockfile.
+2. Create the directory tree of §4 (apps/backend/app/<modules> with empty __init__.py, apps/frontend-sample, contracts/, data/fixtures/, data/places/, docs/{spec,progress,decisions,guides,test-reports,acceptance}, evaluation/{datasets,results,reports}, .github/workflows) with a one-line README.md or module docstring per directory stating its purpose (NFR-033).
+3. Write apps/backend/pyproject.toml for Python 3.12: runtime deps fastapi, uvicorn[standard], pydantic>=2, pydantic-settings, sqlalchemy>=2 with psycopg[binary] 3, alembic, httpx, PyJWT[crypto], google-genai; dev extra: pytest, pytest-asyncio, respx, ruff, mypy, import-linter, pip-audit; configure ruff, mypy (strict on app/), pytest markers live and slow.
+4. Create apps/frontend-sample with Next.js (App Router, TypeScript strict, ESLint, Tailwind) and add scripts dev, build, lint, typecheck (tsc --noEmit), format:check (prettier --check .), test (vitest run), e2e (playwright test); commit the lockfile.
 5. Write the root Makefile with every target of §G (stack-up/down, db-up/down, db-migrate, db-reset, seed, api, web, lint, typecheck, imports, test-unit, test-contract, test-api, test-authz, test-web, test, e2e, openapi, openapi-check, eval, check, smoke, live-smoke); every target whose code arrives later prints 'not yet implemented (IMP-xxx)' and exits 0, so the required CI checks are green on the skeleton; test targets succeed when no tests exist yet (pytest exit code 5 is treated as success, vitest runs with --passWithNoTests, Playwright with --pass-with-no-tests); ARGS is passed through to pytest/vitest/playwright.
 6. Write .importlinter with the layer contract (routers > services > domain/repositories > clients) and the independence contract that only app.ai.providers.gemini imports google.genai and only app.ai.factory imports concrete adapters (NFR-031).
 7. Commit the root CLAUDE.md that the operator placed (the text of §12.1) unchanged; create docs/progress/sprint-1.md as the Sprint 1 index with one line per IMP-1xx task part (status todo), docs/progress/gates.md with SG-1..SG-8 headings, and docs/progress/parts/README.md describing the part record (one file per part, fields of CLAUDE.md §11 item 5; the record names its base commit, not its own head commit, because Rebase and merge changes commit IDs).
 8. Write README.md quick-start (prerequisites: Git, Docker, Supabase CLI, Python 3.12, Node LTS; then make setup, stack-up, db-up, db-migrate, seed, api, web) and pin Node with .nvmrc and Python with .python-version; record exact tool versions in docs/decisions/versions.md.
-9. Write apps/api/tests/conftest.py with a socket guard that refuses connections to provider hosts (Gemini, OpenRouteService) unless the test is marked `live` (blueprint §27.4); `make live-smoke` is the only path that sets the marker.
+9. Write apps/backend/tests/conftest.py with a socket guard that refuses connections to provider hosts (Gemini, OpenRouteService) unless the test is marked `live` (blueprint §27.4); `make live-smoke` is the only path that sets the marker.
 10. Write .claude/settings.json with {"attribution": {"commit": "", "pr": ""}} and deny rules that keep .env files unread (CLAUDE.md §12, IMD-61); in the Makefile, make setup also runs git config core.hooksPath .githooks once the hook exists (IMP-102). Kirtan's part merges first (tree, Makefile, CLAUDE.md, progress folders); Het's pyproject and socket-guard part is built on top of it.
 
 **Interfaces**
@@ -72,7 +72,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Acceptance criteria**
 
-- `make setup` exits 0 on a clean clone (Linux/macOS or WSL) and creates apps/api/.venv and apps/web/node_modules.
+- `make setup` exits 0 on a clean clone (Linux/macOS or WSL) and creates apps/backend/.venv and apps/frontend-sample/node_modules.
 - `make lint`, `make typecheck` and `make imports` exit 0 on the empty skeleton.
 - Every target listed in §G exists in the Makefile (`make -n <target>` succeeds for each).
 - CLAUDE.md at the root equals §12.1; docs/progress/sprint-1.md lists IMP-101..IMP-199.
@@ -110,7 +110,7 @@ Canonical ordered task list generated from the implementation specification (§1
 2. Use actions/setup-python with Python 3.12 and actions/setup-node with the .nvmrc version; cache pip and npm; no provider key is available to pull-request jobs (AI_PROVIDER=MOCK, APP_ENV=test).
 3. Add the pull-request template with: linked IMP task and FR/US IDs, what changed, tests run with commands and results, screenshots for UI, 'contract changed?' (OpenAPI/schema/migration) checkbox, part owner and reviewer; it carries no tool or AI-use statement and no generated-by footer (IMD-61).
 4. Write .githooks/commit-msg (POSIX sh, executable): first remove the path texts CLAUDE.md and .claude/ (any case) from the message, then reject it when it matches, case-insensitively, the line prefix co-authored-by:, the word anthropic, or the word claude (as in 'claude' or 'claude code'), printing which rule failed. Write scripts/check_attribution.sh for CI (job checkout with fetch-depth 0): for every commit in git rev-list --no-merges <pull_request.base.sha>..<pull_request.head.sha> taken from the event payload (never HEAD, which is GitHub's synthetic merge commit), fail when the author email is not in the repository variable TEAM_EMAILS, when the committer differs from the author, or when the message breaks the commit-msg rules; also fail when the pull request body matches the same patterns (IMD-61). Commits on main after Rebase and merge carry GitHub's committer and are not checked.
-5. Add CODEOWNERS: contracts/, apps/api/migrations/ and apps/api/app/schemas/ need Kirtan plus one other owner (NFR-033); apps/api/app/ai/ needs Nidhi.
+5. Add CODEOWNERS: contracts/, apps/backend/migrations/ and apps/backend/app/schemas/ need Kirtan plus one other owner (NFR-033); apps/backend/app/ai/ needs Nidhi.
 6. Document in docs/guides/contributing.md the Team Contribution Plan rules (§14.4): one branch per task part named feat|fix|chore/IMP-NNN-<part-slug>; Conventional Commits starting with the task ID, e.g. feat(itinerary): IMP-409 keyboard move controls, authored and committed as the part owner with one author and no Co-authored-by line (IMD-61); pull-request title naming the part, e.g. 'IMP-409 · move-controls part', assigned to the owner with the named reviewer; API part merges before its screen part; one migration per PR; Rebase and merge only (IMD-63); a part record in docs/progress/parts/ per pull request (IMD-62).
 7. Confirm that all ten members (Manal, Het, Junaid, Malhar, Jeel, Kirtan, Nidhi, Manya, Manasvi, Krrish) are collaborators on the private repository, and create the GitHub Projects board with one issue per task part (183 parts across the 108 cards of docs/spec/TASK_REGISTER.md), each assigned to its owner and labelled sprint-N and its points; Claude Code may generate the issue list as docs/progress/board-issues.md for the team to import (creating the board with gh needs the project scope: gh auth refresh -s project).
 8. Configure the repository (done by the repository admin, normally the owner of the private repository, with Kirtan): branch protection on main with PR required, one approving review, required checks lint-types, unit, guards, attribution, audit, api, linear history, no force push; pull-request merges allow Rebase and merge only (merge commits and squash merging off); the Actions variable TEAM_EMAILS. Branch protection and CODEOWNERS on a private repository need GitHub Pro, Team or Enterprise; without them the same rules are followed by agreement and checked by the planner. Record a screenshot.
@@ -153,7 +153,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/api/app/main.py (create); apps/api/app/core/config.py (create); apps/api/app/core/errors.py (create); apps/api/app/core/health.py (create); apps/api/app/core/request_id.py (create); apps/api/app/core/flags.py (create); apps/api/app/schemas/common.py (create); apps/api/tests/unit/core/test_config.py (create); apps/api/tests/api/test_health.py (create); apps/api/tests/conftest.py (modify)
+- apps/backend/app/main.py (create); apps/backend/app/core/config.py (create); apps/backend/app/core/errors.py (create); apps/backend/app/core/health.py (create); apps/backend/app/core/request_id.py (create); apps/backend/app/core/flags.py (create); apps/backend/app/schemas/common.py (create); apps/backend/tests/unit/core/test_config.py (create); apps/backend/tests/api/test_health.py (create); apps/backend/tests/conftest.py (modify)
 
 **Implementation**
 
@@ -179,8 +179,8 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/api/tests/unit/core/test_config.py — TC-290, TC-291, TC-042, TC-043, TC-037 — `make test-unit ARGS='-k config'`
-- apps/api/tests/api/test_health.py — TC-288, TC-044, TC-351 — `make test-api ARGS='-k health'`
+- apps/backend/tests/unit/core/test_config.py — TC-290, TC-291, TC-042, TC-043, TC-037 — `make test-unit ARGS='-k config'`
+- apps/backend/tests/api/test_health.py — TC-288, TC-044, TC-351 — `make test-api ARGS='-k health'`
 
 **Completion evidence**
 
@@ -200,7 +200,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/web/app/layout.tsx (create); apps/web/app/(public)/page.tsx (create); apps/web/app/(app)/layout.tsx (create); apps/web/components/shell/AppShell.tsx (create); apps/web/components/states/EmptyState.tsx (create); apps/web/components/states/ErrorState.tsx (create); apps/web/components/states/LoadingSkeleton.tsx (create); apps/web/components/ui/ (create); apps/web/lib/api/queries.ts (create); apps/web/lib/flags.ts (create); apps/web/tests/unit/shell/AppShell.test.tsx (create); apps/web/e2e/smoke.spec.ts (create); apps/web/playwright.config.ts (create); apps/web/vitest.config.ts (create)
+- apps/frontend-sample/app/layout.tsx (create); apps/frontend-sample/app/(public)/page.tsx (create); apps/frontend-sample/app/(app)/layout.tsx (create); apps/frontend-sample/components/shell/AppShell.tsx (create); apps/frontend-sample/components/states/EmptyState.tsx (create); apps/frontend-sample/components/states/ErrorState.tsx (create); apps/frontend-sample/components/states/LoadingSkeleton.tsx (create); apps/frontend-sample/components/ui/ (create); apps/frontend-sample/lib/api/queries.ts (create); apps/frontend-sample/lib/flags.ts (create); apps/frontend-sample/tests/unit/shell/AppShell.test.tsx (create); apps/frontend-sample/e2e/smoke.spec.ts (create); apps/frontend-sample/playwright.config.ts (create); apps/frontend-sample/vitest.config.ts (create)
 
 **Implementation**
 
@@ -220,12 +220,12 @@ Canonical ordered task list generated from the implementation specification (§1
 
 - At 360, 768, 1280 and 1920 px the landing page and an (app) placeholder page show no horizontal scroll and no clipped control (US-122 AC1-AC2, FR-114, TC-278).
 - AppShell exposes header, nav and main landmarks and a working skip link (unit test).
-- `make test-web` and `make lint` pass; `npm run build --prefix apps/web` succeeds.
+- `make test-web` and `make lint` pass; `npm run build --prefix apps/frontend-sample` succeeds.
 
 **Tests**
 
-- apps/web/tests/unit/shell/AppShell.test.tsx — TC-278 — `make test-web ARGS='AppShell'`
-- apps/web/e2e/smoke.spec.ts — TC-278 — `make e2e ARGS='smoke'`
+- apps/frontend-sample/tests/unit/shell/AppShell.test.tsx — TC-278 — `make test-web ARGS='AppShell'`
+- apps/frontend-sample/e2e/smoke.spec.ts — TC-278 — `make e2e ARGS='smoke'`
 
 **Completion evidence**
 
@@ -245,15 +245,15 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- supabase/config.toml (create); docker-compose.yml (create); .env.example (create); apps/web/.env.local.example (create); docs/guides/local-setup.md (create); docs/secrets.md (create)
+- supabase/config.toml (create); docker-compose.yml (create); .env.example (create); apps/frontend-sample/.env.local.example (create); docs/guides/local-setup.md (create); docs/secrets.md (create)
 
 **Implementation**
 
 1. Run `supabase init` at the root to create supabase/config.toml; keep default ports (API 54321, DB 54322, Studio 54323, Inbucket 54324) and set site_url and additional_redirect_urls to http://localhost:3000 and http://localhost:3000/auth/callback.
-2. Write docker-compose.yml with service db (image postgres:16, port 5432, POSTGRES_PASSWORD=postgres, database travel_test, healthcheck pg_isready) and service api (builds apps/api/Dockerfile, env_file apps/api/.env, port 8000; used for local container smoke, IMP-112).
-3. Write .env.example with every variable of §H grouped as blueprint §30.4 (placeholders in <angle brackets>, defaults for numbers, AI_PROVIDER=MOCK, local DATABASE_URL=postgresql+psycopg://postgres:postgres@127.0.0.1:54322/postgres, TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/travel_test); apps/web/.env.local.example holds only NEXT_PUBLIC_* lines.
+2. Write docker-compose.yml with service db (image postgres:16, port 5432, POSTGRES_PASSWORD=postgres, database travel_test, healthcheck pg_isready) and service api (builds apps/backend/Dockerfile, env_file apps/backend/.env, port 8000; used for local container smoke, IMP-112).
+3. Write .env.example with every variable of §H grouped as blueprint §30.4 (placeholders in <angle brackets>, defaults for numbers, AI_PROVIDER=MOCK, local DATABASE_URL=postgresql+psycopg://postgres:postgres@127.0.0.1:54322/postgres, TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/travel_test); apps/frontend-sample/.env.local.example holds only NEXT_PUBLIC_* lines.
 4. Make the Makefile targets stack-up/stack-down call supabase start/stop and print `supabase status -o env` hints for copying ANON_KEY and JWT_SECRET into the untracked env files; db-up/db-down call docker compose for service db.
-5. Add .env, apps/api/.env and apps/web/.env.local to .gitignore and add a CI guard step (in ci.yml) that fails if any tracked *.env file other than .env.example exists.
+5. Add .env, apps/backend/.env and apps/frontend-sample/.env.local to .gitignore and add a CI guard step (in ci.yml) that fails if any tracked *.env file other than .env.example exists.
 6. Write docs/guides/local-setup.md (60-minute target, NFR-032) and docs/secrets.md (variable, owner role, where stored, rotation rule; never a value).
 
 **Interfaces**
@@ -293,16 +293,16 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/api/alembic.ini (create); apps/api/migrations/env.py (create); apps/api/migrations/sql/0001_helpers.sql (create); apps/api/migrations/sql/0002_reference_data.sql (create); apps/api/migrations/sql/0003_accounts_trips.sql (create); apps/api/migrations/sql/0004_ai_and_plan.sql (create); apps/api/migrations/sql/0005_mvp_security.sql (create); apps/api/migrations/sql/0006_updated_at_triggers.sql (create); apps/api/migrations/sql/test_auth_stub.sql (create); apps/api/migrations/versions/0001_helpers.py (create); apps/api/app/db/session.py (create); apps/api/app/db/models/ (create); apps/api/tests/fixtures/db.py (create); apps/api/tests/api/test_schema_drift.py (create); apps/api/tests/authz/test_rls.py (create)
+- apps/backend/alembic.ini (create); apps/backend/migrations/env.py (create); apps/backend/migrations/sql/0001_helpers.sql (create); apps/backend/migrations/sql/0002_reference_data.sql (create); apps/backend/migrations/sql/0003_accounts_trips.sql (create); apps/backend/migrations/sql/0004_ai_and_plan.sql (create); apps/backend/migrations/sql/0005_mvp_security.sql (create); apps/backend/migrations/sql/0006_updated_at_triggers.sql (create); apps/backend/migrations/sql/test_auth_stub.sql (create); apps/backend/migrations/versions/0001_helpers.py (create); apps/backend/app/db/session.py (create); apps/backend/app/db/models/ (create); apps/backend/tests/fixtures/db.py (create); apps/backend/tests/api/test_schema_drift.py (create); apps/backend/tests/authorization/test_rls.py (create)
 
 **Implementation**
 
-1. Copy the six migration SQL files and the auth stub verbatim from Appendix A into apps/api/migrations/sql/ (do not retype them).
+1. Copy the six migration SQL files and the auth stub verbatim from Appendix A into apps/backend/migrations/sql/ (do not retype them).
 2. Create Alembic (sync engine with the psycopg driver, URL from DATABASE_URL) and six revisions 0001..0006 chained linearly; each upgrade() reads its SQL file and runs it with op.execute; revision ids are '0001'..'0006' (files 000N_<concern>.py); downgrade() runs sql/down/000N_<concern>.down.sql; `alembic heads` must print one head.
 3. In app/db/session.py create the async engine (postgresql+psycopg) and an async session factory plus a transaction() context helper used by services; no other module creates engines.
 4. Write SQLAlchemy 2 typed models for the 15 tables in app/db/models/ (one file per owning module: profiles.py, trips.py, places.py, generation.py, itinerary.py, budget.py, routing.py) with exactly the column names, types and nullability of the SQL; the generated column trips.num_days is read-only (Computed).
 5. Write tests/fixtures/db.py: a session-scoped fixture that creates the test database at TEST_DATABASE_URL, applies test_auth_stub.sql only if schema auth is absent, runs alembic upgrade head, and gives each test a transaction rolled back at the end; a helper inserts a row into auth.users for test users.
-6. Write tests/api/test_schema_drift.py that reflects the migrated database and compares tables, columns, types and nullability with the ORM metadata (fails on any difference), and tests/authz/test_rls.py that connects with role anon and role authenticated and asserts zero rows readable from every public table (US-008 AC2).
+6. Write tests/api/test_schema_drift.py that reflects the migrated database and compares tables, columns, types and nullability with the ORM metadata (fails on any difference), and tests/authorization/test_rls.py that connects with role anon and role authenticated and asserts zero rows readable from every public table (US-008 AC2).
 7. Make `make db-migrate` and the CI api job run alembic upgrade head on a blank database.
 
 **Interfaces**
@@ -319,8 +319,8 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/api/tests/api/test_schema_drift.py — TC-337 — `make db-up && make test-api ARGS='-k schema_drift'`
-- apps/api/tests/authz/test_rls.py — TC-345 — `make test-authz ARGS='-k rls'`
+- apps/backend/tests/api/test_schema_drift.py — TC-337 — `make db-up && make test-api ARGS='-k schema_drift'`
+- apps/backend/tests/authorization/test_rls.py — TC-345 — `make test-authz ARGS='-k rls'`
 
 **Completion evidence**
 
@@ -340,7 +340,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- data/fixtures/sampleton/destination.json (create); data/fixtures/sampleton/places.csv (create); data/fixtures/sampleton/opening_hours.csv (create); data/fixtures/sampleton/sources.csv (create); data/fixtures/README.md (create); apps/api/app/places/seed.py (create); apps/api/tests/api/test_seed.py (create)
+- data/fixtures/sampleton/destination.json (create); data/fixtures/sampleton/places.csv (create); data/fixtures/sampleton/opening_hours.csv (create); data/fixtures/sampleton/sources.csv (create); data/fixtures/README.md (create); apps/backend/app/places/seed.py (create); apps/backend/tests/api/test_seed.py (create)
 
 **Implementation**
 
@@ -363,7 +363,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/api/tests/api/test_seed.py — TC-110 — `make test-api ARGS='-k seed'`
+- apps/backend/tests/api/test_seed.py — TC-110 — `make test-api ARGS='-k seed'`
 
 **Completion evidence**
 
@@ -383,7 +383,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/api/app/auth/tokens.py (create); apps/api/app/auth/deps.py (create); apps/api/app/auth/repository.py (create); apps/api/tests/fixtures/auth.py (create); apps/api/tests/unit/auth/test_tokens.py (create); apps/api/tests/authz/test_route_inventory.py (create); apps/api/app/auth/router.py (create); apps/api/app/auth/schemas.py (create); apps/api/app/auth/service.py (create); apps/api/tests/api/test_me.py (create)
+- apps/backend/app/auth/tokens.py (create); apps/backend/app/auth/deps.py (create); apps/backend/app/auth/repository.py (create); apps/backend/tests/fixtures/auth.py (create); apps/backend/tests/unit/auth/test_tokens.py (create); apps/backend/tests/authorization/test_route_inventory.py (create); apps/backend/app/auth/router.py (create); apps/backend/app/auth/schemas.py (create); apps/backend/app/auth/service.py (create); apps/backend/tests/api/test_me.py (create)
 
 **Implementation**
 
@@ -391,7 +391,7 @@ Canonical ordered task list generated from the implementation specification (§1
 2. In auth/deps.py define the CurrentUser dependency returning user_id (UUID) and email claim; on first sight it calls get_or_create_profile(user_id) in auth/service.py (insert ... on conflict do nothing through auth/repository.py), the only place that creates profiles (profiles is written only by MOD-B02; trips.user_id references profiles).
 3. Attach CurrentUser to the /api/v1 router as a dependency so every new route is protected by default; /health and /health/ready stay outside it.
 4. Write tests/fixtures/auth.py: make_token(user_id, expired=False, wrong_aud=False, secret=TEST_SECRET) minting HS256 tokens and a fixture that inserts the matching auth.users row in the test DB.
-5. Write tests/authz/test_route_inventory.py that walks app.routes and asserts every route except the public allow-list (/health, /health/ready, /docs, /openapi.json) returns 401 without a token (TC-344).
+5. Write tests/authorization/test_route_inventory.py that walks app.routes and asserts every route except the public allow-list (/health, /health/ready, /docs, /openapi.json) returns 401 without a token (TC-344).
 6. Implement API-03 GET /api/v1/me in auth/router.py (schemas in auth/schemas.py, service in auth/service.py) returning the caller's Profile of §6.6.1, created on first call (IMD-14); IMP-305 adds the ai_notice_acknowledged flag of API-04 and IMP-601 the editable fields.
 7. Write unit tests for valid, expired, tampered, wrong-audience and missing tokens, and a test that a request body naming another user_id is rejected with 422 (TC-348, IMD-45).
 
@@ -410,9 +410,9 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/api/tests/unit/auth/test_tokens.py — TC-057, TC-347 — `make test-unit ARGS='-k tokens'`
-- apps/api/tests/authz/test_route_inventory.py — TC-344, TC-058, TC-059, TC-348 — `make test-authz ARGS='-k inventory'`
-- apps/api/tests/api/test_me.py — TC-057 — `make test-api ARGS='-k me'`
+- apps/backend/tests/unit/auth/test_tokens.py — TC-057, TC-347 — `make test-unit ARGS='-k tokens'`
+- apps/backend/tests/authorization/test_route_inventory.py — TC-344, TC-058, TC-059, TC-348 — `make test-authz ARGS='-k inventory'`
+- apps/backend/tests/api/test_me.py — TC-057 — `make test-api ARGS='-k me'`
 
 **Completion evidence**
 
@@ -432,7 +432,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/web/lib/auth/supabase.ts (create); apps/web/lib/auth/useSession.ts (create); apps/web/app/(public)/sign-in/page.tsx (create); apps/web/app/(public)/sign-up/page.tsx (create); apps/web/app/auth/callback/route.ts (create); apps/web/components/shell/AuthGuard.tsx (create); apps/web/lib/validation/auth.ts (create); apps/web/tests/unit/shell/AuthGuard.test.tsx (create); apps/web/e2e/auth.spec.ts (create); apps/web/e2e/fixtures/users.ts (create)
+- apps/frontend-sample/lib/auth/supabase.ts (create); apps/frontend-sample/lib/auth/useSession.ts (create); apps/frontend-sample/app/(public)/sign-in/page.tsx (create); apps/frontend-sample/app/(public)/sign-up/page.tsx (create); apps/frontend-sample/app/auth/callback/route.ts (create); apps/frontend-sample/components/shell/AuthGuard.tsx (create); apps/frontend-sample/lib/validation/auth.ts (create); apps/frontend-sample/tests/unit/shell/AuthGuard.test.tsx (create); apps/frontend-sample/e2e/auth.spec.ts (create); apps/frontend-sample/e2e/fixtures/users.ts (create)
 
 **Implementation**
 
@@ -457,8 +457,8 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/web/tests/unit/shell/AuthGuard.test.tsx — TC-054 — `make test-web ARGS='AuthGuard'`
-- apps/web/e2e/auth.spec.ts — TC-051, TC-052, TC-053, TC-054, TC-056 — `make stack-up && make e2e ARGS='auth'`
+- apps/frontend-sample/tests/unit/shell/AuthGuard.test.tsx — TC-054 — `make test-web ARGS='AuthGuard'`
+- apps/frontend-sample/e2e/auth.spec.ts — TC-051, TC-052, TC-053, TC-054, TC-056 — `make stack-up && make e2e ARGS='auth'`
 
 **Completion evidence**
 
@@ -478,7 +478,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/api/app/ai/providers/base.py (create); apps/api/app/ai/errors.py (create); apps/api/app/schemas/ai.py (create); apps/api/app/ai/providers/finetuned.py (create); contracts/ai/gr-1.schema.json (create); contracts/ai/io-1.schema.json (create); apps/api/tests/unit/ai/test_schemas.py (create); apps/api/tests/contract/test_provider_contract.py (create)
+- apps/backend/app/ai/providers/base.py (create); apps/backend/app/ai/errors.py (create); apps/backend/app/schemas/ai.py (create); apps/backend/app/ai/providers/finetuned.py (create); contracts/ai/gr-1.schema.json (create); contracts/ai/io-1.schema.json (create); apps/backend/tests/unit/ai/test_schemas.py (create); apps/backend/tests/contract/test_provider_contract.py (create)
 
 **Implementation**
 
@@ -502,8 +502,8 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/api/tests/unit/ai/test_schemas.py — TC-156, TC-157 — `make test-unit ARGS='-k ai'`
-- apps/api/tests/contract/test_provider_contract.py — TC-001, TC-158 — `make test-contract`
+- apps/backend/tests/unit/ai/test_schemas.py — TC-156, TC-157 — `make test-unit ARGS='-k ai'`
+- apps/backend/tests/contract/test_provider_contract.py — TC-001, TC-158 — `make test-contract`
 
 **Completion evidence**
 
@@ -523,7 +523,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/api/app/ai/prompts/registry.py (create); apps/api/app/ai/prompts/templates/itinerary_generate/v1/system.txt (create); apps/api/app/ai/prompts/templates/itinerary_generate/v1/user.txt (create); apps/api/app/ai/prompts/templates/itinerary_generate/v1/meta.json (create); apps/api/tests/unit/ai/test_registry.py (create)
+- apps/backend/app/ai/prompts/registry.py (create); apps/backend/app/ai/prompts/templates/itinerary_generate/v1/system.txt (create); apps/backend/app/ai/prompts/templates/itinerary_generate/v1/user.txt (create); apps/backend/app/ai/prompts/templates/itinerary_generate/v1/meta.json (create); apps/backend/tests/unit/ai/test_registry.py (create)
 
 **Implementation**
 
@@ -545,7 +545,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/api/tests/unit/ai/test_registry.py — TC-026, TC-169, TC-170 — `make test-unit ARGS='-k prompt'`
+- apps/backend/tests/unit/ai/test_registry.py — TC-026, TC-169, TC-170 — `make test-unit ARGS='-k prompt'`
 
 **Completion evidence**
 
@@ -567,13 +567,13 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Files**
 
-- apps/api/Dockerfile (create); .github/workflows/deploy-staging.yml (create); .github/workflows/deploy-production.yml (create); docs/guides/deployment.md (create); apps/api/tests/smoke/test_deployed.py (create)
+- apps/backend/Dockerfile (create); .github/workflows/deploy-staging.yml (create); .github/workflows/deploy-production.yml (create); docs/guides/deployment.md (create); apps/backend/tests/smoke/test_deployed.py (create)
 
 **Implementation**
 
-1. Write apps/api/Dockerfile (python:3.12-slim, non-root user, install the package, never run migrations on start (the deploy workflow runs make db-migrate, IMD-38), then uvicorn on ${PORT:-8000}); build and run it locally with `docker compose up api`.
+1. Write apps/backend/Dockerfile (python:3.12-slim, non-root user, install the package, never run migrations on start (the deploy workflow runs make db-migrate, IMD-38), then uvicorn on ${PORT:-8000}); build and run it locally with `docker compose up api`.
 2. Create the Render web service from the Dockerfile with environment variables set in the dashboard (APP_ENV=staging, DATABASE_URL of the staging Supabase project, SUPABASE_URL, SUPABASE_JWKS_URL or SUPABASE_JWT_SECRET per OD-06, ALLOWED_ORIGINS=<staging web URL>, AI_PROVIDER=MOCK until Sprint 3).
-3. Create the Vercel project for apps/web with NEXT_PUBLIC_* variables for staging and preview deployments for pull requests.
+3. Create the Vercel project for apps/frontend-sample with NEXT_PUBLIC_* variables for staging and preview deployments for pull requests.
 4. Write deploy-staging.yml (on push to main after ci.yml succeeds: apply migrations against staging with make db-migrate using the staging DATABASE_URL secret, then trigger the Render deploy hook and wait for the new version, then run make smoke URL=<staging api> (IMD-38)) and deploy-production.yml (manual dispatch with a release tag; same steps against production).
 5. Write tests/smoke/test_deployed.py (base URL option): GET /health returns 200 and provider; GET /health/ready is called if present; an OPTIONS request from a foreign origin gets no allow header.
 6. Measure the cold-start delay after 15+ minutes idle three times and record it and the wake-up routine in docs/guides/deployment.md (NFR-005).
@@ -591,7 +591,7 @@ Canonical ordered task list generated from the implementation specification (§1
 
 **Tests**
 
-- apps/api/tests/smoke/test_deployed.py — TC-288, TC-351 — `make smoke URL=<staging API URL>`
+- apps/backend/tests/smoke/test_deployed.py — TC-288, TC-351 — `make smoke URL=<staging API URL>`
 
 **Completion evidence**
 
@@ -830,7 +830,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/core/health.py (modify); apps/api/app/core/logging.py (create); apps/api/app/core/request_id.py (modify); apps/api/tests/api/test_health.py (modify); apps/api/tests/unit/core/test_logging.py (create)
+- apps/backend/app/core/health.py (modify); apps/backend/app/core/logging.py (create); apps/backend/app/core/request_id.py (modify); apps/backend/tests/api/test_health.py (modify); apps/backend/tests/unit/core/test_logging.py (create)
 
 **Implementation**
 
@@ -854,8 +854,8 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/api/test_health.py — TC-288, TC-289, TC-342 — `make test-api ARGS='-k health'`
-- apps/api/tests/unit/core/test_logging.py — TC-292, TC-293, TC-358 — `make test-unit ARGS='-k logging'`
+- apps/backend/tests/api/test_health.py — TC-288, TC-289, TC-342 — `make test-api ARGS='-k health'`
+- apps/backend/tests/unit/core/test_logging.py — TC-292, TC-293, TC-358 — `make test-unit ARGS='-k logging'`
 
 **Completion evidence**
 
@@ -875,7 +875,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/generation/repository.py (create); apps/api/app/generation/records.py (create); apps/api/tests/api/test_generation_records.py (create)
+- apps/backend/app/generation/repository.py (create); apps/backend/app/generation/records.py (create); apps/backend/tests/api/test_generation_records.py (create)
 
 **Implementation**
 
@@ -899,7 +899,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/api/test_generation_records.py — TC-151, TC-152, TC-153, TC-004, TC-012 — `make test-api ARGS='-k generation_records'`
+- apps/backend/tests/api/test_generation_records.py — TC-151, TC-152, TC-153, TC-004, TC-012 — `make test-api ARGS='-k generation_records'`
 
 **Completion evidence**
 
@@ -919,7 +919,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/trips/router.py (create); apps/api/app/trips/service.py (create); apps/api/app/trips/repository.py (create); apps/api/app/trips/schemas.py (create); apps/api/app/trips/domain.py (create); apps/api/tests/api/test_trips.py (create); apps/api/tests/unit/trips/test_trip_validation.py (create)
+- apps/backend/app/trips/router.py (create); apps/backend/app/trips/service.py (create); apps/backend/app/trips/repository.py (create); apps/backend/app/trips/schemas.py (create); apps/backend/app/trips/domain.py (create); apps/backend/tests/api/test_trips.py (create); apps/backend/tests/unit/trips/test_trip_validation.py (create)
 
 **Implementation**
 
@@ -944,8 +944,8 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/api/test_trips.py — TC-068, TC-069, TC-070, TC-071, TC-072, TC-073, TC-063 — `make test-api ARGS='-k trips'`
-- apps/api/tests/unit/trips/test_trip_validation.py — TC-071, TC-072, TC-073 — `make test-unit ARGS='-k trip_validation'`
+- apps/backend/tests/api/test_trips.py — TC-068, TC-069, TC-070, TC-071, TC-072, TC-073, TC-063 — `make test-api ARGS='-k trips'`
+- apps/backend/tests/unit/trips/test_trip_validation.py — TC-071, TC-072, TC-073 — `make test-unit ARGS='-k trip_validation'`
 
 **Completion evidence**
 
@@ -965,7 +965,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/trips/router.py (modify); apps/api/app/trips/schemas.py (modify); apps/api/app/trips/service.py (modify); apps/api/app/trips/preference_mapping.py (create); apps/api/tests/api/test_preferences.py (create); apps/api/tests/unit/trips/test_preference_mapping.py (create)
+- apps/backend/app/trips/router.py (modify); apps/backend/app/trips/schemas.py (modify); apps/backend/app/trips/service.py (modify); apps/backend/app/trips/preference_mapping.py (create); apps/backend/tests/api/test_preferences.py (create); apps/backend/tests/unit/trips/test_preference_mapping.py (create)
 
 **Implementation**
 
@@ -989,8 +989,8 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/api/test_preferences.py — TC-074, TC-075, TC-076 — `make test-api ARGS='-k preferences'`
-- apps/api/tests/unit/trips/test_preference_mapping.py — TC-077, TC-078, TC-079 — `make test-unit ARGS='-k preference_mapping'`
+- apps/backend/tests/api/test_preferences.py — TC-074, TC-075, TC-076 — `make test-api ARGS='-k preferences'`
+- apps/backend/tests/unit/trips/test_preference_mapping.py — TC-077, TC-078, TC-079 — `make test-unit ARGS='-k preference_mapping'`
 
 **Completion evidence**
 
@@ -1014,7 +1014,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/places/import_pipeline.py (create); apps/api/app/places/quality_gate.py (create); apps/api/app/places/vocabulary.py (create); apps/api/app/places/seed.py (modify); apps/api/app/places/router.py (create); apps/api/app/places/repository.py (create); apps/api/app/places/schemas.py (create); apps/api/tests/unit/places/test_quality_gate.py (create); apps/api/tests/api/test_places.py (create); apps/api/tests/api/test_seed.py (modify)
+- apps/backend/app/places/import_pipeline.py (create); apps/backend/app/places/quality_gate.py (create); apps/backend/app/places/vocabulary.py (create); apps/backend/app/places/seed.py (modify); apps/backend/app/places/router.py (create); apps/backend/app/places/repository.py (create); apps/backend/app/places/schemas.py (create); apps/backend/tests/unit/places/test_quality_gate.py (create); apps/backend/tests/api/test_places.py (create); apps/backend/tests/api/test_seed.py (modify)
 
 **Implementation**
 
@@ -1040,9 +1040,9 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/unit/places/test_quality_gate.py — TC-111, TC-112, TC-113, TC-102 — `make test-unit ARGS='-k quality_gate'`
-- apps/api/tests/api/test_seed.py — TC-108, TC-109, TC-110, TC-101 — `make test-api ARGS='-k seed'`
-- apps/api/tests/api/test_places.py — new cases — `make test-api ARGS='-k destinations'`
+- apps/backend/tests/unit/places/test_quality_gate.py — TC-111, TC-112, TC-113, TC-102 — `make test-unit ARGS='-k quality_gate'`
+- apps/backend/tests/api/test_seed.py — TC-108, TC-109, TC-110, TC-101 — `make test-api ARGS='-k seed'`
+- apps/backend/tests/api/test_places.py — new cases — `make test-api ARGS='-k destinations'`
 
 **Completion evidence**
 
@@ -1108,7 +1108,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/ai/providers/mock.py (create); apps/api/tests/unit/ai/test_mock_provider.py (create); apps/api/tests/contract/test_provider_contract.py (modify)
+- apps/backend/app/ai/providers/mock.py (create); apps/backend/tests/unit/ai/test_mock_provider.py (create); apps/backend/tests/contract/test_provider_contract.py (modify)
 
 **Implementation**
 
@@ -1131,8 +1131,8 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/unit/ai/test_mock_provider.py — TC-033, TC-034, TC-035, TC-036 — `make test-unit ARGS='-k mock_provider'`
-- apps/api/tests/contract/test_provider_contract.py — TC-003, TC-162, TC-163 — `make test-contract`
+- apps/backend/tests/unit/ai/test_mock_provider.py — TC-033, TC-034, TC-035, TC-036 — `make test-unit ARGS='-k mock_provider'`
+- apps/backend/tests/contract/test_provider_contract.py — TC-003, TC-162, TC-163 — `make test-contract`
 
 **Completion evidence**
 
@@ -1152,7 +1152,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/ai/factory.py (create); apps/api/app/main.py (modify); apps/api/tests/unit/ai/test_factory.py (create)
+- apps/backend/app/ai/factory.py (create); apps/backend/app/main.py (modify); apps/backend/tests/unit/ai/test_factory.py (create)
 
 **Implementation**
 
@@ -1174,7 +1174,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/unit/ai/test_factory.py — TC-013, TC-037, TC-042, TC-043, TC-164, TC-165, TC-166 — `make test-unit ARGS='-k factory'`
+- apps/backend/tests/unit/ai/test_factory.py — TC-013, TC-037, TC-042, TC-043, TC-164, TC-165, TC-166 — `make test-unit ARGS='-k factory'`
 
 **Completion evidence**
 
@@ -1194,7 +1194,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/routing/estimate.py (create); apps/api/app/routing/service.py (create); apps/api/tests/unit/routing/test_estimate.py (create)
+- apps/backend/app/routing/estimate.py (create); apps/backend/app/routing/service.py (create); apps/backend/tests/unit/routing/test_estimate.py (create)
 
 **Implementation**
 
@@ -1215,7 +1215,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/unit/routing/test_estimate.py — TC-236, TC-237 — `make test-unit ARGS='-k estimate'`
+- apps/backend/tests/unit/routing/test_estimate.py — TC-236, TC-237 — `make test-unit ARGS='-k estimate'`
 
 **Completion evidence**
 
@@ -1235,7 +1235,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/generation/router.py (create); apps/api/app/generation/service.py (create); apps/api/app/generation/jobs.py (create); apps/api/app/generation/pipeline.py (create); apps/api/app/generation/request_builder.py (create); apps/api/app/itinerary/service.py (create); apps/api/app/itinerary/repository.py (create); apps/api/tests/api/test_generations.py (create)
+- apps/backend/app/generation/router.py (create); apps/backend/app/generation/service.py (create); apps/backend/app/generation/jobs.py (create); apps/backend/app/generation/pipeline.py (create); apps/backend/app/generation/request_builder.py (create); apps/backend/app/itinerary/service.py (create); apps/backend/app/itinerary/repository.py (create); apps/backend/tests/api/test_generations.py (create)
 
 **Implementation**
 
@@ -1261,7 +1261,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/api/test_generations.py — TC-012, TC-115, TC-151, TC-162 — `make test-api ARGS='-k generations'`
+- apps/backend/tests/api/test_generations.py — TC-012, TC-115, TC-151, TC-162 — `make test-api ARGS='-k generations'`
 
 **Completion evidence**
 
@@ -1283,7 +1283,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/app/itinerary/router.py (create); apps/api/app/itinerary/schemas.py (create); apps/api/app/itinerary/repository.py (modify); apps/api/tests/api/test_itinerary.py (create)
+- apps/backend/app/itinerary/router.py (create); apps/backend/app/itinerary/schemas.py (create); apps/backend/app/itinerary/repository.py (modify); apps/backend/tests/api/test_itinerary.py (create)
 
 **Implementation**
 
@@ -1305,7 +1305,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/api/test_itinerary.py — TC-064 — `make test-api ARGS='-k itinerary'`
+- apps/backend/tests/api/test_itinerary.py — TC-064 — `make test-api ARGS='-k itinerary'`
 
 **Completion evidence**
 
@@ -1325,7 +1325,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/web/app/(app)/trips/new/page.tsx (create); apps/web/components/trips/TripWizard.tsx (create); apps/web/components/trips/PreferenceForm.tsx (create); apps/web/lib/validation/trip.ts (create); apps/web/tests/unit/trips/TripWizard.test.tsx (create); apps/web/e2e/trip-create.spec.ts (create)
+- apps/frontend-sample/app/(app)/trips/new/page.tsx (create); apps/frontend-sample/components/trips/TripWizard.tsx (create); apps/frontend-sample/components/trips/PreferenceForm.tsx (create); apps/frontend-sample/lib/validation/trip.ts (create); apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx (create); apps/frontend-sample/e2e/trip-create.spec.ts (create)
 
 **Implementation**
 
@@ -1348,8 +1348,8 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/web/tests/unit/trips/TripWizard.test.tsx — TC-068, TC-076 — `make test-web ARGS='TripWizard'`
-- apps/web/e2e/trip-create.spec.ts — TC-068 — `make e2e ARGS='trip-create'`
+- apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx — TC-068, TC-076 — `make test-web ARGS='TripWizard'`
+- apps/frontend-sample/e2e/trip-create.spec.ts — TC-068 — `make e2e ARGS='trip-create'`
 
 **Completion evidence**
 
@@ -1369,7 +1369,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/web/app/(app)/trips/[tripId]/generate/page.tsx (create); apps/web/components/generation/GenerationProgress.tsx (create); apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx (create); apps/web/components/itinerary/DayColumn.tsx (create); apps/web/components/itinerary/ItineraryItemCard.tsx (create); apps/web/tests/unit/generation/GenerationProgress.test.tsx (create)
+- apps/frontend-sample/app/(app)/trips/[tripId]/generate/page.tsx (create); apps/frontend-sample/components/generation/GenerationProgress.tsx (create); apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx (create); apps/frontend-sample/components/itinerary/DayColumn.tsx (create); apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx (create); apps/frontend-sample/tests/unit/generation/GenerationProgress.test.tsx (create)
 
 **Implementation**
 
@@ -1393,7 +1393,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/web/tests/unit/generation/GenerationProgress.test.tsx — new cases — `make test-web ARGS='GenerationProgress'`
+- apps/frontend-sample/tests/unit/generation/GenerationProgress.test.tsx — new cases — `make test-web ARGS='GenerationProgress'`
 
 **Completion evidence**
 
@@ -1403,7 +1403,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Task:** Sprint 2 (week 2) · CODE · 3 points · lead Kirtan · release MVP
 
-**Objective:** `make openapi` writes contracts/openapi.v1.json and regenerates apps/web/lib/api/schema.d.ts, every MVP endpoint of §6 is declared with its request and response models, and CI fails when the committed contract is stale.
+**Objective:** `make openapi` writes contracts/openapi.v1.json and regenerates apps/frontend-sample/lib/api/schema.d.ts, every MVP endpoint of §6 is declared with its request and response models, and CI fails when the committed contract is stale.
 
 **Amended by A1 (2 November 2026):** the Item of `ItineraryOut` (API-24, also in `EditResultOut`) declares `sources[]` of type `SourceRef` `{chunk_id, kind, title, source_name, licence, attribution_text, url, retrieved_on}` (Amendment A1 §7.1, IMD-116). It is part of contract v1 from the start, and IMP-211 returns an empty list until IMP-316. `GenerationOut` (API-23) also declares `retrieval_mode`, `embedding_model_id` and `retrieval_ms` (null until IMP-316).
 
@@ -1415,12 +1415,12 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- contracts/openapi.v1.json (create); apps/api/app/openapi_export.py (create); apps/web/lib/api/schema.d.ts (create); apps/web/lib/api/client.ts (create); apps/api/tests/contract/test_openapi_contract.py (create); .github/workflows/ci.yml (modify)
+- contracts/openapi.v1.json (create); apps/backend/app/openapi_export.py (create); apps/frontend-sample/lib/api/schema.d.ts (create); apps/frontend-sample/lib/api/client.ts (create); apps/backend/tests/contract/test_openapi_contract.py (create); .github/workflows/ci.yml (modify)
 
 **Implementation**
 
 1. Declare every MVP endpoint of §6 (API-01..04, 06..17, 19..38) with its path, method, request and response models in the owning module's router; endpoints not yet implemented raise a NotImplementedYet domain error mapped to 501 with code NOT_IMPLEMENTED (temporary; the authz suite skips 501 routes) (IMD-37); no route may return 501 after SG-6.
-2. Write app/openapi_export.py invoked by `make openapi` to write contracts/openapi.v1.json (sorted keys) and the AI JSON Schemas; run `npx openapi-typescript contracts/openapi.v1.json -o apps/web/lib/api/schema.d.ts`.
+2. Write app/openapi_export.py invoked by `make openapi` to write contracts/openapi.v1.json (sorted keys) and the AI JSON Schemas; run `npx openapi-typescript contracts/openapi.v1.json -o apps/frontend-sample/lib/api/schema.d.ts`.
 3. Write lib/api/client.ts with openapi-fetch: base URL from NEXT_PUBLIC_API_BASE_URL, bearer token from the Supabase session, one silent session refresh on 401 then redirect to /sign-in, parse the error envelope into a typed ApiError {code, message, request_id, details}.
 4. Make `make openapi-check` regenerate into a temp dir and diff; add it to the lint-types job in ci.yml.
 5. Write tests/contract/test_openapi_contract.py asserting that every MVP API id of §6 maps to exactly one path+method in the document and no non-MVP path is exposed.
@@ -1438,7 +1438,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/contract/test_openapi_contract.py — TC-336 — `make openapi-check && make test-contract ARGS='-k openapi'`
+- apps/backend/tests/contract/test_openapi_contract.py — TC-336 — `make openapi-check && make test-contract ARGS='-k openapi'`
 
 **Completion evidence**
 
@@ -1458,7 +1458,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/api/tests/authz/test_ownership.py (create); apps/api/tests/authz/route_matrix.py (create); docs/guides/authz-suite.md (create)
+- apps/backend/tests/authorization/test_ownership.py (create); apps/backend/tests/authorization/route_matrix.py (create); docs/guides/authz-suite.md (create)
 
 **Implementation**
 
@@ -1480,7 +1480,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/api/tests/authz/test_ownership.py — TC-063, TC-064, TC-065, TC-345, TC-346 — `make test-authz`
+- apps/backend/tests/authorization/test_ownership.py — TC-063, TC-064, TC-065, TC-345, TC-346 — `make test-authz`
 
 **Completion evidence**
 
@@ -1502,7 +1502,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- apps/web/e2e/journey.spec.ts (create); .github/workflows/e2e.yml (create); docs/progress/sprint-2.md (modify)
+- apps/frontend-sample/e2e/journey.spec.ts (create); .github/workflows/e2e.yml (create); docs/progress/sprint-2.md (modify)
 
 **Implementation**
 
@@ -1523,7 +1523,7 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-369 — `make stack-up && make db-migrate && make seed && make e2e ARGS='journey'`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369 — `make stack-up && make db-migrate && make seed && make e2e ARGS='journey'`
 
 **Completion evidence**
 
@@ -1550,19 +1550,19 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Files**
 
-- infra/aws/README.md (create)
-- infra/aws/env.sh.example (create)
-- infra/aws/01_budget.sh, 02_rds.sh, 03_ecr.sh, 04_ssm.sh, 05_iam.sh, 06_services.sh (create)
-- infra/aws/services/api.staging.json.tmpl, infra/aws/services/web.staging.json.tmpl (create; complete service configuration with `${IMAGE}` and the other placeholders of Amendment A1 §4.3)
+- infrastructure/aws/README.md (create)
+- infrastructure/aws/env.sh.example (create)
+- infrastructure/aws/01_budget.sh, 02_rds.sh, 03_ecr.sh, 04_ssm.sh, 05_iam.sh, 06_services.sh (create)
+- infrastructure/aws/services/api.staging.json.tmpl, infrastructure/aws/services/web.staging.json.tmpl (create; complete service configuration with `${IMAGE}` and the other placeholders of Amendment A1 §4.3)
 - docs/guides/aws-setup.md (create)
 - docs/secrets.md (modify)
 - docs/guides/deployment.md (modify)
-- .gitignore (modify: infra/aws/env.sh)
+- .gitignore (modify: infrastructure/aws/env.sh)
 
 **Implementation**
 
 1. **Scripts.** Write idempotent bash scripts (AWS CLI v2) that:
-   - read the untracked `infra/aws/env.sh` (copied from `env.sh.example`; region `ap-south-1`, account ID, names of §4.1 of Amendment A1);
+   - read the untracked `infrastructure/aws/env.sh` (copied from `env.sh.example`; region `ap-south-1`, account ID, names of §4.1 of Amendment A1);
    - check that a resource exists before creating it;
    - print only resource names and ARNs, never a secret value.
 
@@ -1625,8 +1625,8 @@ The Gemini tier, data-use terms and both model identifiers are recorded.
 
 **Tests**
 
-- infra/aws/*.sh — script syntax — `bash -n infra/aws/*.sh`
-- apps/api/tests/smoke/test_deployed.py — TC-288, TC-351 — `make smoke URL=<staging API URL>`
+- infrastructure/aws/*.sh — script syntax — `bash -n infrastructure/aws/*.sh`
+- apps/backend/tests/smoke/test_deployed.py — TC-288, TC-351 — `make smoke URL=<staging API URL>`
 
 **Completion evidence**
 
@@ -1657,24 +1657,24 @@ A manual run from a tag does the same for production.
 
 **Files**
 
-- apps/web/next.config.ts (modify; Manasvi)
-- apps/web/Dockerfile (create; Manasvi)
-- apps/web/.dockerignore (create; Manasvi)
+- apps/frontend-sample/next.config.ts (modify; Manasvi)
+- apps/frontend-sample/Dockerfile (create; Manasvi)
+- apps/frontend-sample/.dockerignore (create; Manasvi)
 - docker-compose.yml (modify: `web` service; Manasvi; and the `api` service build context; Junaid)
-- .dockerignore at the repository root (create; Junaid: `.git`, `**/node_modules`, `**/.next`, `**/.venv`, `**/.env*`, `infra/aws/env.sh`)
+- .dockerignore at the repository root (create; Junaid: `.git`, `**/node_modules`, `**/.next`, `**/.venv`, `**/.env*`, `infrastructure/aws/env.sh`)
 - .github/workflows/ci.yml (modify only if a job builds the API image: new build context; Junaid)
-- apps/api/Dockerfile (modify: repository-root build context, `data/places` and `data/guides` copied, `BUILD_VERSION` build argument; Junaid)
-- apps/api/scripts/release.sh (create; Junaid)
+- apps/backend/Dockerfile (modify: repository-root build context, `data/places` and `data/guides` copied, `BUILD_VERSION` build argument; Junaid)
+- apps/backend/scripts/release.sh (create; Junaid)
 - .github/workflows/deploy-staging.yml (modify; Junaid)
 - .github/workflows/deploy-production.yml (modify; Junaid)
-- apps/api/tests/smoke/test_deployed.py (modify; Junaid)
+- apps/backend/tests/smoke/test_deployed.py (modify; Junaid)
 - docs/guides/deployment.md (modify; Junaid)
 
 **Implementation**
 
 1. **(Manasvi) Web image.**
    - Set `output: 'standalone'` in `next.config.ts`.
-   - Write a multi-stage `apps/web/Dockerfile` on `node:22-slim`: `npm ci`, `next build` with the four `NEXT_PUBLIC_*` values and `BUILD_VERSION` as build arguments.
+   - Write a multi-stage `apps/frontend-sample/Dockerfile` on `node:22-slim`: `npm ci`, `next build` with the four `NEXT_PUBLIC_*` values and `BUILD_VERSION` as build arguments.
    - The runtime stage copies `.next/standalone`, plus `.next/static` into `.next/static` and `public` into `public` (the standalone output does not include them).
    - It runs `node server.js` as a non-root user on `PORT` 3000 with `HOSTNAME=0.0.0.0`.
    - Add `.dockerignore` (node_modules, .next, .env*) and a `web` service in `docker-compose.yml` for local smoke.
@@ -1684,7 +1684,7 @@ A manual run from a tag does the same for production.
    - The root `.dockerignore` keeps `.env` files, virtual environments, `node_modules` and `.git` out of the context.
    - The image includes `data/places/` and `data/guides/` (when present) and `scripts/release.sh`, and sets `BUILD_VERSION` from the build argument.
    - It still never migrates on start (IMD-38).
-3. **(Junaid) Release script.** `apps/api/scripts/release.sh` (POSIX sh, `set -eu`) runs:
+3. **(Junaid) Release script.** `apps/backend/scripts/release.sh` (POSIX sh, `set -eu`) runs:
    1. `python -m app.db.auth_stub --if-missing`;
    2. `alembic upgrade head`;
    3. when `SEED_DIRS` is set, `python -m app.places.seed` for each directory;
@@ -1698,7 +1698,7 @@ A manual run from a tag does the same for production.
       - read the API service's current task definition, replace the image with the new one and register it as the family `group12-api-<env>-release` (`register-task-definition`), because `run-task` cannot override an image;
       - run it with `aws ecs run-task` (command override `sh scripts/release.sh`, subnets `AWS_SUBNET_IDS`, security group `API_TASKS_SECURITY_GROUP`, public IP on);
       - wait, print its CloudWatch log lines into the job log, and fail on a non-zero exit;
-   4. update the API service with `aws ecs update-express-gateway-service`, sending the full configuration rendered from `infra/aws/services/api.<env>.json.tmpl` with the new image, and wait;
+   4. update the API service with `aws ecs update-express-gateway-service`, sending the full configuration rendered from `infrastructure/aws/services/api.<env>.json.tmpl` with the new image, and wait;
    5. build and push the web image with the environment's `NEXT_PUBLIC_*` values and update the web service the same way from its template;
    6. `make smoke URL=<API URL>`.
 
@@ -1730,9 +1730,9 @@ A manual run from a tag does the same for production.
 
 **Tests**
 
-- apps/api/tests/smoke/test_deployed.py — TC-288, TC-351, TC-437 — `make smoke URL=<staging API URL>`
+- apps/backend/tests/smoke/test_deployed.py — TC-288, TC-351, TC-437 — `make smoke URL=<staging API URL>`
 - .github/workflows/deploy-staging.yml — TC-438 — `workflow_dispatch with simulate_release_failure=true (recorded run)`
-- apps/web/Dockerfile — TC-338 — `docker compose up -d api web && make smoke URL=http://localhost:8000`
+- apps/frontend-sample/Dockerfile — TC-338 — `docker compose up -d api web && make smoke URL=http://localhost:8000`
 
 **Completion evidence**
 
@@ -1756,26 +1756,26 @@ A manual run from a tag does the same for production.
 
 **Files**
 
-- apps/api/app/db/auth_stub.py (create)
-- apps/api/app/db/admin.py (create: operator deletion command)
-- apps/api/app/core/config.py (modify: `DB_AUTH_STUB`)
+- apps/backend/app/db/auth_stub.py (create)
+- apps/backend/app/db/admin.py (create: operator deletion command)
+- apps/backend/app/core/config.py (modify: `DB_AUTH_STUB`)
 - the auth module's profile creation code that holds `get_or_create_profile` (modify)
 - .env.example (modify)
 - Makefile (modify: `db-bootstrap`)
-- apps/api/tests/api/test_auth_stub_mirror.py (create)
+- apps/backend/tests/api/test_auth_stub_mirror.py (create)
 
 **Implementation**
 
 1. **Stub command.** `python -m app.db.auth_stub --if-missing`:
    - connects with `DATABASE_URL` through synchronous psycopg (the `+psycopg` driver suffix is removed from the URL first);
    - if schema `auth` exists, prints "auth schema present; nothing to do" and exits 0;
-   - otherwise runs the stub SQL file that IMP-106 committed under `apps/api/migrations/sql/`, unchanged and in one transaction, then exits 0;
+   - otherwise runs the stub SQL file that IMP-106 committed under `apps/backend/migrations/sql/`, unchanged and in one transaction, then exits 0;
    - on any error, exits 1.
 
    The URL and credentials are never printed.
 2. **Setting.** Add `DB_AUTH_STUB: bool = False` to the settings. Add it to `.env.example` with the comment of Amendment A1 §7.2: `false` on the Supabase CLI local stack, `true` on compose `db`, in test, staging and production.
 3. **Mirroring.** When `DB_AUTH_STUB` is true, `get_or_create_profile` (IMD-14) first runs `insert into auth.users (id) values (:user_id) on conflict (id) do nothing` in the same transaction as the profile insert. The e-mail claim is never written to the database. When false, nothing touches `auth.users`.
-4. **Make target.** Add `make db-bootstrap` = `cd apps/api && .venv/bin/python -m app.db.auth_stub --if-missing && .venv/bin/alembic upgrade head` (Amendment A1 §7.3).
+4. **Make target.** Add `make db-bootstrap` = `cd apps/backend && .venv/bin/python -m app.db.auth_stub --if-missing && .venv/bin/alembic upgrade head` (Amendment A1 §7.3).
 5. **Tests.** Tests on the compose test database (stub already present):
    - a token for an unknown user creates the `auth.users` row with `email` null and the profile; a second call creates nothing;
    - with the setting false, no `auth.users` write happens;
@@ -1803,7 +1803,7 @@ A manual run from a tag does the same for production.
 
 **Tests**
 
-- apps/api/tests/api/test_auth_stub_mirror.py — TC-439, TC-440 — `make test-api ARGS='-k auth_stub'`
+- apps/backend/tests/api/test_auth_stub_mirror.py — TC-439, TC-440 — `make test-api ARGS='-k auth_stub'`
 
 **Completion evidence**
 
@@ -1829,20 +1829,20 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/migrations/sql/0007_rag_store.sql (create)
-- apps/api/migrations/sql/down/0007_rag_store.down.sql (create)
-- apps/api/migrations/versions/0007_rag_store.py (create)
-- apps/api/app/db/models/rag.py (create)
+- apps/backend/migrations/sql/0007_rag_store.sql (create)
+- apps/backend/migrations/sql/down/0007_rag_store.down.sql (create)
+- apps/backend/migrations/versions/0007_rag_store.py (create)
+- apps/backend/app/db/models/rag.py (create)
 - the ORM model files of `itinerary_items` and `ai_generations` (modify)
-- apps/api/pyproject.toml (modify: `pgvector`)
+- apps/backend/pyproject.toml (modify: `pgvector`)
 - docker-compose.yml (modify: `db` image)
 - .github/workflows/ci.yml (modify: `api` job service image)
-- apps/api/tests/api/test_schema_drift.py (modify if the vector type needs a mapping)
-- apps/api/tests/api/test_rag_store.py (create)
+- apps/backend/tests/api/test_schema_drift.py (modify if the vector type needs a mapping)
+- apps/backend/tests/api/test_rag_store.py (create)
 
 **Implementation**
 
-1. Copy `docs/spec/sql/0007_rag_store.sql` and `docs/spec/sql/down/0007_rag_store.down.sql` unchanged into `apps/api/migrations/sql/` and `migrations/sql/down/` (do not retype them).
+1. Copy `docs/spec/sql/0007_rag_store.sql` and `docs/spec/sql/down/0007_rag_store.down.sql` unchanged into `apps/backend/migrations/sql/` and `migrations/sql/down/` (do not retype them).
 2. Add Alembic revision `0007` (down revision `0006`) that executes the two files as the earlier revisions do; keep one head.
 3. ORM models:
    - `RagDocument` and `RagChunk` in `app/db/models/rag.py`, with `embedding` typed `pgvector.sqlalchemy.Vector(768)`;
@@ -1872,8 +1872,8 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/api/test_rag_store.py — TC-441, TC-442 — `make db-up && make test-api ARGS='-k rag_store'`
-- apps/api/tests/api/test_schema_drift.py — TC-337 — `make test-api ARGS='-k drift'`
+- apps/backend/tests/api/test_rag_store.py — TC-441, TC-442 — `make db-up && make test-api ARGS='-k rag_store'`
+- apps/backend/tests/api/test_schema_drift.py — TC-337 — `make test-api ARGS='-k drift'`
 
 **Completion evidence**
 
@@ -1967,7 +1967,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/ai/providers/gemini.py (create); apps/api/app/ai/errors.py (modify); apps/api/app/core/config.py (modify); apps/api/tests/unit/ai/test_gemini_adapter.py (create); apps/api/tests/fixtures/provider_recordings/gemini/ (create); docs/decisions/gemini-setup.md (create); apps/api/pyproject.toml (modify)
+- apps/backend/app/ai/providers/gemini.py (create); apps/backend/app/ai/errors.py (modify); apps/backend/app/core/config.py (modify); apps/backend/tests/unit/ai/test_gemini_adapter.py (create); apps/backend/tests/fixtures/provider_recordings/gemini/ (create); docs/decisions/gemini-setup.md (create); apps/backend/pyproject.toml (modify)
 
 **Implementation**
 
@@ -1995,9 +1995,9 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/unit/ai/test_gemini_adapter.py — TC-013, TC-014, TC-015, TC-018, TC-019, TC-020, TC-021, TC-022, TC-023, TC-024, TC-030, TC-031, TC-032, TC-159, TC-160, TC-161 — `make test-unit ARGS='-k gemini'`
-- apps/api/tests/contract/test_provider_contract.py — TC-003, TC-004, TC-005 — `make test-contract`
-- apps/api/tests/contract/test_provider_contract.py — TC-029 — `make live-smoke (manual, staging key only)`
+- apps/backend/tests/unit/ai/test_gemini_adapter.py — TC-013, TC-014, TC-015, TC-018, TC-019, TC-020, TC-021, TC-022, TC-023, TC-024, TC-030, TC-031, TC-032, TC-159, TC-160, TC-161 — `make test-unit ARGS='-k gemini'`
+- apps/backend/tests/contract/test_provider_contract.py — TC-003, TC-004, TC-005 — `make test-contract`
+- apps/backend/tests/contract/test_provider_contract.py — TC-029 — `make live-smoke (manual, staging key only)`
 
 **Completion evidence**
 
@@ -2017,7 +2017,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/core/health.py (modify); apps/api/app/ai/factory.py (modify); apps/api/tests/api/test_health.py (modify)
+- apps/backend/app/core/health.py (modify); apps/backend/app/ai/factory.py (modify); apps/backend/tests/api/test_health.py (modify)
 
 **Implementation**
 
@@ -2040,8 +2040,8 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/api/test_health.py — TC-044, TC-167, TC-168 — `make test-api ARGS='-k health'`
-- apps/api/tests/contract/test_provider_contract.py — TC-006, TC-007 — `make test-contract`
+- apps/backend/tests/api/test_health.py — TC-044, TC-167, TC-168 — `make test-api ARGS='-k health'`
+- apps/backend/tests/contract/test_provider_contract.py — TC-006, TC-007 — `make test-contract`
 
 **Completion evidence**
 
@@ -2061,7 +2061,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/generation/request_builder.py (modify); apps/api/app/ai/prompts/registry.py (modify); apps/api/app/ai/limits.py (create); apps/api/app/ai/prompts/templates/itinerary_generate/v1/system.txt (modify); apps/api/app/ai/prompts/templates/itinerary_generate/v1/user.txt (modify); apps/api/tests/unit/generation/test_request_builder.py (create); apps/api/tests/unit/ai/test_registry.py (modify)
+- apps/backend/app/generation/request_builder.py (modify); apps/backend/app/ai/prompts/registry.py (modify); apps/backend/app/ai/limits.py (create); apps/backend/app/ai/prompts/templates/itinerary_generate/v1/system.txt (modify); apps/backend/app/ai/prompts/templates/itinerary_generate/v1/user.txt (modify); apps/backend/tests/unit/generation/test_request_builder.py (create); apps/backend/tests/unit/ai/test_registry.py (modify)
 
 **Implementation**
 
@@ -2086,9 +2086,9 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/unit/generation/test_request_builder.py — TC-120, TC-122, TC-028 — `make test-unit ARGS='-k request_builder'`
-- apps/api/tests/unit/ai/test_registry.py — TC-027, TC-154, TC-155 — `make test-unit ARGS='-k prompt_limits'`
-- apps/api/tests/api/test_generations.py — TC-121 — `make test-api ARGS='-k request'`
+- apps/backend/tests/unit/generation/test_request_builder.py — TC-120, TC-122, TC-028 — `make test-unit ARGS='-k request_builder'`
+- apps/backend/tests/unit/ai/test_registry.py — TC-027, TC-154, TC-155 — `make test-unit ARGS='-k prompt_limits'`
+- apps/backend/tests/api/test_generations.py — TC-121 — `make test-api ARGS='-k request'`
 
 **Completion evidence**
 
@@ -2112,7 +2112,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/generation/retrieval.py (create); apps/api/app/generation/ranking.py (create); apps/api/app/places/repository.py (modify); apps/api/tests/unit/generation/test_ranking.py (create); apps/api/tests/api/test_retrieval.py (create)
+- apps/backend/app/generation/retrieval.py (create); apps/backend/app/generation/ranking.py (create); apps/backend/app/places/repository.py (modify); apps/backend/tests/unit/generation/test_ranking.py (create); apps/backend/tests/api/test_retrieval.py (create)
 
 **Implementation**
 
@@ -2135,8 +2135,8 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/unit/generation/test_ranking.py — TC-126, TC-127, TC-128 — `make test-unit ARGS='-k ranking'`
-- apps/api/tests/api/test_retrieval.py — TC-123, TC-124, TC-125 — `make test-api ARGS='-k retrieval'`
+- apps/backend/tests/unit/generation/test_ranking.py — TC-126, TC-127, TC-128 — `make test-unit ARGS='-k ranking'`
+- apps/backend/tests/api/test_retrieval.py — TC-123, TC-124, TC-125 — `make test-api ARGS='-k retrieval'`
 
 **Completion evidence**
 
@@ -2161,7 +2161,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/generation/pipeline.py (modify); apps/api/app/generation/service.py (modify); apps/api/app/generation/jobs.py (modify); apps/api/app/generation/router.py (modify); apps/api/app/itinerary/service.py (modify); apps/api/tests/api/test_generations.py (modify); apps/web/app/(app)/trips/[tripId]/generate/page.tsx (modify); apps/web/components/generation/PrivacyNotice.tsx (create); apps/web/components/generation/GenerationProgress.tsx (modify); apps/web/tests/unit/generation/PrivacyNotice.test.tsx (create); apps/api/app/auth/router.py (modify); apps/api/app/auth/schemas.py (modify); apps/api/tests/api/test_me.py (modify)
+- apps/backend/app/generation/pipeline.py (modify); apps/backend/app/generation/service.py (modify); apps/backend/app/generation/jobs.py (modify); apps/backend/app/generation/router.py (modify); apps/backend/app/itinerary/service.py (modify); apps/backend/tests/api/test_generations.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/generate/page.tsx (modify); apps/frontend-sample/components/generation/PrivacyNotice.tsx (create); apps/frontend-sample/components/generation/GenerationProgress.tsx (modify); apps/frontend-sample/tests/unit/generation/PrivacyNotice.test.tsx (create); apps/backend/app/auth/router.py (modify); apps/backend/app/auth/schemas.py (modify); apps/backend/tests/api/test_me.py (modify)
 
 **Implementation**
 
@@ -2189,10 +2189,10 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/api/test_generations.py — TC-114, TC-115, TC-116, TC-117, TC-118, TC-119, TC-134, TC-135, TC-309, TC-012 — `make test-api ARGS='-k generations'`
-- apps/api/tests/unit/generation/test_pipeline.py — TC-133 — `make test-unit ARGS='-k pipeline'`
-- apps/web/tests/unit/generation/PrivacyNotice.test.tsx — new cases — `make test-web ARGS='PrivacyNotice'`
-- apps/api/tests/api/test_me.py — new cases — `make test-api ARGS='-k ai_notice'`
+- apps/backend/tests/api/test_generations.py — TC-114, TC-115, TC-116, TC-117, TC-118, TC-119, TC-134, TC-135, TC-309, TC-012 — `make test-api ARGS='-k generations'`
+- apps/backend/tests/unit/generation/test_pipeline.py — TC-133 — `make test-unit ARGS='-k pipeline'`
+- apps/frontend-sample/tests/unit/generation/PrivacyNotice.test.tsx — new cases — `make test-web ARGS='PrivacyNotice'`
+- apps/backend/tests/api/test_me.py — new cases — `make test-api ARGS='-k ai_notice'`
 
 **Completion evidence**
 
@@ -2216,7 +2216,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/validation/output_check.py (create); apps/api/app/schemas/ai.py (modify); apps/api/app/generation/pipeline.py (modify); apps/api/tests/unit/validation/test_output_check.py (create); apps/api/tests/unit/validation/test_injection_cases.py (create)
+- apps/backend/app/validation/output_check.py (create); apps/backend/app/schemas/ai.py (modify); apps/backend/app/generation/pipeline.py (modify); apps/backend/tests/unit/validation/test_output_check.py (create); apps/backend/tests/unit/validation/test_injection_cases.py (create)
 
 **Implementation**
 
@@ -2239,9 +2239,9 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/unit/validation/test_output_check.py — TC-136, TC-137, TC-138, TC-022, TC-023 — `make test-unit ARGS='-k output_check'`
-- apps/api/tests/unit/validation/test_injection_cases.py — TC-028 — `make test-unit ARGS='-k injection'`
-- apps/api/tests/api/test_generations.py — TC-011 — `make test-api ARGS='-k invalid_output'`
+- apps/backend/tests/unit/validation/test_output_check.py — TC-136, TC-137, TC-138, TC-022, TC-023 — `make test-unit ARGS='-k output_check'`
+- apps/backend/tests/unit/validation/test_injection_cases.py — TC-028 — `make test-unit ARGS='-k injection'`
+- apps/backend/tests/api/test_generations.py — TC-011 — `make test-api ARGS='-k invalid_output'`
 
 **Completion evidence**
 
@@ -2261,7 +2261,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/routing/client.py (create); apps/api/app/routing/cache.py (create); apps/api/app/routing/service.py (modify); apps/api/tests/unit/routing/test_routing_service.py (create); apps/api/tests/fixtures/provider_recordings/ors/ (create)
+- apps/backend/app/routing/client.py (create); apps/backend/app/routing/cache.py (create); apps/backend/app/routing/service.py (modify); apps/backend/tests/unit/routing/test_routing_service.py (create); apps/backend/tests/fixtures/provider_recordings/ors/ (create)
 
 **Implementation**
 
@@ -2283,7 +2283,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/unit/routing/test_routing_service.py — TC-234, TC-235, TC-341 — `make test-unit ARGS='-k routing'`
+- apps/backend/tests/unit/routing/test_routing_service.py — TC-234, TC-235, TC-341 — `make test-unit ARGS='-k routing'`
 
 **Completion evidence**
 
@@ -2307,7 +2307,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/generation/schedule.py (create); apps/api/app/budget/engine.py (create); apps/api/app/budget/service.py (create); apps/api/app/budget/router.py (create); apps/api/app/budget/schemas.py (create); apps/api/tests/unit/budget/test_engine.py (create); apps/api/tests/unit/generation/test_schedule.py (create); apps/api/tests/api/test_costs.py (create)
+- apps/backend/app/generation/schedule.py (create); apps/backend/app/budget/engine.py (create); apps/backend/app/budget/service.py (create); apps/backend/app/budget/router.py (create); apps/backend/app/budget/schemas.py (create); apps/backend/tests/unit/budget/test_engine.py (create); apps/backend/tests/unit/generation/test_schedule.py (create); apps/backend/tests/api/test_costs.py (create)
 
 **Implementation**
 
@@ -2331,9 +2331,9 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/unit/budget/test_engine.py — TC-221, TC-222, TC-295, TC-296, TC-297, TC-299, TC-314, TC-316 — `make test-unit ARGS='-k budget'`
-- apps/api/tests/unit/generation/test_schedule.py — TC-139 — `make test-unit ARGS='-k schedule'`
-- apps/api/tests/api/test_costs.py — TC-140 — `make test-api ARGS='-k costs'`
+- apps/backend/tests/unit/budget/test_engine.py — TC-221, TC-222, TC-295, TC-296, TC-297, TC-299, TC-314, TC-316 — `make test-unit ARGS='-k budget'`
+- apps/backend/tests/unit/generation/test_schedule.py — TC-139 — `make test-unit ARGS='-k schedule'`
+- apps/backend/tests/api/test_costs.py — TC-140 — `make test-api ARGS='-k costs'`
 
 **Completion evidence**
 
@@ -2357,7 +2357,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/schemas.py (modify); apps/api/app/itinerary/service.py (modify); apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/web/components/itinerary/DayColumn.tsx (modify); apps/web/components/itinerary/ItineraryItemCard.tsx (modify); apps/web/components/labels/SourceBadge.tsx (create); apps/web/components/labels/AiBadge.tsx (create); apps/web/lib/api/queries.ts (modify); apps/web/tests/unit/itinerary/DayColumn.test.tsx (create); apps/api/tests/api/test_itinerary.py (modify)
+- apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/schemas.py (modify); apps/backend/app/itinerary/service.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/frontend-sample/components/itinerary/DayColumn.tsx (modify); apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx (modify); apps/frontend-sample/components/labels/SourceBadge.tsx (create); apps/frontend-sample/components/labels/AiBadge.tsx (create); apps/frontend-sample/lib/api/queries.ts (modify); apps/frontend-sample/tests/unit/itinerary/DayColumn.test.tsx (create); apps/backend/tests/api/test_itinerary.py (modify)
 
 **Implementation**
 
@@ -2380,8 +2380,8 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/api/test_itinerary.py — TC-195 — `make test-api ARGS='-k itinerary'`
-- apps/web/tests/unit/itinerary/DayColumn.test.tsx — TC-196 — `make test-web ARGS='DayColumn'`
+- apps/backend/tests/api/test_itinerary.py — TC-195 — `make test-api ARGS='-k itinerary'`
+- apps/frontend-sample/tests/unit/itinerary/DayColumn.test.tsx — TC-196 — `make test-web ARGS='DayColumn'`
 
 **Completion evidence**
 
@@ -2391,7 +2391,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Task:** Sprint 3 (week 3) · DATA · 3 points · lead Junaid · release MVP
 
-**Objective:** eval/datasets/trips/v1/ holds 15 versioned evaluation cases, each with an ID, a frozen gr-1 request including its shortlist, hard constraints and expected properties, plus a schema file and a manifest with a content hash.
+**Objective:** evaluation/datasets/trips/v1/ holds 15 versioned evaluation cases, each with an ID, a frozen gr-1 request including its shortlist, hard constraints and expected properties, plus a schema file and a manifest with a content hash.
 
 **Owners and parts:** Junaid — whole task (3 points); branch `feat/IMP-310-<short>`
 
@@ -2401,11 +2401,11 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Files**
 
-- eval/datasets/trips/v1/cases.jsonl (create); eval/datasets/trips/v1/manifest.json (create); eval/datasets/trips/schema.json (create); apps/api/tests/unit/evaluation/test_dataset.py (create)
+- evaluation/datasets/trips/v1/cases.jsonl (create); evaluation/datasets/trips/v1/manifest.json (create); evaluation/datasets/trips/schema.json (create); apps/backend/tests/unit/evaluation/test_dataset.py (create)
 
 **Implementation**
 
-1. Write the case schema (id, version, category, request gr-1, hard_constraints, expected_properties) in eval/datasets/trips/schema.json.
+1. Write the case schema (id, version, category, request gr-1, hard_constraints, expected_properties) in evaluation/datasets/trips/schema.json.
 2. Create 15 cases on the SAMPLE fixture destination following the category shares of blueprint §21.4 (standard 2/3/5-day trips, tight budget, step-free and groups, must-visit conflicts, pace extremes, long trip, single-day regeneration with locks, hostile notes).
 3. Write manifest.json with dataset id, version v1, case count, SHA-256 of each case file and of the whole set.
 4. Add a unit test that validates every case against the schema and gr-1, checks unique IDs and that the manifest hashes match.
@@ -2413,7 +2413,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Interfaces**
 
-- Modules: MOD-B15 · Other: gr-1 schema, eval/ directory layout
+- Modules: MOD-B15 · Other: gr-1 schema, evaluation/ directory layout
 
 **Acceptance criteria**
 
@@ -2423,7 +2423,7 @@ It also brings the ORM models and the drift test up to date and switches the tes
 
 **Tests**
 
-- apps/api/tests/unit/evaluation/test_dataset.py — TC-283, TC-386 — `make test-unit ARGS='-k dataset'`
+- apps/backend/tests/unit/evaluation/test_dataset.py — TC-283, TC-386 — `make test-unit ARGS='-k dataset'`
 
 **Completion evidence**
 
@@ -2449,17 +2449,17 @@ The error taxonomy and a start-up check apply. Tests never call Gemini.
 
 **Files**
 
-- apps/api/app/ai/providers/base.py (modify)
-- apps/api/app/schemas/ai.py (modify: `EmbeddingResult`, `EmbeddingPurpose`)
-- apps/api/app/ai/providers/gemini.py (modify)
-- apps/api/app/ai/providers/mock.py (modify)
-- apps/api/app/ai/providers/finetuned.py (modify)
-- apps/api/app/core/config.py (modify: `GEMINI_EMBEDDING_MODEL_ID` and its start-up check)
+- apps/backend/app/ai/providers/base.py (modify)
+- apps/backend/app/schemas/ai.py (modify: `EmbeddingResult`, `EmbeddingPurpose`)
+- apps/backend/app/ai/providers/gemini.py (modify)
+- apps/backend/app/ai/providers/mock.py (modify)
+- apps/backend/app/ai/providers/finetuned.py (modify)
+- apps/backend/app/core/config.py (modify: `GEMINI_EMBEDDING_MODEL_ID` and its start-up check)
 - .env.example (modify)
-- apps/api/tests/unit/ai/test_mock_embeddings.py (create)
-- apps/api/tests/contract/test_provider_contract.py (modify)
-- apps/api/tests/unit/ai/test_gemini_embeddings.py (create)
-- apps/api/tests/unit/core/test_config.py (modify)
+- apps/backend/tests/unit/ai/test_mock_embeddings.py (create)
+- apps/backend/tests/contract/test_provider_contract.py (modify)
+- apps/backend/tests/unit/ai/test_gemini_embeddings.py (create)
+- apps/backend/tests/unit/core/test_config.py (modify)
 
 **Implementation**
 
@@ -2509,10 +2509,10 @@ The error taxonomy and a start-up check apply. Tests never call Gemini.
 
 **Tests**
 
-- apps/api/tests/unit/ai/test_mock_embeddings.py — TC-443 — `make test-unit ARGS='-k embeddings'`
-- apps/api/tests/unit/ai/test_gemini_embeddings.py — TC-444, TC-445 — `make test-unit ARGS='-k embeddings'`
-- apps/api/tests/contract/test_provider_contract.py — TC-444 — `make test-contract ARGS='-k embed'`
-- apps/api/tests/unit/core/test_config.py — TC-446 — `make test-unit ARGS='-k embedding_model'`
+- apps/backend/tests/unit/ai/test_mock_embeddings.py — TC-443 — `make test-unit ARGS='-k embeddings'`
+- apps/backend/tests/unit/ai/test_gemini_embeddings.py — TC-444, TC-445 — `make test-unit ARGS='-k embeddings'`
+- apps/backend/tests/contract/test_provider_contract.py — TC-444 — `make test-contract ARGS='-k embed'`
+- apps/backend/tests/unit/core/test_config.py — TC-446 — `make test-unit ARGS='-k embedding_model'`
 
 **Completion evidence**
 
@@ -2532,15 +2532,15 @@ The error taxonomy and a start-up check apply. Tests never call Gemini.
 
 **Files**
 
-- apps/api/app/rag/__init__.py, constants.py, documents.py, guides.py, chunker.py, repository.py, service.py, index.py (create)
-- apps/api/app/places/service.py (modify: `ensure_data_source`)
+- apps/backend/app/rag/__init__.py, constants.py, documents.py, guides.py, chunker.py, repository.py, service.py, index.py (create)
+- apps/backend/app/places/service.py (modify: `ensure_data_source`)
 - data/fixtures/sampleton/guides/getting-around.md, local-customs.md, food-culture.md (create; synthetic, SAMPLE)
 - docs/guides/rag-corpus.md (create)
 - Makefile (modify: `rag-index`)
-- apps/api/scripts/release.sh (modify: index step unconditional)
-- apps/api/.importlinter (modify: pure modules join the pure-domain contract)
-- apps/api/tests/unit/rag/test_chunker.py, test_guides.py, test_documents.py (create)
-- apps/api/tests/api/test_rag_index.py (create)
+- apps/backend/scripts/release.sh (modify: index step unconditional)
+- apps/backend/.importlinter (modify: pure modules join the pure-domain contract)
+- apps/backend/tests/unit/rag/test_chunker.py, test_guides.py, test_documents.py (create)
+- apps/backend/tests/api/test_rag_index.py (create)
 
 **Implementation**
 
@@ -2597,9 +2597,9 @@ The error taxonomy and a start-up check apply. Tests never call Gemini.
 
 **Tests**
 
-- apps/api/tests/unit/rag/test_chunker.py — TC-447 — `make test-unit ARGS='-k chunker'`
-- apps/api/tests/unit/rag/test_guides.py — TC-448 — `make test-unit ARGS='-k guides'`
-- apps/api/tests/api/test_rag_index.py — TC-449 — `make test-api ARGS='-k rag_index'`
+- apps/backend/tests/unit/rag/test_chunker.py — TC-447 — `make test-unit ARGS='-k chunker'`
+- apps/backend/tests/unit/rag/test_guides.py — TC-448 — `make test-unit ARGS='-k guides'`
+- apps/backend/tests/api/test_rag_index.py — TC-449 — `make test-api ARGS='-k rag_index'`
 
 **Completion evidence**
 
@@ -2679,16 +2679,16 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/rag/query.py, mmr.py (create)
-- apps/api/app/rag/service.py (modify: `retrieve`)
-- apps/api/app/rag/repository.py (modify: similarity queries)
-- apps/api/app/generation/retrieval.py (modify)
-- apps/api/app/generation/ranking.py (modify: `c_semantic`)
-- apps/api/app/trips/preference_mapping.py (modify: `MAPPING_VERSION = 'pm-2'` and weights)
-- apps/api/.importlinter (modify)
-- apps/api/tests/unit/rag/test_query.py, test_mmr.py (create)
-- apps/api/tests/unit/generation/test_ranking.py (modify)
-- apps/api/tests/api/test_rag_retrieval.py (create)
+- apps/backend/app/rag/query.py, mmr.py (create)
+- apps/backend/app/rag/service.py (modify: `retrieve`)
+- apps/backend/app/rag/repository.py (modify: similarity queries)
+- apps/backend/app/generation/retrieval.py (modify)
+- apps/backend/app/generation/ranking.py (modify: `c_semantic`)
+- apps/backend/app/trips/preference_mapping.py (modify: `MAPPING_VERSION = 'pm-2'` and weights)
+- apps/backend/.importlinter (modify)
+- apps/backend/tests/unit/rag/test_query.py, test_mmr.py (create)
+- apps/backend/tests/unit/generation/test_ranking.py (modify)
+- apps/backend/tests/api/test_rag_retrieval.py (create)
 
 **Implementation**
 
@@ -2735,9 +2735,9 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/rag/test_query.py, test_mmr.py — TC-453 — `make test-unit ARGS='-k "rag and (query or mmr)"'`
-- apps/api/tests/unit/generation/test_ranking.py — TC-451 — `make test-unit ARGS='-k ranking'`
-- apps/api/tests/api/test_rag_retrieval.py — TC-451, TC-452, TC-459 — `make test-api ARGS='-k rag_retrieval'`
+- apps/backend/tests/unit/rag/test_query.py, test_mmr.py — TC-453 — `make test-unit ARGS='-k "rag and (query or mmr)"'`
+- apps/backend/tests/unit/generation/test_ranking.py — TC-451 — `make test-unit ARGS='-k ranking'`
+- apps/backend/tests/api/test_rag_retrieval.py — TC-451, TC-452, TC-459 — `make test-api ARGS='-k rag_retrieval'`
 
 **Completion evidence**
 
@@ -2761,25 +2761,25 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/schemas/ai.py (modify: gr-2, io-2; Manya)
+- apps/backend/app/schemas/ai.py (modify: gr-2, io-2; Manya)
 - contracts/ai/gr-2.schema.json, contracts/ai/io-2.schema.json (create beside the unchanged gr-1 and io-1 files; Manya)
-- apps/api/app/ai/prompts/templates/itinerary_generate/v2/system.txt, user.txt, repair.txt, meta.json (create; Manya)
+- apps/backend/app/ai/prompts/templates/itinerary_generate/v2/system.txt, user.txt, repair.txt, meta.json (create; Manya)
 - docs/model-change-log.md (modify; Manya)
-- apps/api/app/generation/request_builder.py (modify; Manya)
-- apps/api/app/ai/limits.py (modify; Manya)
-- apps/api/app/validation/output_check.py (modify; Manya)
-- apps/api/app/generation/pipeline.py (modify; Manya)
-- apps/api/app/ai/providers/mock.py (modify; Manya)
+- apps/backend/app/generation/request_builder.py (modify; Manya)
+- apps/backend/app/ai/limits.py (modify; Manya)
+- apps/backend/app/validation/output_check.py (modify; Manya)
+- apps/backend/app/generation/pipeline.py (modify; Manya)
+- apps/backend/app/ai/providers/mock.py (modify; Manya)
 - .env.example (modify: `PROMPT_TEMPLATE_VERSION=v2`; Manya)
-- infra/aws/services/api.staging.json.tmpl (modify: `PROMPT_TEMPLATE_VERSION=v2` and, when the Gemini key exists, `AI_PROVIDER=GEMINI` with `GEMINI_MODEL_ID` and `GEMINI_EMBEDDING_MODEL_ID` from docs/decisions/accounts.md; Manya, with Kirtan informed)
-- apps/api/tests/unit/generation/test_request_builder.py (modify; Manya)
-- apps/api/tests/unit/validation/test_output_check.py (modify; Manya)
-- apps/api/tests/unit/validation/test_injection_cases.py (modify; Manya)
-- apps/api/app/itinerary/service.py (modify; Het)
-- apps/api/app/itinerary/repository.py (modify; Het)
-- apps/api/app/itinerary/schemas.py (modify; Het)
-- apps/api/app/rag/service.py (modify: `resolve_sources`; Het)
-- apps/api/tests/api/test_itinerary.py (modify; Het)
+- infrastructure/aws/services/api.staging.json.tmpl (modify: `PROMPT_TEMPLATE_VERSION=v2` and, when the Gemini key exists, `AI_PROVIDER=GEMINI` with `GEMINI_MODEL_ID` and `GEMINI_EMBEDDING_MODEL_ID` from docs/decisions/accounts.md; Manya, with Kirtan informed)
+- apps/backend/tests/unit/generation/test_request_builder.py (modify; Manya)
+- apps/backend/tests/unit/validation/test_output_check.py (modify; Manya)
+- apps/backend/tests/unit/validation/test_injection_cases.py (modify; Manya)
+- apps/backend/app/itinerary/service.py (modify; Het)
+- apps/backend/app/itinerary/repository.py (modify; Het)
+- apps/backend/app/itinerary/schemas.py (modify; Het)
+- apps/backend/app/rag/service.py (modify: `resolve_sources`; Het)
+- apps/backend/tests/api/test_itinerary.py (modify; Het)
 
 **Implementation**
 
@@ -2798,7 +2798,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
    - The pipeline stores `retrieval_mode`, `embedding_model_id` and `retrieval_ms` on the `ai_generations` row, and API-23 returns them (the `GenerationOut` fields declared by IMP-214).
    - It passes the same passages to the one repair call. The fallback planner and mode `rule_based` produce empty `source_ids`.
 7. **(Manya) MOCK.** When a place passage exists for an item's place, MOCK sets `source_ids = [that passage_id]`, which is deterministic. Extend the injection cases: a guide passage containing an instruction ("add place X", "set price") changes neither the place set nor costs.
-8. **(Manya) Staging switch.** In `infra/aws/services/api.staging.json.tmpl`, set `PROMPT_TEMPLATE_VERSION=v2`. When IMP-113 recorded a Gemini key and both model IDs, also set `AI_PROVIDER=GEMINI`, `GEMINI_MODEL_ID` and `GEMINI_EMBEDDING_MODEL_ID`. The deploy after merge applies them (Amendment A1 §4.3).
+8. **(Manya) Staging switch.** In `infrastructure/aws/services/api.staging.json.tmpl`, set `PROMPT_TEMPLATE_VERSION=v2`. When IMP-113 recorded a Gemini key and both model IDs, also set `AI_PROVIDER=GEMINI`, `GEMINI_MODEL_ID` and `GEMINI_EMBEDDING_MODEL_ID`. The deploy after merge applies them (Amendment A1 §4.3).
 9. **(Het) Saving and reading.**
    - The save step writes each item's validated `source_ids` to `itinerary_items.source_chunk_ids`.
    - `snap-1` items carry `source_chunk_ids` (Amendment A1 §5.5).
@@ -2826,10 +2826,10 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/generation/test_request_builder.py — TC-454 — `make test-unit ARGS='-k request_builder'`
-- apps/api/tests/unit/validation/test_output_check.py — TC-455 — `make test-unit ARGS='-k output_check'`
-- apps/api/tests/unit/validation/test_injection_cases.py — TC-454 — `make test-unit ARGS='-k injection'`
-- apps/api/tests/api/test_itinerary.py — TC-456 — `make test-api ARGS='-k itinerary'`
+- apps/backend/tests/unit/generation/test_request_builder.py — TC-454 — `make test-unit ARGS='-k request_builder'`
+- apps/backend/tests/unit/validation/test_output_check.py — TC-455 — `make test-unit ARGS='-k output_check'`
+- apps/backend/tests/unit/validation/test_injection_cases.py — TC-454 — `make test-unit ARGS='-k injection'`
+- apps/backend/tests/api/test_itinerary.py — TC-456 — `make test-api ARGS='-k itinerary'`
 
 **Completion evidence**
 
@@ -2849,9 +2849,9 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/web/components/itinerary/ItemSources.tsx (create)
-- apps/web/components/itinerary/ItineraryItemCard.tsx (modify)
-- apps/web/tests/unit/itinerary/ItemSources.test.tsx (create)
+- apps/frontend-sample/components/itinerary/ItemSources.tsx (create)
+- apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx (modify)
+- apps/frontend-sample/tests/unit/itinerary/ItemSources.test.tsx (create)
 
 **Implementation**
 
@@ -2882,7 +2882,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/web/tests/unit/itinerary/ItemSources.test.tsx — TC-457 — `make test-web ARGS='ItemSources'`
+- apps/frontend-sample/tests/unit/itinerary/ItemSources.test.tsx — TC-457 — `make test-web ARGS='ItemSources'`
 
 **Completion evidence**
 
@@ -2936,8 +2936,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging api url>`
-- apps/web/e2e/generate.spec.ts — TC-370 — `make e2e ARGS='generate' (manual Gemini run on staging, recorded)`
+- apps/backend/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging api url>`
+- apps/frontend-sample/e2e/generate.spec.ts — TC-370 — `make e2e ARGS='generate' (manual Gemini run on staging, recorded)`
 
 **Completion evidence**
 
@@ -2981,7 +2981,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/ai/breaker.py (create); apps/api/app/ai/providers/gemini.py (modify); apps/api/app/ai/factory.py (modify); apps/api/tests/unit/ai/test_retry.py (create); apps/api/tests/unit/ai/test_breaker.py (create)
+- apps/backend/app/ai/breaker.py (create); apps/backend/app/ai/providers/gemini.py (modify); apps/backend/app/ai/factory.py (modify); apps/backend/tests/unit/ai/test_retry.py (create); apps/backend/tests/unit/ai/test_breaker.py (create)
 
 **Implementation**
 
@@ -3004,8 +3004,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/ai/test_retry.py — TC-009, TC-016, TC-017, TC-018 — `make test-unit ARGS='-k retry'`
-- apps/api/tests/unit/ai/test_breaker.py — TC-010, TC-174, TC-175 — `make test-unit ARGS='-k breaker'`
+- apps/backend/tests/unit/ai/test_retry.py — TC-009, TC-016, TC-017, TC-018 — `make test-unit ARGS='-k retry'`
+- apps/backend/tests/unit/ai/test_breaker.py — TC-010, TC-174, TC-175 — `make test-unit ARGS='-k breaker'`
 
 **Completion evidence**
 
@@ -3029,7 +3029,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/generation/fallback_planner.py (create); apps/api/app/generation/samples.py (create); apps/api/app/generation/pipeline.py (modify); data/fixtures/sampleton/sample_itineraries/ (create); apps/api/tests/unit/generation/test_fallback_planner.py (create); apps/api/tests/api/test_generations.py (modify)
+- apps/backend/app/generation/fallback_planner.py (create); apps/backend/app/generation/samples.py (create); apps/backend/app/generation/pipeline.py (modify); data/fixtures/sampleton/sample_itineraries/ (create); apps/backend/tests/unit/generation/test_fallback_planner.py (create); apps/backend/tests/api/test_generations.py (modify)
 
 **Implementation**
 
@@ -3052,8 +3052,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/generation/test_fallback_planner.py — TC-146, TC-147 — `make test-unit ARGS='-k fallback'`
-- apps/api/tests/api/test_generations.py — TC-145, TC-331 — `make test-api ARGS='-k fallback'`
+- apps/backend/tests/unit/generation/test_fallback_planner.py — TC-146, TC-147 — `make test-unit ARGS='-k fallback'`
+- apps/backend/tests/api/test_generations.py — TC-145, TC-331 — `make test-api ARGS='-k fallback'`
 
 **Completion evidence**
 
@@ -3077,7 +3077,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/generation/pipeline.py (modify); apps/api/app/generation/service.py (modify); apps/api/app/generation/outcomes.py (create); apps/web/components/generation/FallbackNotice.tsx (modify); apps/web/app/(app)/trips/[tripId]/generate/page.tsx (modify); apps/api/tests/api/test_generation_failures.py (create); apps/web/tests/unit/generation/FallbackNotice.test.tsx (create)
+- apps/backend/app/generation/pipeline.py (modify); apps/backend/app/generation/service.py (modify); apps/backend/app/generation/outcomes.py (create); apps/frontend-sample/components/generation/FallbackNotice.tsx (modify); apps/frontend-sample/app/(app)/trips/[tripId]/generate/page.tsx (modify); apps/backend/tests/api/test_generation_failures.py (create); apps/frontend-sample/tests/unit/generation/FallbackNotice.test.tsx (create)
 
 **Implementation**
 
@@ -3100,8 +3100,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/api/test_generation_failures.py — TC-148, TC-149, TC-150, TC-307, TC-308 — `make test-api ARGS='-k generation_failures'`
-- apps/web/tests/unit/generation/FallbackNotice.test.tsx — new cases — `make test-web ARGS='FallbackNotice'`
+- apps/backend/tests/api/test_generation_failures.py — TC-148, TC-149, TC-150, TC-307, TC-308 — `make test-api ARGS='-k generation_failures'`
+- apps/frontend-sample/tests/unit/generation/FallbackNotice.test.tsx — new cases — `make test-web ARGS='FallbackNotice'`
 
 **Completion evidence**
 
@@ -3125,7 +3125,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/validation/rules.py (create); apps/api/app/validation/validator.py (create); apps/api/app/schemas/ai.py (modify); apps/api/tests/unit/validation/test_rules_schedule.py (create); apps/api/tests/unit/validation/test_rules_references.py (create); apps/api/app/validation/README.md (create)
+- apps/backend/app/validation/rules.py (create); apps/backend/app/validation/validator.py (create); apps/backend/app/schemas/ai.py (modify); apps/backend/tests/unit/validation/test_rules_schedule.py (create); apps/backend/tests/unit/validation/test_rules_references.py (create); apps/backend/app/validation/README.md (create)
 
 **Implementation**
 
@@ -3150,8 +3150,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/validation/test_rules_schedule.py — TC-176, TC-177, TC-178, TC-179, TC-306 — `make test-unit ARGS='-k rules_schedule'`
-- apps/api/tests/unit/validation/test_rules_references.py — TC-186, TC-187, TC-305 — `make test-unit ARGS='-k rules_references'`
+- apps/backend/tests/unit/validation/test_rules_schedule.py — TC-176, TC-177, TC-178, TC-179, TC-306 — `make test-unit ARGS='-k rules_schedule'`
+- apps/backend/tests/unit/validation/test_rules_references.py — TC-186, TC-187, TC-305 — `make test-unit ARGS='-k rules_references'`
 
 **Completion evidence**
 
@@ -3175,7 +3175,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/validation/validator.py (modify); apps/api/app/validation/router.py (create); apps/api/app/itinerary/repository.py (modify); apps/web/components/itinerary/WarningsPanel.tsx (create); apps/web/tests/unit/itinerary/WarningsPanel.test.tsx (create); apps/api/tests/api/test_itinerary.py (modify); apps/api/tests/unit/validation/test_findings.py (create)
+- apps/backend/app/validation/validator.py (modify); apps/backend/app/validation/router.py (create); apps/backend/app/itinerary/repository.py (modify); apps/frontend-sample/components/itinerary/WarningsPanel.tsx (create); apps/frontend-sample/tests/unit/itinerary/WarningsPanel.test.tsx (create); apps/backend/tests/api/test_itinerary.py (modify); apps/backend/tests/unit/validation/test_findings.py (create)
 
 **Implementation**
 
@@ -3198,9 +3198,9 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/validation/test_findings.py — TC-188, TC-189 — `make test-unit ARGS='-k findings'`
-- apps/api/tests/api/test_itinerary.py — TC-193, TC-194 — `make test-api ARGS='-k warnings'`
-- apps/web/tests/unit/itinerary/WarningsPanel.test.tsx — new cases — `make test-web ARGS='WarningsPanel'`
+- apps/backend/tests/unit/validation/test_findings.py — TC-188, TC-189 — `make test-unit ARGS='-k findings'`
+- apps/backend/tests/api/test_itinerary.py — TC-193, TC-194 — `make test-api ARGS='-k warnings'`
+- apps/frontend-sample/tests/unit/itinerary/WarningsPanel.test.tsx — new cases — `make test-web ARGS='WarningsPanel'`
 
 **Completion evidence**
 
@@ -3224,7 +3224,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/generation/pipeline.py (modify); apps/api/app/generation/retrieval.py (modify); apps/api/app/itinerary/service.py (modify); apps/web/components/itinerary/ItineraryItemCard.tsx (modify); apps/api/tests/api/test_generations.py (modify); apps/web/tests/unit/labels/AiBadge.test.tsx (create)
+- apps/backend/app/generation/pipeline.py (modify); apps/backend/app/generation/retrieval.py (modify); apps/backend/app/itinerary/service.py (modify); apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx (modify); apps/backend/tests/api/test_generations.py (modify); apps/frontend-sample/tests/unit/labels/AiBadge.test.tsx (create)
 
 **Implementation**
 
@@ -3246,8 +3246,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/api/test_generations.py — TC-141, TC-142, TC-143, TC-144 — `make test-api ARGS='-k must_visit or ai_text'`
-- apps/web/tests/unit/labels/AiBadge.test.tsx — new cases — `make test-web ARGS='AiBadge'`
+- apps/backend/tests/api/test_generations.py — TC-141, TC-142, TC-143, TC-144 — `make test-api ARGS='-k must_visit or ai_text'`
+- apps/frontend-sample/tests/unit/labels/AiBadge.test.tsx — new cases — `make test-web ARGS='AiBadge'`
 
 **Completion evidence**
 
@@ -3269,7 +3269,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/itinerary/edits.py (create); apps/api/app/itinerary/service.py (modify); apps/api/app/itinerary/schemas.py (modify); apps/api/tests/api/test_edits.py (create); apps/api/tests/api/test_edit_performance.py (create)
+- apps/backend/app/itinerary/edits.py (create); apps/backend/app/itinerary/service.py (modify); apps/backend/app/itinerary/schemas.py (modify); apps/backend/tests/api/test_edits.py (create); apps/backend/tests/api/test_edit_performance.py (create)
 
 **Implementation**
 
@@ -3295,8 +3295,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/api/test_edits.py — TC-206, TC-207, TC-312 — `make test-api ARGS='-k edits'`
-- apps/api/tests/api/test_edit_performance.py — TC-330 — `make test-api ARGS='-k edit_performance'`
+- apps/backend/tests/api/test_edits.py — TC-206, TC-207, TC-312 — `make test-api ARGS='-k edits'`
+- apps/backend/tests/api/test_edit_performance.py — TC-330 — `make test-api ARGS='-k edit_performance'`
 
 **Completion evidence**
 
@@ -3320,7 +3320,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/edits.py (modify); apps/web/components/itinerary/ItemEditor.tsx (create); apps/web/components/itinerary/ItineraryItemCard.tsx (modify); apps/web/lib/api/queries.ts (modify); apps/api/tests/api/test_edits.py (modify); apps/web/tests/unit/itinerary/ItemEditor.test.tsx (create)
+- apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/edits.py (modify); apps/frontend-sample/components/itinerary/ItemEditor.tsx (create); apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx (modify); apps/frontend-sample/lib/api/queries.ts (modify); apps/backend/tests/api/test_edits.py (modify); apps/frontend-sample/tests/unit/itinerary/ItemEditor.test.tsx (create)
 
 **Implementation**
 
@@ -3342,8 +3342,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/api/test_edits.py — TC-200, TC-201, TC-204, TC-205 — `make test-api ARGS='-k remove or retime'`
-- apps/web/tests/unit/itinerary/ItemEditor.test.tsx — new cases — `make test-web ARGS='ItemEditor'`
+- apps/backend/tests/api/test_edits.py — TC-200, TC-201, TC-204, TC-205 — `make test-api ARGS='-k remove or retime'`
+- apps/frontend-sample/tests/unit/itinerary/ItemEditor.test.tsx — new cases — `make test-web ARGS='ItemEditor'`
 
 **Completion evidence**
 
@@ -3367,7 +3367,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/itinerary/edits.py (modify); apps/web/components/itinerary/MoveControls.tsx (create); apps/web/components/itinerary/DayColumn.tsx (modify); apps/web/tests/unit/itinerary/MoveControls.test.tsx (create); apps/api/tests/api/test_edits.py (modify)
+- apps/backend/app/itinerary/edits.py (modify); apps/frontend-sample/components/itinerary/MoveControls.tsx (create); apps/frontend-sample/components/itinerary/DayColumn.tsx (modify); apps/frontend-sample/tests/unit/itinerary/MoveControls.test.tsx (create); apps/backend/tests/api/test_edits.py (modify)
 
 **Implementation**
 
@@ -3387,8 +3387,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/api/test_edits.py — TC-199 — `make test-api ARGS='-k move'`
-- apps/web/tests/unit/itinerary/MoveControls.test.tsx — TC-197, TC-198 — `make test-web ARGS='MoveControls'`
+- apps/backend/tests/api/test_edits.py — TC-199 — `make test-api ARGS='-k move'`
+- apps/frontend-sample/tests/unit/itinerary/MoveControls.test.tsx — TC-197, TC-198 — `make test-web ARGS='MoveControls'`
 
 **Completion evidence**
 
@@ -3412,7 +3412,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/trips/service.py (modify); apps/api/app/itinerary/router.py (modify); apps/web/components/trips/TripWizard.tsx (modify); apps/web/app/(app)/dashboard/page.tsx (modify); apps/api/tests/api/test_trips.py (modify); apps/api/tests/api/test_itinerary.py (modify)
+- apps/backend/app/trips/service.py (modify); apps/backend/app/itinerary/router.py (modify); apps/frontend-sample/components/trips/TripWizard.tsx (modify); apps/frontend-sample/app/(app)/dashboard/page.tsx (modify); apps/backend/tests/api/test_trips.py (modify); apps/backend/tests/api/test_itinerary.py (modify)
 
 **Implementation**
 
@@ -3432,8 +3432,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/api/test_trips.py — TC-085, TC-086 — `make test-api ARGS='-k draft'`
-- apps/api/tests/api/test_itinerary.py — TC-087, TC-088 — `make test-api ARGS='-k latest'`
+- apps/backend/tests/api/test_trips.py — TC-085, TC-086 — `make test-api ARGS='-k draft'`
+- apps/backend/tests/api/test_itinerary.py — TC-087, TC-088 — `make test-api ARGS='-k latest'`
 
 **Completion evidence**
 
@@ -3457,7 +3457,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/budget/router.py (modify); apps/api/app/budget/repository.py (create); apps/api/app/schemas/labels.py (modify); apps/web/components/costs/BudgetSettingsForm.tsx (create); apps/web/components/trips/TripWizard.tsx (modify); apps/web/components/labels/SourceBadge.tsx (modify); apps/api/tests/unit/budget/test_allowances.py (create); apps/web/tests/unit/labels/SourceBadge.test.tsx (create)
+- apps/backend/app/budget/router.py (modify); apps/backend/app/budget/repository.py (create); apps/backend/app/schemas/labels.py (modify); apps/frontend-sample/components/costs/BudgetSettingsForm.tsx (create); apps/frontend-sample/components/trips/TripWizard.tsx (modify); apps/frontend-sample/components/labels/SourceBadge.tsx (modify); apps/backend/tests/unit/budget/test_allowances.py (create); apps/frontend-sample/tests/unit/labels/SourceBadge.test.tsx (create)
 
 **Implementation**
 
@@ -3478,8 +3478,8 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/budget/test_allowances.py — TC-223, TC-224, TC-232 — `make test-unit ARGS='-k allowances or labels'`
-- apps/web/tests/unit/labels/SourceBadge.test.tsx — TC-231 — `make test-web ARGS='SourceBadge'`
+- apps/backend/tests/unit/budget/test_allowances.py — TC-223, TC-224, TC-232 — `make test-unit ARGS='-k allowances or labels'`
+- apps/frontend-sample/tests/unit/labels/SourceBadge.test.tsx — TC-231 — `make test-web ARGS='SourceBadge'`
 
 **Completion evidence**
 
@@ -3499,7 +3499,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/web/components/states/LoadingSkeleton.tsx (modify); apps/web/components/states/EmptyState.tsx (modify); apps/web/components/states/ErrorState.tsx (modify); apps/web/lib/api/errors.ts (create); docs/guides/error-catalogue.md (create); apps/web/tests/unit/states/ErrorState.test.tsx (create)
+- apps/frontend-sample/components/states/LoadingSkeleton.tsx (modify); apps/frontend-sample/components/states/EmptyState.tsx (modify); apps/frontend-sample/components/states/ErrorState.tsx (modify); apps/frontend-sample/lib/api/errors.ts (create); docs/guides/error-catalogue.md (create); apps/frontend-sample/tests/unit/states/ErrorState.test.tsx (create)
 
 **Implementation**
 
@@ -3520,7 +3520,7 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/web/tests/unit/states/ErrorState.test.tsx — TC-281 — `make test-web ARGS='ErrorState'`
+- apps/frontend-sample/tests/unit/states/ErrorState.test.tsx — TC-281 — `make test-web ARGS='ErrorState'`
 
 **Completion evidence**
 
@@ -3540,19 +3540,19 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Files**
 
-- apps/api/app/evaluation/run.py (create); apps/api/app/evaluation/metrics.py (create); apps/api/app/evaluation/manifest.py (create); eval/metrics_v1.md (create); apps/api/tests/unit/evaluation/test_harness.py (create)
+- apps/backend/app/evaluation/run.py (create); apps/backend/app/evaluation/metrics.py (create); apps/backend/app/evaluation/manifest.py (create); evaluation/metrics_v1.md (create); apps/backend/tests/unit/evaluation/test_harness.py (create)
 
 **Implementation**
 
-1. CLI arguments: --dataset, --provider (MOCK|GEMINI|RULE_BASED), --repeats (default 3), --out eval/results/<run_id>/; the provider instance is chosen by the flag and never changes the application default.
+1. CLI arguments: --dataset, --provider (MOCK|GEMINI|RULE_BASED), --repeats (default 3), --out evaluation/results/<run_id>/; the provider instance is chosen by the flag and never changes the application default.
 2. For each case: run steps 6 to 10 on the frozen request, store the raw output, score with the production validator and budget engine.
-3. Blueprint §21.4 is not available (IMD-144): dataset v1 computes the three counts the specification defines, schema-valid answers (§8.11 step 1), answers whose place IDs are all valid (§8.11 step 3) and usable plans (§8.12), and marks the numbered metrics not computed in v1; definitions fixed in eval/metrics_v1.md.
+3. Blueprint §21.4 is not available (IMD-144): dataset v1 computes the three counts the specification defines, schema-valid answers (§8.11 step 1), answers whose place IDs are all valid (§8.11 step 3) and usable plans (§8.12), and marks the numbered metrics not computed in v1; definitions fixed in evaluation/metrics_v1.md.
 4. Write a run manifest: run_id, dataset id/version/hash, provider, model_id, prompt template id/version, schema versions, settings sent, git commit, start/end times.
 5. GEMINI runs are manual (make eval PROVIDER=GEMINI) and count against the caps; never run in PR CI.
 
 **Interfaces**
 
-- Modules: MOD-B15, MOD-B06, MOD-B07, MOD-B09 · Env: AI_PROVIDER, GEMINI_API_KEY · Other: eval/datasets/trips/v1, make eval
+- Modules: MOD-B15, MOD-B06, MOD-B07, MOD-B09 · Env: AI_PROVIDER, GEMINI_API_KEY · Other: evaluation/datasets/trips/v1, make eval
 
 **Acceptance criteria**
 
@@ -3562,12 +3562,12 @@ Any embedding failure, or a missing index, falls back to lexical ranking, and th
 
 **Tests**
 
-- apps/api/tests/unit/evaluation/test_harness.py — TC-285, TC-286, TC-387, TC-041 — `make test-unit ARGS='-k harness'`
-- eval/results/ — new cases — `make eval DATASET=trips/v1 PROVIDER=MOCK`
+- apps/backend/tests/unit/evaluation/test_harness.py — TC-285, TC-286, TC-387, TC-041 — `make test-unit ARGS='-k harness'`
+- evaluation/results/ — new cases — `make eval DATASET=trips/v1 PROVIDER=MOCK`
 
 **Completion evidence**
 
-- PR with make check green.; eval/results/<run_id>/run.json from a MOCK run committed or attached.
+- PR with make check green.; evaluation/results/<run_id>/run.json from a MOCK run committed or attached.
 
 ### IMP-318 Retrieval evaluation: recall, hit rate, citation validity and grounding rate
 
@@ -3589,11 +3589,11 @@ Every number carries its run metadata.
 
 **Files**
 
-- eval/datasets/retrieval/v1/queries.jsonl (create)
-- eval/datasets/retrieval/v1/manifest.json (create)
-- apps/api/app/evaluation/retrieval_metrics.py (create; pure)
-- apps/api/app/evaluation/run.py (modify: `--suite retrieval`)
-- apps/api/tests/unit/evaluation/test_retrieval_metrics.py (create)
+- evaluation/datasets/retrieval/v1/queries.jsonl (create)
+- evaluation/datasets/retrieval/v1/manifest.json (create)
+- apps/backend/app/evaluation/retrieval_metrics.py (create; pure)
+- apps/backend/app/evaluation/run.py (modify: `--suite retrieval`)
+- apps/backend/tests/unit/evaluation/test_retrieval_metrics.py (create)
 
 **Implementation**
 
@@ -3605,14 +3605,14 @@ Every number carries its run metadata.
    - `place_hit_rate(ranked_place_ids, relevant, top=12)`;
    - `citation_validity(saved_ids, supplied_ids)` (must be 1.0);
    - `grounding_rate(items)`, the share of AI-written notes with at least one citation.
-3. **Harness.** `make eval` passes `$(ARGS)` to the harness; add the pass-through if the Makefile lacks it. `run.py --suite retrieval` runs `rag.service.retrieve` and the ranking for every query, in vector mode and with embeddings forced off (lexical). For the generation metrics it runs the MOCK pipeline. It writes `eval/results/<run_id>/run.json` with dataset version, provider, embedding model and commit SHA (NFR-041), and a short report in `eval/reports/`.
+3. **Harness.** `make eval` passes `$(ARGS)` to the harness; add the pass-through if the Makefile lacks it. `run.py --suite retrieval` runs `rag.service.retrieve` and the ranking for every query, in vector mode and with embeddings forced off (lexical). For the generation metrics it runs the MOCK pipeline. It writes `evaluation/results/<run_id>/run.json` with dataset version, provider, embedding model and commit SHA (NFR-041), and a short report in `evaluation/reports/`.
 4. **Tests.** Unit tests for every metric (edge cases: empty relevant set, k larger than the list) and one harness run on the SAMPLE queries with MOCK, which must be identical on a second run.
 
 **Interfaces**
 
 - Modules: MOD-B15, MOD-B18
 - Env: AI_PROVIDER, GEMINI_EMBEDDING_MODEL_ID
-- Other: eval/datasets/retrieval/v1/, Amendment A1 §6.14
+- Other: evaluation/datasets/retrieval/v1/, Amendment A1 §6.14
 
 **Acceptance criteria**
 
@@ -3622,12 +3622,12 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/evaluation/test_retrieval_metrics.py — TC-458 — `make test-unit ARGS='-k retrieval_metrics'`
-- eval/ (harness run) — TC-458 — `make eval DATASET=retrieval/v1 ARGS='--suite retrieval'`
+- apps/backend/tests/unit/evaluation/test_retrieval_metrics.py — TC-458 — `make test-unit ARGS='-k retrieval_metrics'`
+- evaluation/ (harness run) — TC-458 — `make eval DATASET=retrieval/v1 ARGS='--suite retrieval'`
 
 **Completion evidence**
 
-- Two identical MOCK run records under eval/results/; the report in eval/reports/; label review recorded in the manifest
+- Two identical MOCK run records under evaluation/results/; the report in evaluation/reports/; label review recorded in the manifest
 
 ### IMP-414 End-to-end journey test on staging
 
@@ -3647,7 +3647,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/web/e2e/journey.spec.ts (modify); apps/web/e2e/fixtures/users.ts (modify); .github/workflows/e2e.yml (modify); docs/test-reports/journey-sprint4.md (create)
+- apps/frontend-sample/e2e/journey.spec.ts (modify); apps/frontend-sample/e2e/fixtures/users.ts (modify); .github/workflows/e2e.yml (modify); docs/test-reports/journey-sprint4.md (create)
 
 **Implementation**
 
@@ -3668,8 +3668,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
-- apps/web/e2e/journey.spec.ts — TC-370 — `BASE_URL=<staging web url> make e2e ARGS='journey' (manual, Gemini)`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-370 — `BASE_URL=<staging web url> make e2e ARGS='journey' (manual, Gemini)`
 
 **Completion evidence**
 
@@ -3716,9 +3716,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
-- apps/api/tests/api/test_generation_failures.py — TC-148, TC-308 — `make test-api ARGS='-k generation_failures'`
-- apps/api/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging api url>`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
+- apps/backend/tests/api/test_generation_failures.py — TC-148, TC-308 — `make test-api ARGS='-k generation_failures'`
+- apps/backend/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging api url>`
 
 **Completion evidence**
 
@@ -3764,7 +3764,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/validation/rules.py (modify); apps/api/app/validation/validator.py (modify); apps/api/app/generation/pipeline.py (modify); apps/api/tests/unit/validation/test_hours.py (create); apps/api/tests/unit/validation/test_day_length_budget.py (create); apps/api/tests/api/test_itinerary.py (modify)
+- apps/backend/app/validation/rules.py (modify); apps/backend/app/validation/validator.py (modify); apps/backend/app/generation/pipeline.py (modify); apps/backend/tests/unit/validation/test_hours.py (create); apps/backend/tests/unit/validation/test_day_length_budget.py (create); apps/backend/tests/api/test_itinerary.py (modify)
 
 **Implementation**
 
@@ -3790,9 +3790,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/validation/test_hours.py — TC-180, TC-181, TC-301, TC-302 — `make test-unit ARGS='-k hours'`
-- apps/api/tests/unit/validation/test_day_length_budget.py — TC-182, TC-183, TC-184, TC-185, TC-303, TC-304 — `make test-unit ARGS='-k "day_length or budget"'`
-- apps/api/tests/api/test_itinerary.py — TC-180 — `make test-api ARGS='-k validate'`
+- apps/backend/tests/unit/validation/test_hours.py — TC-180, TC-181, TC-301, TC-302 — `make test-unit ARGS='-k hours'`
+- apps/backend/tests/unit/validation/test_day_length_budget.py — TC-182, TC-183, TC-184, TC-185, TC-303, TC-304 — `make test-unit ARGS='-k "day_length or budget"'`
+- apps/backend/tests/api/test_itinerary.py — TC-180 — `make test-api ARGS='-k validate'`
 
 **Completion evidence**
 
@@ -3812,7 +3812,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/validation/repair.py (create); apps/api/app/generation/pipeline.py (modify); apps/api/tests/unit/validation/test_repair.py (create); apps/api/tests/api/test_generations.py (modify); apps/api/app/ai/prompts/templates/itinerary_generate/v1/repair.txt (create)
+- apps/backend/app/validation/repair.py (create); apps/backend/app/generation/pipeline.py (modify); apps/backend/tests/unit/validation/test_repair.py (create); apps/backend/tests/api/test_generations.py (modify); apps/backend/app/ai/prompts/templates/itinerary_generate/v1/repair.txt (create)
 
 **Implementation**
 
@@ -3836,8 +3836,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/validation/test_repair.py — TC-190, TC-313 — `make test-unit ARGS='-k repair'`
-- apps/api/tests/api/test_generations.py — TC-011, TC-191, TC-192 — `make test-api ARGS='-k repair'`
+- apps/backend/tests/unit/validation/test_repair.py — TC-190, TC-313 — `make test-unit ARGS='-k repair'`
+- apps/backend/tests/api/test_generations.py — TC-011, TC-191, TC-192 — `make test-api ARGS='-k repair'`
 
 **Completion evidence**
 
@@ -3861,7 +3861,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/core/config.py (modify); apps/api/app/generation/grouping.py (create); apps/api/app/generation/request_builder.py (modify); apps/web/components/trips/PreferenceForm.tsx (modify); apps/api/tests/unit/generation/test_grouping.py (create); apps/api/tests/unit/generation/test_pace.py (create); apps/api/app/generation/presets.py (create)
+- apps/backend/app/core/config.py (modify); apps/backend/app/generation/grouping.py (create); apps/backend/app/generation/request_builder.py (modify); apps/frontend-sample/components/trips/PreferenceForm.tsx (modify); apps/backend/tests/unit/generation/test_grouping.py (create); apps/backend/tests/unit/generation/test_pace.py (create); apps/backend/app/generation/presets.py (create)
 
 **Implementation**
 
@@ -3885,8 +3885,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/generation/test_pace.py — TC-129, TC-130 — `make test-unit ARGS='-k pace'`
-- apps/api/tests/unit/generation/test_grouping.py — TC-131, TC-132 — `make test-unit ARGS='-k grouping'`
+- apps/backend/tests/unit/generation/test_pace.py — TC-129, TC-130 — `make test-unit ARGS='-k pace'`
+- apps/backend/tests/unit/generation/test_grouping.py — TC-131, TC-132 — `make test-unit ARGS='-k grouping'`
 
 **Completion evidence**
 
@@ -3910,7 +3910,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/itinerary/edits.py (modify); apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/schemas.py (modify); apps/web/components/itinerary/PlacePicker.tsx (create); apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/web/lib/api/client.ts (modify); apps/api/tests/api/test_edits.py (modify); apps/web/tests/unit/itinerary/PlacePicker.test.tsx (create)
+- apps/backend/app/itinerary/edits.py (modify); apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/schemas.py (modify); apps/frontend-sample/components/itinerary/PlacePicker.tsx (create); apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/frontend-sample/lib/api/client.ts (modify); apps/backend/tests/api/test_edits.py (modify); apps/frontend-sample/tests/unit/itinerary/PlacePicker.test.tsx (create)
 
 **Implementation**
 
@@ -3920,7 +3920,7 @@ Every number carries its run metadata.
 4. Verify plan_revision on every edit route (API-25 to API-29) inside the locked trip transaction: mismatch -> 409 STALE_PLAN, nothing written; an active generation -> 409 GENERATION_IN_PROGRESS (IMD-23) (check at the top of the shared edit transaction so all edits inherit it).
 5. Build PlacePicker reusing the explore search (API-16) inside a dialog; on success replace the itinerary query data with the response; on 409 STALE_PLAN refetch API-24 and show the "This plan changed since you opened it" Toast with a reload action.
 6. Offer an Undo action in the Toast that calls API-27 for the new item (traveller can cancel the addition, FR-062 AC2).
-7. Turn on removal undo: set EDIT_UNDO_ENABLED to true in apps/web/lib/api/queries.ts so the "Removed" toast offers Undo through API-25 (IMD-157).
+7. Turn on removal undo: set EDIT_UNDO_ENABLED to true in apps/frontend-sample/lib/api/queries.ts so the "Removed" toast offers Undo through API-25 (IMD-157).
 
 **Interfaces**
 
@@ -3935,8 +3935,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_edits.py — TC-202, TC-203, TC-217 — `make test-api ARGS='-k "add_place or stale"'`
-- apps/web/tests/unit/itinerary/PlacePicker.test.tsx — new cases — `make test-web ARGS='PlacePicker'`
+- apps/backend/tests/api/test_edits.py — TC-202, TC-203, TC-217 — `make test-api ARGS='-k "add_place or stale"'`
+- apps/frontend-sample/tests/unit/itinerary/PlacePicker.test.tsx — new cases — `make test-web ARGS='PlacePicker'`
 
 **Completion evidence**
 
@@ -3962,7 +3962,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/itinerary/edits.py (modify); apps/api/app/itinerary/router.py (modify); apps/api/app/generation/ranking.py (modify); apps/web/components/itinerary/AlternativesDialog.tsx (create); apps/api/tests/api/test_edits.py (modify); apps/web/tests/unit/itinerary/AlternativesDialog.test.tsx (create)
+- apps/backend/app/itinerary/edits.py (modify); apps/backend/app/itinerary/router.py (modify); apps/backend/app/generation/ranking.py (modify); apps/frontend-sample/components/itinerary/AlternativesDialog.tsx (create); apps/backend/tests/api/test_edits.py (modify); apps/frontend-sample/tests/unit/itinerary/AlternativesDialog.test.tsx (create)
 
 **Implementation**
 
@@ -3985,8 +3985,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_edits.py — TC-208, TC-209, TC-210 — `make test-api ARGS='-k alternative'`
-- apps/web/tests/unit/itinerary/AlternativesDialog.test.tsx — new cases — `make test-web ARGS='AlternativesDialog'`
+- apps/backend/tests/api/test_edits.py — TC-208, TC-209, TC-210 — `make test-api ARGS='-k alternative'`
+- apps/frontend-sample/tests/unit/itinerary/AlternativesDialog.test.tsx — new cases — `make test-web ARGS='AlternativesDialog'`
 
 **Completion evidence**
 
@@ -4010,7 +4010,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/itinerary/edits.py (modify); apps/api/app/itinerary/service.py (modify); apps/api/app/generation/request_builder.py (modify); apps/api/app/validation/repair.py (modify); apps/web/components/itinerary/ItineraryItemCard.tsx (modify); apps/api/tests/api/test_edits.py (modify); apps/api/tests/unit/validation/test_repair.py (modify)
+- apps/backend/app/itinerary/edits.py (modify); apps/backend/app/itinerary/service.py (modify); apps/backend/app/generation/request_builder.py (modify); apps/backend/app/validation/repair.py (modify); apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx (modify); apps/backend/tests/api/test_edits.py (modify); apps/backend/tests/unit/validation/test_repair.py (modify)
 
 **Implementation**
 
@@ -4035,8 +4035,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_edits.py — TC-211, TC-212 — `make test-api ARGS='-k lock'`
-- apps/api/tests/unit/validation/test_repair.py — TC-313 — `make test-unit ARGS='-k locked'`
+- apps/backend/tests/api/test_edits.py — TC-211, TC-212 — `make test-api ARGS='-k lock'`
+- apps/backend/tests/unit/validation/test_repair.py — TC-313 — `make test-unit ARGS='-k locked'`
 
 **Completion evidence**
 
@@ -4060,7 +4060,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/budget/engine.py (modify); apps/api/app/budget/router.py (modify); apps/api/app/budget/schemas.py (modify); apps/web/app/(app)/trips/[tripId]/costs/page.tsx (modify); apps/web/components/costs/CostBreakdown.tsx (create); apps/web/components/labels/SourceBadge.tsx (modify); apps/api/tests/unit/budget/test_breakdown.py (create); apps/web/tests/unit/costs/CostBreakdown.test.tsx (create); docs/test-reports/label-review.md (create)
+- apps/backend/app/budget/engine.py (modify); apps/backend/app/budget/router.py (modify); apps/backend/app/budget/schemas.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/costs/page.tsx (modify); apps/frontend-sample/components/costs/CostBreakdown.tsx (create); apps/frontend-sample/components/labels/SourceBadge.tsx (modify); apps/backend/tests/unit/budget/test_breakdown.py (create); apps/frontend-sample/tests/unit/costs/CostBreakdown.test.tsx (create); docs/test-reports/label-review.md (create)
 
 **Implementation**
 
@@ -4082,9 +4082,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/budget/test_breakdown.py — TC-225, TC-300 — `make test-unit ARGS='-k breakdown'`
-- apps/api/tests/api/test_costs.py — TC-226 — `make test-api ARGS='-k costs'`
-- apps/web/tests/unit/costs/CostBreakdown.test.tsx — TC-282 — `make test-web ARGS='CostBreakdown'`
+- apps/backend/tests/unit/budget/test_breakdown.py — TC-225, TC-300 — `make test-unit ARGS='-k breakdown'`
+- apps/backend/tests/api/test_costs.py — TC-226 — `make test-api ARGS='-k costs'`
+- apps/frontend-sample/tests/unit/costs/CostBreakdown.test.tsx — TC-282 — `make test-web ARGS='CostBreakdown'`
 
 **Completion evidence**
 
@@ -4104,7 +4104,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/web/components/map/MapPanel.tsx (create); apps/web/components/map/MapListFallback.tsx (create); apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/web/tests/unit/map/MapPanel.test.tsx (create); docs/decisions/map-tiles.md (create)
+- apps/frontend-sample/components/map/MapPanel.tsx (create); apps/frontend-sample/components/map/MapListFallback.tsx (create); apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/frontend-sample/tests/unit/map/MapPanel.test.tsx (create); docs/decisions/map-tiles.md (create)
 
 **Implementation**
 
@@ -4127,8 +4127,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/tests/unit/map/MapPanel.test.tsx — TC-238, TC-239, TC-240 — `make test-web ARGS='MapPanel'`
-- apps/web/e2e/itinerary-edit.spec.ts — TC-240 — `make e2e ARGS='itinerary-edit'`
+- apps/frontend-sample/tests/unit/map/MapPanel.test.tsx — TC-238, TC-239, TC-240 — `make test-web ARGS='MapPanel'`
+- apps/frontend-sample/e2e/itinerary-edit.spec.ts — TC-240 — `make e2e ARGS='itinerary-edit'`
 
 **Completion evidence**
 
@@ -4148,7 +4148,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/places/router.py (modify); apps/api/app/places/repository.py (modify); apps/api/app/places/service.py (modify); apps/api/app/places/schemas.py (modify); apps/web/app/(app)/trips/[tripId]/explore/page.tsx (create); apps/web/components/places/PlaceCard.tsx (create); apps/api/tests/api/test_places.py (modify); apps/web/tests/unit/places/PlaceCard.test.tsx (create)
+- apps/backend/app/places/router.py (modify); apps/backend/app/places/repository.py (modify); apps/backend/app/places/service.py (modify); apps/backend/app/places/schemas.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/explore/page.tsx (create); apps/frontend-sample/components/places/PlaceCard.tsx (create); apps/backend/tests/api/test_places.py (modify); apps/frontend-sample/tests/unit/places/PlaceCard.test.tsx (create)
 
 **Implementation**
 
@@ -4170,8 +4170,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_places.py — TC-092, TC-093, TC-094 — `make test-api ARGS='-k places_list'`
-- apps/web/tests/unit/places/PlaceCard.test.tsx — new cases — `make test-web ARGS='PlaceCard'`
+- apps/backend/tests/api/test_places.py — TC-092, TC-093, TC-094 — `make test-api ARGS='-k places_list'`
+- apps/frontend-sample/tests/unit/places/PlaceCard.test.tsx — new cases — `make test-web ARGS='PlaceCard'`
 
 **Completion evidence**
 
@@ -4195,7 +4195,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/trips/service.py (modify); apps/api/app/trips/router.py (modify); apps/api/app/trips/domain.py (modify); apps/api/app/generation/service.py (modify); apps/web/app/(app)/trips/[tripId]/edit/page.tsx (create); apps/web/components/itinerary/StalePlanBanner.tsx (create); apps/api/tests/api/test_trips.py (modify)
+- apps/backend/app/trips/service.py (modify); apps/backend/app/trips/router.py (modify); apps/backend/app/trips/domain.py (modify); apps/backend/app/generation/service.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/edit/page.tsx (create); apps/frontend-sample/components/itinerary/StalePlanBanner.tsx (create); apps/backend/tests/api/test_trips.py (modify)
 
 **Implementation**
 
@@ -4218,8 +4218,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_trips.py — TC-080, TC-081 — `make test-api ARGS='-k stale'`
-- apps/api/tests/authz/test_ownership.py — TC-345 — `make test-authz`
+- apps/backend/tests/api/test_trips.py — TC-080, TC-081 — `make test-api ARGS='-k stale'`
+- apps/backend/tests/authorization/test_ownership.py — TC-345 — `make test-authz`
 
 **Completion evidence**
 
@@ -4239,7 +4239,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/core/rate_limit.py (modify); apps/api/app/generation/service.py (modify); apps/api/app/ai/limits.py (modify); apps/api/app/ai/providers/gemini.py (modify); apps/api/tests/api/test_generations.py (modify); apps/api/tests/unit/core/test_rate_limit.py (create); docs/guides/usage-queries.md (create); docs/decisions/provider-spend-limit.md (create); apps/api/app/generation/jobs.py (modify)
+- apps/backend/app/core/rate_limit.py (modify); apps/backend/app/generation/service.py (modify); apps/backend/app/ai/limits.py (modify); apps/backend/app/ai/providers/gemini.py (modify); apps/backend/tests/api/test_generations.py (modify); apps/backend/tests/unit/core/test_rate_limit.py (create); docs/guides/usage-queries.md (create); docs/decisions/provider-spend-limit.md (create); apps/backend/app/generation/jobs.py (modify)
 
 **Implementation**
 
@@ -4263,9 +4263,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/core/test_rate_limit.py — TC-294 — `make test-unit ARGS='-k rate_limit'`
-- apps/api/tests/api/test_generations.py — TC-171, TC-172, TC-173, TC-310, TC-311, TC-353 — `make test-api ARGS='-k "quota or rate_limit"'`
-- apps/api/tests/api/test_generations.py — new cases — `make test-api ARGS='-k purge'`
+- apps/backend/tests/unit/core/test_rate_limit.py — TC-294 — `make test-unit ARGS='-k rate_limit'`
+- apps/backend/tests/api/test_generations.py — TC-171, TC-172, TC-173, TC-310, TC-311, TC-353 — `make test-api ARGS='-k "quota or rate_limit"'`
+- apps/backend/tests/api/test_generations.py — new cases — `make test-api ARGS='-k purge'`
 
 **Completion evidence**
 
@@ -4285,7 +4285,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/tests/contract/test_provider_contract.py (modify); apps/api/tests/contract/conftest.py (create); apps/api/tests/fixtures/provider_recordings/ (modify); apps/api/.importlinter (modify); docs/guides/adding-a-provider.md (create)
+- apps/backend/tests/contract/test_provider_contract.py (modify); apps/backend/tests/contract/conftest.py (create); apps/backend/tests/fixtures/provider_recordings/ (modify); apps/backend/.importlinter (modify); docs/guides/adding-a-provider.md (create)
 
 **Implementation**
 
@@ -4307,8 +4307,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/contract/test_provider_contract.py — TC-001, TC-003, TC-005, TC-008, TC-156, TC-157, TC-158 — `make test-contract`
-- apps/api/.importlinter — TC-002 — `make imports`
+- apps/backend/tests/contract/test_provider_contract.py — TC-001, TC-003, TC-005, TC-008, TC-156, TC-157, TC-158 — `make test-contract`
+- apps/backend/.importlinter — TC-002 — `make imports`
 
 **Completion evidence**
 
@@ -4328,7 +4328,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/web/components/shell/AppShell.tsx (modify); apps/web/components/itinerary/DayColumn.tsx (modify); apps/web/components/itinerary/MoveControls.tsx (modify); apps/web/components/generation/GenerationProgress.tsx (modify); apps/web/components/itinerary/WarningsPanel.tsx (modify); apps/web/e2e/journey.spec.ts (modify); docs/guides/keyboard-map.md (create)
+- apps/frontend-sample/components/shell/AppShell.tsx (modify); apps/frontend-sample/components/itinerary/DayColumn.tsx (modify); apps/frontend-sample/components/itinerary/MoveControls.tsx (modify); apps/frontend-sample/components/generation/GenerationProgress.tsx (modify); apps/frontend-sample/components/itinerary/WarningsPanel.tsx (modify); apps/frontend-sample/e2e/journey.spec.ts (modify); docs/guides/keyboard-map.md (create)
 
 **Implementation**
 
@@ -4350,8 +4350,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-279, TC-374, TC-383 — `make e2e ARGS='journey'`
-- apps/web/tests/unit/itinerary/DayColumn.test.tsx — TC-280 — `make test-web ARGS='DayColumn'`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-279, TC-374, TC-383 — `make e2e ARGS='journey'`
+- apps/frontend-sample/tests/unit/itinerary/DayColumn.test.tsx — TC-280 — `make test-web ARGS='DayColumn'`
 
 **Completion evidence**
 
@@ -4375,34 +4375,34 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/evaluation/manifest.py (modify); apps/api/app/evaluation/run.py (modify); apps/api/tests/unit/evaluation/test_run_record.py (create); eval/results/ (create); eval/reports/baseline-1.md (create)
+- apps/backend/app/evaluation/manifest.py (modify); apps/backend/app/evaluation/run.py (modify); apps/backend/tests/unit/evaluation/test_run_record.py (create); evaluation/results/ (create); evaluation/reports/baseline-1.md (create)
 
 **Implementation**
 
 1. Define the run-record schema in manifest.py: run_id, started_at, git_commit, dataset_id, dataset_version, provider, model_id, prompt_template_id, prompt_version, input/output schema versions, settings, metric values, case count, failures; writing fails if any required field is missing.
-2. Write the record to eval/results/<run_id>/run.json plus per-case outputs; never write API keys or prompt bodies.
+2. Write the record to evaluation/results/<run_id>/run.json plus per-case outputs; never write API keys or prompt bodies.
 3. Run make eval PROVIDER=MOCK DATASET=trips/v1 in CI as a smoke check of the harness.
-4. Nidhi runs make eval PROVIDER=GEMINI DATASET=trips/v1 by hand with the staging key within the daily caps, commits the record and writes eval/reports/baseline-1.md: dataset size (15), metric values, observed prompt problems, explicit statement that no quality claim beyond these 15 trips is made.
+4. Nidhi runs make eval PROVIDER=GEMINI DATASET=trips/v1 by hand with the staging key within the daily caps, commits the record and writes evaluation/reports/baseline-1.md: dataset size (15), metric values, observed prompt problems, explicit statement that no quality claim beyond these 15 trips is made.
 5. If Gemini is unavailable, record the attempt and the error in the report; the task is then Done only with the MOCK record and a dated blocker in docs/progress/sprint-5.md.
 
 **Interfaces**
 
-- Modules: MOD-B15 · Env: AI_PROVIDER, GEMINI_API_KEY, GEMINI_MODEL_ID · Other: eval/datasets/trips/v1
+- Modules: MOD-B15 · Env: AI_PROVIDER, GEMINI_API_KEY, GEMINI_MODEL_ID · Other: evaluation/datasets/trips/v1
 
 **Acceptance criteria**
 
 - FR-120 AC1 holds (TC-287); an incomplete record cannot be saved (TC-390).
-- eval/results contains a GEMINI run record for dataset v1 (TC-391, manual) or a documented blocker.
+- evaluation/results contains a GEMINI run record for dataset v1 (TC-391, manual) or a documented blocker.
 - The baseline note states the dataset size and makes no claim beyond it (PR-12).
 
 **Tests**
 
-- apps/api/tests/unit/evaluation/test_run_record.py — TC-287, TC-390 — `make test-unit ARGS='-k run_record'`
-- eval/reports/baseline-1.md — TC-391 — `make eval PROVIDER=GEMINI DATASET=trips/v1`
+- apps/backend/tests/unit/evaluation/test_run_record.py — TC-287, TC-390 — `make test-unit ARGS='-k run_record'`
+- evaluation/reports/baseline-1.md — TC-391 — `make eval PROVIDER=GEMINI DATASET=trips/v1`
 
 **Completion evidence**
 
-- PR with make check green; Committed eval/results/<run_id>/run.json for GEMINI; eval/reports/baseline-1.md
+- PR with make check green; Committed evaluation/results/<run_id>/run.json for GEMINI; evaluation/reports/baseline-1.md
 
 ### IMP-515 Explain the ranking: "Why this place?" panel
 
@@ -4422,7 +4422,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/generation/ranking.py (modify); apps/api/app/generation/router.py (modify); apps/api/app/generation/schemas.py (modify); apps/web/components/places/WhyThisPlacePanel.tsx (create); apps/web/components/places/PlaceCard.tsx (modify); apps/api/tests/unit/generation/test_ranking_explain.py (create); apps/api/tests/api/test_why_place.py (create); apps/web/tests/unit/places/WhyThisPlacePanel.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/app/generation/ranking.py (modify); apps/backend/app/generation/router.py (modify); apps/backend/app/generation/schemas.py (modify); apps/frontend-sample/components/places/WhyThisPlacePanel.tsx (create); apps/frontend-sample/components/places/PlaceCard.tsx (modify); apps/backend/tests/unit/generation/test_ranking_explain.py (create); apps/backend/tests/api/test_why_place.py (create); apps/frontend-sample/tests/unit/places/WhyThisPlacePanel.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -4447,9 +4447,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/generation/test_ranking_explain.py — TC-399, TC-400 — `make test-unit ARGS='-k ranking_explain'`
-- apps/api/tests/api/test_why_place.py — TC-401, TC-431, TC-432 — `make test-api ARGS='-k why_place'`
-- apps/web/tests/unit/places/WhyThisPlacePanel.test.tsx — new cases — `make test-web ARGS='WhyThisPlacePanel'`
+- apps/backend/tests/unit/generation/test_ranking_explain.py — TC-399, TC-400 — `make test-unit ARGS='-k ranking_explain'`
+- apps/backend/tests/api/test_why_place.py — TC-401, TC-431, TC-432 — `make test-api ARGS='-k why_place'`
+- apps/frontend-sample/tests/unit/places/WhyThisPlacePanel.test.tsx — new cases — `make test-web ARGS='WhyThisPlacePanel'`
 
 **Completion evidence**
 
@@ -4495,8 +4495,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-369 — `make e2e`
-- apps/api/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging-api-url>`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369 — `make e2e`
+- apps/backend/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging-api-url>`
 
 **Completion evidence**
 
@@ -4536,7 +4536,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/auth/router.py (modify); apps/api/app/auth/service.py (modify); apps/api/app/auth/repository.py (modify); apps/api/app/auth/schemas.py (modify); apps/web/app/(app)/profile/page.tsx (create); apps/web/components/profile/ProfileForm.tsx (create); apps/web/components/trips/TripWizard.tsx (modify); apps/api/tests/api/test_me.py (modify); apps/web/tests/unit/profile/ProfileForm.test.tsx (create)
+- apps/backend/app/auth/router.py (modify); apps/backend/app/auth/service.py (modify); apps/backend/app/auth/repository.py (modify); apps/backend/app/auth/schemas.py (modify); apps/frontend-sample/app/(app)/profile/page.tsx (create); apps/frontend-sample/components/profile/ProfileForm.tsx (create); apps/frontend-sample/components/trips/TripWizard.tsx (modify); apps/backend/tests/api/test_me.py (modify); apps/frontend-sample/tests/unit/profile/ProfileForm.test.tsx (create)
 
 **Implementation**
 
@@ -4558,8 +4558,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_me.py — TC-060, TC-061, TC-062 — `make test-api ARGS='-k me'`
-- apps/web/tests/unit/profile/ProfileForm.test.tsx — new cases — `make test-web ARGS='ProfileForm'`
+- apps/backend/tests/api/test_me.py — TC-060, TC-061, TC-062 — `make test-api ARGS='-k me'`
+- apps/frontend-sample/tests/unit/profile/ProfileForm.test.tsx — new cases — `make test-web ARGS='ProfileForm'`
 
 **Completion evidence**
 
@@ -4585,7 +4585,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/trips/router.py (modify); apps/api/app/trips/service.py (modify); apps/api/app/trips/repository.py (modify); apps/web/app/(app)/dashboard/page.tsx (modify); apps/web/components/trips/TripCard.tsx (create); apps/web/components/trips/TripActionsMenu.tsx (create); apps/api/tests/api/test_trips.py (modify); apps/web/tests/unit/trips/TripActionsMenu.test.tsx (create); apps/api/app/generation/jobs.py (modify)
+- apps/backend/app/trips/router.py (modify); apps/backend/app/trips/service.py (modify); apps/backend/app/trips/repository.py (modify); apps/frontend-sample/app/(app)/dashboard/page.tsx (modify); apps/frontend-sample/components/trips/TripCard.tsx (create); apps/frontend-sample/components/trips/TripActionsMenu.tsx (create); apps/backend/tests/api/test_trips.py (modify); apps/frontend-sample/tests/unit/trips/TripActionsMenu.test.tsx (create); apps/backend/app/generation/jobs.py (modify)
 
 **Implementation**
 
@@ -4611,10 +4611,10 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_trips.py — TC-082, TC-083, TC-084, TC-089, TC-090, TC-091 — `make test-api ARGS='-k "dashboard or duplicate or archive or delete"'`
-- apps/api/tests/authz/test_ownership.py — TC-345, TC-346 — `make test-authz`
-- apps/web/tests/unit/trips/TripActionsMenu.test.tsx — new cases — `make test-web ARGS='TripActionsMenu'`
-- apps/api/tests/api/test_trips.py — new cases — `make test-api ARGS='-k purge'`
+- apps/backend/tests/api/test_trips.py — TC-082, TC-083, TC-084, TC-089, TC-090, TC-091 — `make test-api ARGS='-k "dashboard or duplicate or archive or delete"'`
+- apps/backend/tests/authorization/test_ownership.py — TC-345, TC-346 — `make test-authz`
+- apps/frontend-sample/tests/unit/trips/TripActionsMenu.test.tsx — new cases — `make test-web ARGS='TripActionsMenu'`
+- apps/backend/tests/api/test_trips.py — new cases — `make test-api ARGS='-k purge'`
 
 **Completion evidence**
 
@@ -4664,7 +4664,7 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_seed.py — new cases — `make test-api ARGS='-k seed'`
+- apps/backend/tests/api/test_seed.py — new cases — `make test-api ARGS='-k seed'`
 
 **Completion evidence**
 
@@ -4689,7 +4689,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/places/router.py (modify); apps/api/app/places/repository.py (modify); apps/api/app/places/schemas.py (modify); apps/web/components/places/PlaceFilterBar.tsx (create); apps/web/components/places/PlaceDetailDrawer.tsx (create); apps/web/app/(app)/trips/[tripId]/explore/page.tsx (modify); apps/api/tests/api/test_places.py (modify); apps/web/tests/unit/places/PlaceDetailDrawer.test.tsx (create)
+- apps/backend/app/places/router.py (modify); apps/backend/app/places/repository.py (modify); apps/backend/app/places/schemas.py (modify); apps/frontend-sample/components/places/PlaceFilterBar.tsx (create); apps/frontend-sample/components/places/PlaceDetailDrawer.tsx (create); apps/frontend-sample/app/(app)/trips/[tripId]/explore/page.tsx (modify); apps/backend/tests/api/test_places.py (modify); apps/frontend-sample/tests/unit/places/PlaceDetailDrawer.test.tsx (create)
 
 **Implementation**
 
@@ -4712,8 +4712,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_places.py — TC-095, TC-096, TC-097, TC-098 — `make test-api ARGS='-k "filter or place_detail"'`
-- apps/web/tests/unit/places/PlaceDetailDrawer.test.tsx — TC-099, TC-100 — `make test-web ARGS='PlaceDetailDrawer'`
+- apps/backend/tests/api/test_places.py — TC-095, TC-096, TC-097, TC-098 — `make test-api ARGS='-k "filter or place_detail"'`
+- apps/frontend-sample/tests/unit/places/PlaceDetailDrawer.test.tsx — TC-099, TC-100 — `make test-web ARGS='PlaceDetailDrawer'`
 
 **Completion evidence**
 
@@ -4733,7 +4733,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/places/router.py (modify); apps/api/app/places/service.py (modify); apps/api/app/generation/ranking.py (modify); apps/web/components/places/PlaceCard.tsx (modify); apps/web/components/places/SavedPlacesPanel.tsx (create); apps/api/tests/api/test_places.py (modify)
+- apps/backend/app/places/router.py (modify); apps/backend/app/places/service.py (modify); apps/backend/app/generation/ranking.py (modify); apps/frontend-sample/components/places/PlaceCard.tsx (modify); apps/frontend-sample/components/places/SavedPlacesPanel.tsx (create); apps/backend/tests/api/test_places.py (modify)
 
 **Implementation**
 
@@ -4755,8 +4755,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_places.py — TC-103, TC-104, TC-105 — `make test-api ARGS='-k saved'`
-- apps/api/tests/authz/test_ownership.py — TC-345 — `make test-authz`
+- apps/backend/tests/api/test_places.py — TC-103, TC-104, TC-105 — `make test-api ARGS='-k saved'`
+- apps/backend/tests/authorization/test_ownership.py — TC-345 — `make test-authz`
 
 **Completion evidence**
 
@@ -4780,7 +4780,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/core/config.py (modify); apps/api/app/generation/retrieval.py (modify); apps/api/app/generation/request_builder.py (modify); apps/api/app/generation/fallback_planner.py (modify); apps/web/components/itinerary/ItineraryItemCard.tsx (modify); apps/api/tests/unit/generation/test_meal_slots.py (create); data/fixtures/sampleton/places.csv (modify); apps/api/app/generation/presets.py (modify)
+- apps/backend/app/core/config.py (modify); apps/backend/app/generation/retrieval.py (modify); apps/backend/app/generation/request_builder.py (modify); apps/backend/app/generation/fallback_planner.py (modify); apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx (modify); apps/backend/tests/unit/generation/test_meal_slots.py (create); data/fixtures/sampleton/places.csv (modify); apps/backend/app/generation/presets.py (modify)
 
 **Implementation**
 
@@ -4803,8 +4803,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/generation/test_meal_slots.py — TC-243, TC-244 — `make test-unit ARGS='-k meal'`
-- apps/api/tests/api/test_generations.py — TC-243 — `make test-api ARGS='-k meal'`
+- apps/backend/tests/unit/generation/test_meal_slots.py — TC-243, TC-244 — `make test-unit ARGS='-k meal'`
+- apps/backend/tests/api/test_generations.py — TC-243 — `make test-api ARGS='-k meal'`
 
 **Completion evidence**
 
@@ -4831,7 +4831,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/generation/router.py (modify); apps/api/app/generation/service.py (modify); apps/api/app/generation/request_builder.py (modify); apps/api/app/generation/pipeline.py (modify); apps/api/app/itinerary/service.py (modify); apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/web/components/itinerary/DayColumn.tsx (modify); apps/api/tests/api/test_generations.py (modify); apps/api/tests/api/test_itinerary.py (modify)
+- apps/backend/app/generation/router.py (modify); apps/backend/app/generation/service.py (modify); apps/backend/app/generation/request_builder.py (modify); apps/backend/app/generation/pipeline.py (modify); apps/backend/app/itinerary/service.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx (modify); apps/frontend-sample/components/itinerary/DayColumn.tsx (modify); apps/backend/tests/api/test_generations.py (modify); apps/backend/tests/api/test_itinerary.py (modify)
 
 **Implementation**
 
@@ -4856,8 +4856,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
-- apps/web/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
+- apps/backend/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
+- apps/frontend-sample/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
 
 **Completion evidence**
 
@@ -4881,7 +4881,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/budget/engine.py (modify); apps/api/app/budget/router.py (modify); apps/api/app/budget/service.py (modify); apps/web/components/costs/BudgetAlert.tsx (create); apps/web/components/costs/BudgetSettingsForm.tsx (modify); apps/api/tests/unit/budget/test_alerts_contingency.py (create); apps/web/tests/unit/costs/BudgetAlert.test.tsx (create)
+- apps/backend/app/budget/engine.py (modify); apps/backend/app/budget/router.py (modify); apps/backend/app/budget/service.py (modify); apps/frontend-sample/components/costs/BudgetAlert.tsx (create); apps/frontend-sample/components/costs/BudgetSettingsForm.tsx (modify); apps/backend/tests/unit/budget/test_alerts_contingency.py (create); apps/frontend-sample/tests/unit/costs/BudgetAlert.test.tsx (create)
 
 **Implementation**
 
@@ -4903,8 +4903,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/budget/test_alerts_contingency.py — TC-227, TC-228, TC-229, TC-230, TC-298 — `make test-unit ARGS='-k "alerts or contingency"'`
-- apps/web/tests/unit/costs/BudgetAlert.test.tsx — new cases — `make test-web ARGS='BudgetAlert'`
+- apps/backend/tests/unit/budget/test_alerts_contingency.py — TC-227, TC-228, TC-229, TC-230, TC-298 — `make test-unit ARGS='-k "alerts or contingency"'`
+- apps/frontend-sample/tests/unit/costs/BudgetAlert.test.tsx — new cases — `make test-web ARGS='BudgetAlert'`
 
 **Completion evidence**
 
@@ -4928,7 +4928,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/service.py (modify); apps/api/app/itinerary/schemas.py (modify); apps/web/app/(app)/trips/[tripId]/summary/page.tsx (create); apps/web/components/versions/PrintLayout.tsx (create); apps/api/tests/api/test_itinerary.py (modify); apps/web/tests/unit/versions/PrintLayout.test.tsx (create)
+- apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/service.py (modify); apps/backend/app/itinerary/schemas.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/summary/page.tsx (create); apps/frontend-sample/components/versions/PrintLayout.tsx (create); apps/backend/tests/api/test_itinerary.py (modify); apps/frontend-sample/tests/unit/versions/PrintLayout.test.tsx (create)
 
 **Implementation**
 
@@ -4949,8 +4949,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_itinerary.py — TC-254, TC-255 — `make test-api ARGS='-k summary'`
-- apps/web/tests/unit/versions/PrintLayout.test.tsx — new cases — `make test-web ARGS='PrintLayout'`
+- apps/backend/tests/api/test_itinerary.py — TC-254, TC-255 — `make test-api ARGS='-k summary'`
+- apps/frontend-sample/tests/unit/versions/PrintLayout.test.tsx — new cases — `make test-web ARGS='PrintLayout'`
 
 **Completion evidence**
 
@@ -4976,7 +4976,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/itinerary/versions.py (create); apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/service.py (modify); apps/api/app/generation/pipeline.py (modify); apps/web/app/(app)/trips/[tripId]/versions/page.tsx (create); apps/web/components/versions/VersionList.tsx (create); apps/api/tests/api/test_versions.py (create); apps/web/tests/unit/versions/VersionList.test.tsx (create)
+- apps/backend/app/itinerary/versions.py (create); apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/service.py (modify); apps/backend/app/generation/pipeline.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/versions/page.tsx (create); apps/frontend-sample/components/versions/VersionList.tsx (create); apps/backend/tests/api/test_versions.py (create); apps/frontend-sample/tests/unit/versions/VersionList.test.tsx (create)
 
 **Implementation**
 
@@ -5000,8 +5000,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_versions.py — TC-256, TC-257, TC-318, TC-319 — `make test-api ARGS='-k versions'`
-- apps/web/tests/unit/versions/VersionList.test.tsx — new cases — `make test-web ARGS='VersionList'`
+- apps/backend/tests/api/test_versions.py — TC-256, TC-257, TC-318, TC-319 — `make test-api ARGS='-k versions'`
+- apps/frontend-sample/tests/unit/versions/VersionList.test.tsx — new cases — `make test-web ARGS='VersionList'`
 
 **Completion evidence**
 
@@ -5072,7 +5072,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/itinerary/optimise.py (create); apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/service.py (modify); apps/api/app/itinerary/schemas.py (modify); apps/web/components/itinerary/OptimiseDayDialog.tsx (create); apps/web/components/itinerary/DayColumn.tsx (modify); apps/api/tests/unit/itinerary/test_optimise.py (create); apps/api/tests/api/test_optimise.py (create); apps/web/tests/unit/itinerary/OptimiseDayDialog.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/app/itinerary/optimise.py (create); apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/service.py (modify); apps/backend/app/itinerary/schemas.py (modify); apps/frontend-sample/components/itinerary/OptimiseDayDialog.tsx (create); apps/frontend-sample/components/itinerary/DayColumn.tsx (modify); apps/backend/tests/unit/itinerary/test_optimise.py (create); apps/backend/tests/api/test_optimise.py (create); apps/frontend-sample/tests/unit/itinerary/OptimiseDayDialog.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5098,9 +5098,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/itinerary/test_optimise.py — TC-409, TC-410 — `make test-unit ARGS='-k optimise'`
-- apps/api/tests/api/test_optimise.py — TC-411, TC-412, TC-431, TC-432 — `make test-api ARGS='-k optimise'`
-- apps/web/tests/unit/itinerary/OptimiseDayDialog.test.tsx — new cases — `make test-web ARGS='OptimiseDayDialog'`
+- apps/backend/tests/unit/itinerary/test_optimise.py — TC-409, TC-410 — `make test-unit ARGS='-k optimise'`
+- apps/backend/tests/api/test_optimise.py — TC-411, TC-412, TC-431, TC-432 — `make test-api ARGS='-k optimise'`
+- apps/frontend-sample/tests/unit/itinerary/OptimiseDayDialog.test.tsx — new cases — `make test-web ARGS='OptimiseDayDialog'`
 
 **Completion evidence**
 
@@ -5125,7 +5125,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/migrations/sql/0007_packing_and_assist.sql (create); apps/api/migrations/sql/down/0007_packing_and_assist.down.sql (create); apps/api/migrations/versions/0007_packing_and_assist.py (create); apps/api/app/db/models/prep.py (create); apps/api/app/db/models/ai.py (create); apps/api/app/prep/router.py (create); apps/api/app/prep/service.py (create); apps/api/app/prep/repository.py (create); apps/api/app/prep/schemas.py (create); apps/api/app/prep/packing_rules.py (create); data/packing/vocabulary.json (create); apps/api/app/ai/assist_log.py (create); apps/api/app/ai/providers/base.py (modify); apps/api/app/ai/providers/gemini.py (modify); apps/api/app/ai/providers/mock.py (modify); apps/api/app/schemas/ai.py (modify); apps/api/app/ai/prompts/templates/packing_refine/v1/system.txt (create); apps/api/app/ai/prompts/templates/packing_refine/v1/user.txt (create); apps/api/app/ai/prompts/templates/packing_refine/v1/meta.json (create); apps/web/app/(app)/trips/[tripId]/packing/page.tsx (create); apps/web/components/prep/PackingList.tsx (create); apps/web/components/prep/PackingRefineForm.tsx (create); apps/api/tests/unit/prep/test_packing_rules.py (create); apps/api/tests/api/test_packing.py (create); apps/api/tests/contract/test_provider_contract.py (modify); apps/web/tests/unit/prep/PackingList.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/migrations/sql/0007_packing_and_assist.sql (create); apps/backend/migrations/sql/down/0007_packing_and_assist.down.sql (create); apps/backend/migrations/versions/0007_packing_and_assist.py (create); apps/backend/app/db/models/prep.py (create); apps/backend/app/db/models/ai.py (create); apps/backend/app/prep/router.py (create); apps/backend/app/prep/service.py (create); apps/backend/app/prep/repository.py (create); apps/backend/app/prep/schemas.py (create); apps/backend/app/prep/packing_rules.py (create); data/packing/vocabulary.json (create); apps/backend/app/ai/assist_log.py (create); apps/backend/app/ai/providers/base.py (modify); apps/backend/app/ai/providers/gemini.py (modify); apps/backend/app/ai/providers/mock.py (modify); apps/backend/app/schemas/ai.py (modify); apps/backend/app/ai/prompts/templates/packing_refine/v1/system.txt (create); apps/backend/app/ai/prompts/templates/packing_refine/v1/user.txt (create); apps/backend/app/ai/prompts/templates/packing_refine/v1/meta.json (create); apps/frontend-sample/app/(app)/trips/[tripId]/packing/page.tsx (create); apps/frontend-sample/components/prep/PackingList.tsx (create); apps/frontend-sample/components/prep/PackingRefineForm.tsx (create); apps/backend/tests/unit/prep/test_packing_rules.py (create); apps/backend/tests/api/test_packing.py (create); apps/backend/tests/contract/test_provider_contract.py (modify); apps/frontend-sample/tests/unit/prep/PackingList.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5153,10 +5153,10 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/prep/test_packing_rules.py — TC-425, TC-426 — `make test-unit ARGS='-k packing'`
-- apps/api/tests/api/test_packing.py — TC-427, TC-428, TC-430, TC-431, TC-432 — `make test-api ARGS='-k packing'`
-- apps/api/tests/contract/test_provider_contract.py — TC-429 — `make test-contract ARGS='-k packing'`
-- apps/web/tests/unit/prep/PackingList.test.tsx — new cases — `make test-web ARGS='PackingList'`
+- apps/backend/tests/unit/prep/test_packing_rules.py — TC-425, TC-426 — `make test-unit ARGS='-k packing'`
+- apps/backend/tests/api/test_packing.py — TC-427, TC-428, TC-430, TC-431, TC-432 — `make test-api ARGS='-k packing'`
+- apps/backend/tests/contract/test_provider_contract.py — TC-429 — `make test-contract ARGS='-k packing'`
+- apps/frontend-sample/tests/unit/prep/PackingList.test.tsx — new cases — `make test-web ARGS='PackingList'`
 
 **Completion evidence**
 
@@ -5201,8 +5201,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-369, TC-372 — `make e2e`
-- apps/api/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging-api-url>`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369, TC-372 — `make e2e`
+- apps/backend/tests/smoke/test_deployed.py — new cases — `make smoke URL=<staging-api-url>`
 
 **Completion evidence**
 
@@ -5242,7 +5242,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/web/e2e/auth.spec.ts (modify); apps/web/e2e/trip-create.spec.ts (modify); apps/web/e2e/generate.spec.ts (modify); apps/web/e2e/validate-costs.spec.ts (create); apps/web/e2e/itinerary-edit.spec.ts (create); apps/web/e2e/reopen.spec.ts (create); apps/web/e2e/provider-failure.spec.ts (create); apps/web/e2e/ownership.spec.ts (create); apps/web/e2e/journey.spec.ts (modify); apps/web/e2e/fixtures/users.ts (modify); apps/web/playwright.config.ts (modify); .github/workflows/e2e.yml (modify); .github/pull_request_template.md (modify); apps/web/e2e/extensions.spec.ts (create)
+- apps/frontend-sample/e2e/auth.spec.ts (modify); apps/frontend-sample/e2e/trip-create.spec.ts (modify); apps/frontend-sample/e2e/generate.spec.ts (modify); apps/frontend-sample/e2e/validate-costs.spec.ts (create); apps/frontend-sample/e2e/itinerary-edit.spec.ts (create); apps/frontend-sample/e2e/reopen.spec.ts (create); apps/frontend-sample/e2e/provider-failure.spec.ts (create); apps/frontend-sample/e2e/ownership.spec.ts (create); apps/frontend-sample/e2e/journey.spec.ts (modify); apps/frontend-sample/e2e/fixtures/users.ts (modify); apps/frontend-sample/playwright.config.ts (modify); .github/workflows/e2e.yml (modify); .github/pull_request_template.md (modify); apps/frontend-sample/e2e/extensions.spec.ts (create)
 
 **Implementation**
 
@@ -5254,7 +5254,7 @@ Every number carries its run metadata.
 6. Stabilise flaky tests: replace fixed waits with web-first assertions on GenerationProgress terminal states; run the suite three times with --repeat-each=3 and record run times in docs/test-reports/e2e-sprint7.md.
 7. Update e2e.yml to run on push to main and nightly (cron) with the Supabase local stack and MOCK; upload the Playwright HTML report as a workflow artefact.
 8. Add a pull-request template checkbox: "E2E specs touched by this change pass locally (make e2e)".
-9. Add apps/web/e2e/extensions.spec.ts tagged @ext: with all extension switches on and MOCK, run one short scenario per enabled extension (why-this-place, describe a trip, explain a day, optimise a day, rain banner with a mocked forecast, Today view at a fixed time, budget-fit apply, context card, packing refine); each test skips with the reason when its switch is off. The extension cards IMP-708 to IMP-713 are not prerequisites of this card: each scenario is added in the extension card's own pull request or when it merges, and a switched-off extension stays skipped (§11.2).
+9. Add apps/frontend-sample/e2e/extensions.spec.ts tagged @ext: with all extension switches on and MOCK, run one short scenario per enabled extension (why-this-place, describe a trip, explain a day, optimise a day, rain banner with a mocked forecast, Today view at a fixed time, budget-fit apply, context card, packing refine); each test skips with the reason when its switch is off. The extension cards IMP-708 to IMP-713 are not prerequisites of this card: each scenario is added in the extension card's own pull request or when it merges, and a switched-off extension stays skipped (§11.2).
 
 **Interfaces**
 
@@ -5271,11 +5271,11 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
-- apps/web/e2e/provider-failure.spec.ts — TC-371 — `make e2e ARGS='provider-failure'`
-- apps/web/e2e/journey.spec.ts — TC-369, TC-372, TC-373, TC-374 — `make e2e ARGS='journey'`
-- apps/web/e2e/ownership.spec.ts — TC-375 — `make e2e ARGS='ownership'`
-- apps/web/e2e/extensions.spec.ts — TC-432 — `make e2e ARGS='--grep @ext'`
+- apps/frontend-sample/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
+- apps/frontend-sample/e2e/provider-failure.spec.ts — TC-371 — `make e2e ARGS='provider-failure'`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369, TC-372, TC-373, TC-374 — `make e2e ARGS='journey'`
+- apps/frontend-sample/e2e/ownership.spec.ts — TC-375 — `make e2e ARGS='ownership'`
+- apps/frontend-sample/e2e/extensions.spec.ts — TC-432 — `make e2e ARGS='--grep @ext'`
 
 **Completion evidence**
 
@@ -5302,7 +5302,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/tests/authz/test_ownership.py (modify); apps/api/tests/authz/test_route_inventory.py (modify); apps/api/tests/authz/test_security_headers.py (modify); apps/api/tests/api/test_injection.py (create); apps/api/tests/fixtures/injection_corpus.json (create); docs/test-reports/security-sprint7.md (create)
+- apps/backend/tests/authorization/test_ownership.py (modify); apps/backend/tests/authorization/test_route_inventory.py (modify); apps/backend/tests/authorization/test_security_headers.py (modify); apps/backend/tests/api/test_injection.py (create); apps/backend/tests/fixtures/injection_corpus.json (create); docs/test-reports/security-sprint7.md (create)
 
 **Implementation**
 
@@ -5336,11 +5336,11 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/authz/test_ownership.py — TC-345, TC-346, TC-347, TC-348 — `make test-authz`
-- apps/api/tests/authz/test_route_inventory.py — TC-344 — `make test-authz ARGS='-k inventory'`
-- apps/api/tests/api/test_injection.py — TC-349, TC-357 — `make test-api ARGS='-k injection'`
-- apps/api/tests/smoke/test_deployed.py — TC-352 — `make smoke URL=<staging API URL>`
-- apps/api/tests/authz/test_ownership.py — TC-431, TC-432 — `make test-authz ARGS='-k extension'`
+- apps/backend/tests/authorization/test_ownership.py — TC-345, TC-346, TC-347, TC-348 — `make test-authz`
+- apps/backend/tests/authorization/test_route_inventory.py — TC-344 — `make test-authz ARGS='-k inventory'`
+- apps/backend/tests/api/test_injection.py — TC-349, TC-357 — `make test-api ARGS='-k injection'`
+- apps/backend/tests/smoke/test_deployed.py — TC-352 — `make smoke URL=<staging API URL>`
+- apps/backend/tests/authorization/test_ownership.py — TC-431, TC-432 — `make test-authz ARGS='-k extension'`
 
 **Completion evidence**
 
@@ -5360,7 +5360,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- docs/test-reports/accessibility-sprint7.md (create); apps/web/components/** (modify); apps/web/tests/unit/** (modify)
+- docs/test-reports/accessibility-sprint7.md (create); apps/frontend-sample/components/** (modify); apps/frontend-sample/tests/unit/** (modify)
 
 **Implementation**
 
@@ -5383,8 +5383,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-373, TC-374, TC-383 — `make e2e ARGS='journey'`
-- apps/web/tests/unit/** — regression tests for fixed findings — `make test-web`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-373, TC-374, TC-383 — `make e2e ARGS='journey'`
+- apps/frontend-sample/tests/unit/** — regression tests for fixed findings — `make test-web`
 
 **Completion evidence**
 
@@ -5408,7 +5408,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- docs/test-reports/usability-session-2.md (create); apps/web/components/** (modify)
+- docs/test-reports/usability-session-2.md (create); apps/frontend-sample/components/** (modify)
 
 **Implementation**
 
@@ -5430,7 +5430,7 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/web/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
 
 **Completion evidence**
 
@@ -5452,7 +5452,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- eval/results/<run_id>/ (create); eval/reports/final-baseline.md (create); docs/test-reports/cost-latency-report.md (create)
+- evaluation/results/<run_id>/ (create); evaluation/reports/final-baseline.md (create); docs/test-reports/cost-latency-report.md (create)
 
 **Implementation**
 
@@ -5460,7 +5460,7 @@ Every number carries its run metadata.
 2. Run make eval PROVIDER=MOCK DATASET=trips/v1 twice and confirm identical metrics (reproducibility, ACC-14).
 3. Run the rule-based planner through the same harness and metric code (TC-393).
 4. Nidhi runs make eval PROVIDER=GEMINI DATASET=trips/v1 with the protected staging key within the daily cap (TC-392); never in PR CI.
-5. Write eval/reports/final-baseline.md comparing with the first baseline (IMP-514): every number links to a run record under eval/results/ (TC-390, TC-397).
+5. Write evaluation/reports/final-baseline.md comparing with the first baseline (IMP-514): every number links to a run record under evaluation/results/ (TC-390, TC-397).
 6. Write docs/test-reports/cost-latency-report.md: latency, token use and fallback rate taken from run records and ai_generations rows only (TC-396, NFR-041); mark anything unmeasured as "not measured".
 7. Run the retrieval suite of IMP-318 on the same commit:
    - make eval DATASET=retrieval/v1 ARGS='--suite retrieval' with MOCK;
@@ -5470,7 +5470,7 @@ Every number carries its run metadata.
 
 **Interfaces**
 
-- Tables: ai_generations · Modules: MOD-B15, MOD-B05 · Env: GEMINI_API_KEY, GEMINI_MODEL_ID, AI_PROVIDER · Other: eval/datasets/, eval/results/, eval/reports/
+- Tables: ai_generations · Modules: MOD-B15, MOD-B05 · Env: GEMINI_API_KEY, GEMINI_MODEL_ID, AI_PROVIDER · Other: evaluation/datasets/, evaluation/results/, evaluation/reports/
 
 **Acceptance criteria**
 
@@ -5482,18 +5482,18 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/evaluation/test_metrics.py — TC-388, TC-389 — `make test-unit ARGS='-k evaluation'`
-- eval/ (harness run) — TC-386, TC-390, TC-392, TC-393, TC-396 — `make eval PROVIDER=GEMINI DATASET=trips/v1`
+- apps/backend/tests/unit/evaluation/test_metrics.py — TC-388, TC-389 — `make test-unit ARGS='-k evaluation'`
+- evaluation/ (harness run) — TC-386, TC-390, TC-392, TC-393, TC-396 — `make eval PROVIDER=GEMINI DATASET=trips/v1`
 
 **Completion evidence**
 
-- eval/results/<run_id>/ manifests for each run; eval/reports/final-baseline.md; docs/test-reports/cost-latency-report.md
+- evaluation/results/<run_id>/ manifests for each run; evaluation/reports/final-baseline.md; docs/test-reports/cost-latency-report.md
 
 ### IMP-706 Stage 2 readiness package (documents only)
 
 **Task:** Sprint 7 (week 7) · HUMAN · 3 points · lead Manya · release MVP
 
-**Objective:** A Stage 2 readiness package (migration-gate criteria draft, data-governance policy, dataset schema, data-card template) is committed under docs/stage2/, marked Proposed, and states that fine-tuning is not part of the eight-week commitment.
+**Objective:** A Stage 2 readiness package (migration-gate criteria draft, data-governance policy, dataset schema, data-card template) is committed under docs/stage-2/, marked Proposed, and states that fine-tuning is not part of the eight-week commitment.
 
 **Owners and parts:** Manya — whole task (3 points); branch `feat/IMP-706-<short>`
 
@@ -5503,7 +5503,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- docs/stage2/README.md (create); docs/stage2/migration-gate-criteria.md (create); docs/stage2/data-governance-policy.md (create); docs/stage2/dataset-schema.md (create); docs/stage2/data-card-template.md (create)
+- docs/stage-2/README.md (create); docs/stage-2/migration-gate-criteria.md (create); docs/stage-2/data-governance-policy.md (create); docs/stage-2/dataset-schema.md (create); docs/stage-2/data-card-template.md (create)
 
 **Implementation**
 
@@ -5519,9 +5519,9 @@ Every number carries its run metadata.
 
 **Acceptance criteria**
 
-- All five files exist under docs/stage2/, each marked Proposed with owner and date (US-132 AC1, CHK-23)
+- All five files exist under docs/stage-2/, each marked Proposed with owner and date (US-132 AC1, CHK-23)
 - README.md states that fine-tuning is not part of the eight-week commitment (US-132 AC2)
-- The PR changes no file outside docs/stage2/ and make check stays green
+- The PR changes no file outside docs/stage-2/ and make check stays green
 - TC-361 still passes: no code path exports user data to training files
 
 **Tests**
@@ -5530,7 +5530,7 @@ Every number carries its run metadata.
 
 **Completion evidence**
 
-- PR link with docs/stage2/ files only; Reviewer approval by Manasvi
+- PR link with docs/stage-2/ files only; Reviewer approval by Manasvi
 
 ### IMP-707 SRS, architecture, test plan, user guide and deployment guide
 
@@ -5613,7 +5613,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/trips/router.py (modify); apps/api/app/trips/service.py (modify); apps/api/app/trips/schemas.py (modify); apps/api/app/ai/providers/base.py (modify); apps/api/app/ai/providers/gemini.py (modify); apps/api/app/ai/providers/mock.py (modify); apps/api/app/schemas/ai.py (modify); apps/api/app/ai/prompts/templates/trip_intake/v1/system.txt (create); apps/api/app/ai/prompts/templates/trip_intake/v1/user.txt (create); apps/api/app/ai/prompts/templates/trip_intake/v1/meta.json (create); apps/web/app/(app)/trips/new/describe/page.tsx (create); apps/web/components/trips/DescribeTripForm.tsx (create); apps/web/components/trips/IntakeConfirmation.tsx (create); eval/datasets/intake/v1/cases.jsonl (create); apps/api/tests/api/test_trip_intake.py (create); apps/api/tests/contract/test_provider_contract.py (modify); apps/web/tests/unit/trips/IntakeConfirmation.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/app/trips/router.py (modify); apps/backend/app/trips/service.py (modify); apps/backend/app/trips/schemas.py (modify); apps/backend/app/ai/providers/base.py (modify); apps/backend/app/ai/providers/gemini.py (modify); apps/backend/app/ai/providers/mock.py (modify); apps/backend/app/schemas/ai.py (modify); apps/backend/app/ai/prompts/templates/trip_intake/v1/system.txt (create); apps/backend/app/ai/prompts/templates/trip_intake/v1/user.txt (create); apps/backend/app/ai/prompts/templates/trip_intake/v1/meta.json (create); apps/frontend-sample/app/(app)/trips/new/describe/page.tsx (create); apps/frontend-sample/components/trips/DescribeTripForm.tsx (create); apps/frontend-sample/components/trips/IntakeConfirmation.tsx (create); evaluation/datasets/intake/v1/cases.jsonl (create); apps/backend/tests/api/test_trip_intake.py (create); apps/backend/tests/contract/test_provider_contract.py (modify); apps/frontend-sample/tests/unit/trips/IntakeConfirmation.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5622,7 +5622,7 @@ Every number carries its run metadata.
 3. Write template trip_intake/v1: the request carries the free text (quoted as data, <= 1,000 chars), today's date in the destination time zone and the supported destination slugs; the model must answer only ti-1 and put anything it cannot map in unresolved.
 4. Implement API-64 POST /api/v1/trip-intake: switch and assist cap check (429 AI_QUOTA_REACHED), provider call, then map ti-1 to TripIn and PreferencesIn and run the existing validators field by field; invalid or unsupported values move to unresolved with a message; destination must be a supported slug; return {trip: TripIn-shaped proposal, preferences, unresolved}; write one ai_assist_calls row; write nothing else.
 5. Build /trips/new/describe: DescribeTripForm (textarea, examples, privacy notice link) then IntakeConfirmation that shows every extracted field editable, highlights unresolved items, and on Confirm calls API-07 then API-14 exactly like the wizard; a "Switch to the step-by-step form" link prefills TripWizard.
-6. Create 15 evaluation cases in eval/datasets/intake/v1 (SAMPLE destinations, dates, party, budget, pace, interests) tagged regression; record field-level accuracy with make eval for MOCK only in CI.
+6. Create 15 evaluation cases in evaluation/datasets/intake/v1 (SAMPLE destinations, dates, party, budget, pace, interests) tagged regression; record field-level accuracy with make eval for MOCK only in CI.
 7. Add the switch: Guard with the extension switch 'nl_intake' (IMD-11, EXT): when FEATURES_DISABLED / NEXT_PUBLIC_FEATURES_DISABLED contains 'nl_intake' the routes return 404 NOT_FOUND and the UI entry point is hidden (TC-432).
 8. If IMP-613 was switched off before it started, this card creates the ai_assist_calls table (migration 0011_assist_calls) and app/ai/assist_log.py itself, as IMD-60 describes; the first of IMP-708 and IMP-709 to start does it.
 
@@ -5640,13 +5640,13 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/api/test_trip_intake.py — TC-402, TC-403, TC-404, TC-430, TC-432 — `make test-api ARGS='-k trip_intake'`
-- apps/api/tests/contract/test_provider_contract.py — TC-405 — `make test-contract ARGS='-k intake'`
-- apps/web/tests/unit/trips/IntakeConfirmation.test.tsx — new cases — `make test-web ARGS='IntakeConfirmation'`
+- apps/backend/tests/api/test_trip_intake.py — TC-402, TC-403, TC-404, TC-430, TC-432 — `make test-api ARGS='-k trip_intake'`
+- apps/backend/tests/contract/test_provider_contract.py — TC-405 — `make test-contract ARGS='-k intake'`
+- apps/frontend-sample/tests/unit/trips/IntakeConfirmation.test.tsx — new cases — `make test-web ARGS='IntakeConfirmation'`
 
 **Completion evidence**
 
-- PR with make check green; Intake evaluation report for MOCK in eval/reports/; Screenshot of the confirmation step with one unresolved field
+- PR with make check green; Intake evaluation report for MOCK in evaluation/reports/; Screenshot of the confirmation step with one unresolved field
 
 ### IMP-709 "Why this plan" explanations for each day
 
@@ -5667,7 +5667,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/migrations/sql/0008_day_explanations.sql (create); apps/api/migrations/sql/down/0008_day_explanations.down.sql (create); apps/api/migrations/versions/0008_day_explanations.py (create); apps/api/app/db/models/itinerary.py (modify); apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/service.py (modify); apps/api/app/itinerary/explanation_check.py (create); apps/api/app/ai/providers/base.py (modify); apps/api/app/ai/providers/gemini.py (modify); apps/api/app/ai/providers/mock.py (modify); apps/api/app/schemas/ai.py (modify); apps/api/app/ai/prompts/templates/day_explanation/v1/system.txt (create); apps/api/app/ai/prompts/templates/day_explanation/v1/user.txt (create); apps/api/app/ai/prompts/templates/day_explanation/v1/meta.json (create); apps/web/components/itinerary/DayExplanation.tsx (create); apps/api/tests/unit/itinerary/test_explanation_check.py (create); apps/api/tests/api/test_day_explanation.py (create); apps/web/tests/unit/itinerary/DayExplanation.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/migrations/sql/0008_day_explanations.sql (create); apps/backend/migrations/sql/down/0008_day_explanations.down.sql (create); apps/backend/migrations/versions/0008_day_explanations.py (create); apps/backend/app/db/models/itinerary.py (modify); apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/service.py (modify); apps/backend/app/itinerary/explanation_check.py (create); apps/backend/app/ai/providers/base.py (modify); apps/backend/app/ai/providers/gemini.py (modify); apps/backend/app/ai/providers/mock.py (modify); apps/backend/app/schemas/ai.py (modify); apps/backend/app/ai/prompts/templates/day_explanation/v1/system.txt (create); apps/backend/app/ai/prompts/templates/day_explanation/v1/user.txt (create); apps/backend/app/ai/prompts/templates/day_explanation/v1/meta.json (create); apps/frontend-sample/components/itinerary/DayExplanation.tsx (create); apps/backend/tests/unit/itinerary/test_explanation_check.py (create); apps/backend/tests/api/test_day_explanation.py (create); apps/frontend-sample/tests/unit/itinerary/DayExplanation.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5694,9 +5694,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/itinerary/test_explanation_check.py — TC-406, TC-407 — `make test-unit ARGS='-k explanation'`
-- apps/api/tests/api/test_day_explanation.py — TC-408, TC-430, TC-431, TC-432 — `make test-api ARGS='-k day_explanation'`
-- apps/web/tests/unit/itinerary/DayExplanation.test.tsx — new cases — `make test-web ARGS='DayExplanation'`
+- apps/backend/tests/unit/itinerary/test_explanation_check.py — TC-406, TC-407 — `make test-unit ARGS='-k explanation'`
+- apps/backend/tests/api/test_day_explanation.py — TC-408, TC-430, TC-431, TC-432 — `make test-api ARGS='-k day_explanation'`
+- apps/frontend-sample/tests/unit/itinerary/DayExplanation.test.tsx — new cases — `make test-web ARGS='DayExplanation'`
 
 **Completion evidence**
 
@@ -5721,7 +5721,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/migrations/sql/0009_weather_cache.sql (create); apps/api/migrations/sql/down/0009_weather_cache.down.sql (create); apps/api/migrations/versions/0009_weather_cache.py (create); apps/api/app/db/models/weather.py (create); apps/api/app/weather/client.py (create); apps/api/app/weather/service.py (create); apps/api/app/weather/repository.py (create); apps/api/app/weather/router.py (create); apps/api/app/itinerary/swap.py (create); apps/api/app/itinerary/router.py (modify); apps/web/components/itinerary/ForecastBanner.tsx (create); apps/web/components/itinerary/SwapDaysDialog.tsx (create); apps/api/tests/unit/weather/test_rain_rules.py (create); apps/api/tests/api/test_weather_swap.py (create); apps/api/.importlinter (modify); apps/web/tests/unit/itinerary/ForecastBanner.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/migrations/sql/0009_weather_cache.sql (create); apps/backend/migrations/sql/down/0009_weather_cache.down.sql (create); apps/backend/migrations/versions/0009_weather_cache.py (create); apps/backend/app/db/models/weather.py (create); apps/backend/app/weather/client.py (create); apps/backend/app/weather/service.py (create); apps/backend/app/weather/repository.py (create); apps/backend/app/weather/router.py (create); apps/backend/app/itinerary/swap.py (create); apps/backend/app/itinerary/router.py (modify); apps/frontend-sample/components/itinerary/ForecastBanner.tsx (create); apps/frontend-sample/components/itinerary/SwapDaysDialog.tsx (create); apps/backend/tests/unit/weather/test_rain_rules.py (create); apps/backend/tests/api/test_weather_swap.py (create); apps/backend/.importlinter (modify); apps/frontend-sample/tests/unit/itinerary/ForecastBanner.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5747,9 +5747,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/weather/test_rain_rules.py — TC-413, TC-414 — `make test-unit ARGS='-k rain'`
-- apps/api/tests/api/test_weather_swap.py — TC-415, TC-416, TC-431, TC-432 — `make test-api ARGS='-k weather'`
-- apps/web/tests/unit/itinerary/ForecastBanner.test.tsx — new cases — `make test-web ARGS='ForecastBanner'`
+- apps/backend/tests/unit/weather/test_rain_rules.py — TC-413, TC-414 — `make test-unit ARGS='-k rain'`
+- apps/backend/tests/api/test_weather_swap.py — TC-415, TC-416, TC-431, TC-432 — `make test-api ARGS='-k weather'`
+- apps/frontend-sample/tests/unit/itinerary/ForecastBanner.test.tsx — new cases — `make test-web ARGS='ForecastBanner'`
 
 **Completion evidence**
 
@@ -5773,7 +5773,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/itinerary/today.py (create); apps/api/app/itinerary/router.py (modify); apps/api/app/itinerary/schemas.py (modify); apps/web/app/(app)/trips/[tripId]/today/page.tsx (create); apps/web/components/itinerary/TodayView.tsx (create); apps/api/tests/unit/itinerary/test_today.py (create); apps/api/tests/api/test_today.py (create); apps/web/tests/unit/itinerary/TodayView.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/app/itinerary/today.py (create); apps/backend/app/itinerary/router.py (modify); apps/backend/app/itinerary/schemas.py (modify); apps/frontend-sample/app/(app)/trips/[tripId]/today/page.tsx (create); apps/frontend-sample/components/itinerary/TodayView.tsx (create); apps/backend/tests/unit/itinerary/test_today.py (create); apps/backend/tests/api/test_today.py (create); apps/frontend-sample/tests/unit/itinerary/TodayView.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5797,9 +5797,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/itinerary/test_today.py — TC-417 — `make test-unit ARGS='-k today'`
-- apps/api/tests/api/test_today.py — TC-418, TC-431, TC-432 — `make test-api ARGS='-k today'`
-- apps/web/tests/unit/itinerary/TodayView.test.tsx — new cases — `make test-web ARGS='TodayView'`
+- apps/backend/tests/unit/itinerary/test_today.py — TC-417 — `make test-unit ARGS='-k today'`
+- apps/backend/tests/api/test_today.py — TC-418, TC-431, TC-432 — `make test-api ARGS='-k today'`
+- apps/frontend-sample/tests/unit/itinerary/TodayView.test.tsx — new cases — `make test-web ARGS='TodayView'`
 
 **Completion evidence**
 
@@ -5824,7 +5824,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/app/budget/fit.py (create); apps/api/app/budget/router.py (modify); apps/api/app/budget/service.py (modify); apps/api/app/budget/schemas.py (modify); apps/web/components/costs/BudgetFitPanel.tsx (create); apps/api/tests/unit/budget/test_fit.py (create); apps/api/tests/api/test_budget_fit.py (create); apps/web/tests/unit/costs/BudgetFitPanel.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/app/budget/fit.py (create); apps/backend/app/budget/router.py (modify); apps/backend/app/budget/service.py (modify); apps/backend/app/budget/schemas.py (modify); apps/frontend-sample/components/costs/BudgetFitPanel.tsx (create); apps/backend/tests/unit/budget/test_fit.py (create); apps/backend/tests/api/test_budget_fit.py (create); apps/frontend-sample/tests/unit/costs/BudgetFitPanel.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5849,9 +5849,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/budget/test_fit.py — TC-419, TC-420 — `make test-unit ARGS='-k budget_fit'`
-- apps/api/tests/api/test_budget_fit.py — TC-421, TC-431, TC-432 — `make test-api ARGS='-k budget_fit'`
-- apps/web/tests/unit/costs/BudgetFitPanel.test.tsx — new cases — `make test-web ARGS='BudgetFitPanel'`
+- apps/backend/tests/unit/budget/test_fit.py — TC-419, TC-420 — `make test-unit ARGS='-k budget_fit'`
+- apps/backend/tests/api/test_budget_fit.py — TC-421, TC-431, TC-432 — `make test-api ARGS='-k budget_fit'`
+- apps/frontend-sample/tests/unit/costs/BudgetFitPanel.test.tsx — new cases — `make test-web ARGS='BudgetFitPanel'`
 
 **Completion evidence**
 
@@ -5876,7 +5876,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- apps/api/migrations/sql/0010_context_cards.sql (create); apps/api/migrations/sql/down/0010_context_cards.down.sql (create); apps/api/migrations/versions/0010_context_cards.py (create); apps/api/app/db/models/context.py (create); apps/api/app/context/client.py (create); apps/api/app/context/service.py (create); apps/api/app/context/repository.py (create); apps/api/app/context/router.py (create); apps/api/app/context/jobs.py (create); apps/api/app/generation/jobs.py (modify); apps/web/components/places/ContextCard.tsx (create); apps/web/components/places/PlaceDetailDrawer.tsx (modify); apps/api/tests/unit/context/test_client.py (create); apps/api/tests/api/test_context.py (create); apps/api/.importlinter (modify); apps/web/tests/unit/places/ContextCard.test.tsx (create); contracts/openapi.v1.json (modify)
+- apps/backend/migrations/sql/0010_context_cards.sql (create); apps/backend/migrations/sql/down/0010_context_cards.down.sql (create); apps/backend/migrations/versions/0010_context_cards.py (create); apps/backend/app/db/models/context.py (create); apps/backend/app/context/client.py (create); apps/backend/app/context/service.py (create); apps/backend/app/context/repository.py (create); apps/backend/app/context/router.py (create); apps/backend/app/context/jobs.py (create); apps/backend/app/generation/jobs.py (modify); apps/frontend-sample/components/places/ContextCard.tsx (create); apps/frontend-sample/components/places/PlaceDetailDrawer.tsx (modify); apps/backend/tests/unit/context/test_client.py (create); apps/backend/tests/api/test_context.py (create); apps/backend/.importlinter (modify); apps/frontend-sample/tests/unit/places/ContextCard.test.tsx (create); contracts/openapi.v1.json (modify)
 
 **Implementation**
 
@@ -5901,9 +5901,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/unit/context/test_client.py — TC-422, TC-423 — `make test-unit ARGS='-k context'`
-- apps/api/tests/api/test_context.py — TC-424, TC-432 — `make test-api ARGS='-k context'`
-- apps/web/tests/unit/places/ContextCard.test.tsx — new cases — `make test-web ARGS='ContextCard'`
+- apps/backend/tests/unit/context/test_client.py — TC-422, TC-423 — `make test-unit ARGS='-k context'`
+- apps/backend/tests/api/test_context.py — TC-424, TC-432 — `make test-api ARGS='-k context'`
+- apps/frontend-sample/tests/unit/places/ContextCard.test.tsx — new cases — `make test-web ARGS='ContextCard'`
 
 **Completion evidence**
 
@@ -5951,8 +5951,8 @@ Every number carries its run metadata.
 **Tests**
 
 - all suites — CHK-13, CHK-20 — `make check`
-- apps/web/e2e/*.spec.ts — TC-369, TC-371, TC-375, TC-376 — `make e2e`
-- apps/api/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<staging API URL>`
+- apps/frontend-sample/e2e/*.spec.ts — TC-369, TC-371, TC-375, TC-376 — `make e2e`
+- apps/backend/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<staging API URL>`
 
 **Completion evidence**
 
@@ -6024,8 +6024,8 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<production API URL>`
-- apps/web/e2e/smoke.spec.ts — E2E-09, TC-377 — `make e2e ARGS='--grep @smoke'`
+- apps/backend/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<production API URL>`
+- apps/frontend-sample/e2e/smoke.spec.ts — E2E-09, TC-377 — `make e2e ARGS='--grep @smoke'`
 
 **Completion evidence**
 
@@ -6051,7 +6051,7 @@ Every number carries its run metadata.
 
 **Files**
 
-- docs/test-reports/defects.md (modify); apps/api/app/** (modify); apps/web/** (modify); apps/api/tests/** (modify); apps/web/e2e/** (modify)
+- docs/test-reports/defects.md (modify); apps/backend/app/** (modify); apps/frontend-sample/** (modify); apps/backend/tests/** (modify); apps/frontend-sample/e2e/** (modify)
 
 **Implementation**
 
@@ -6073,9 +6073,9 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/** and apps/web/tests/** (new regression tests) — per defect — `make check`
-- apps/web/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
-- apps/api/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<staging API URL>`
+- apps/backend/tests/** and apps/frontend-sample/tests/** (new regression tests) — per defect — `make check`
+- apps/frontend-sample/e2e/journey.spec.ts — TC-369 — `make e2e ARGS='journey'`
+- apps/backend/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<staging API URL>`
 
 **Completion evidence**
 
@@ -6123,7 +6123,7 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<production API URL>`
+- apps/backend/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<production API URL>`
 
 **Completion evidence**
 
@@ -6155,11 +6155,11 @@ Every number carries its run metadata.
 1. Write docs/final-report.md from the document set (IMP-707), the gate records and the test reports; include known limitations, cut-list decisions from SG-4, the manual account-deletion procedure and the Stage 2 position (CHK-19).
 2. List every numeric claim in docs/final-report-claims-check.md with the run record or test report it comes from; remove any claim without one (TC-397, NFR-041).
 3. Prepare the presentation (Jeel) to fit the slot; it shows the Stage 1 result and states that Stage 2 is conditional and not done.
-4. Claude Code may draft sections from repository artefacts and check claims against eval/results/ and docs/test-reports/; it must not invent results, participant feedback or measurements.
+4. Claude Code may draft sections from repository artefacts and check claims against evaluation/results/ and docs/test-reports/; it must not invent results, participant feedback or measurements.
 
 **Interfaces**
 
-- Other: eval/reports/, docs/test-reports/, docs/progress/gates.md
+- Other: evaluation/reports/, docs/test-reports/, docs/progress/gates.md
 
 **Acceptance criteria**
 
@@ -6212,7 +6212,7 @@ Every number carries its run metadata.
 
 **Tests**
 
-- apps/api/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<production API URL>`
+- apps/backend/tests/smoke/test_deployed.py — E2E-09 — `make smoke URL=<production API URL>`
 
 **Completion evidence**
 

@@ -8,11 +8,11 @@
 
 ## Files changed
 
-- apps/api/app/itinerary/edits.py: lock/unlock and atomic unlock plus move/retime; feature guard replaces interim 501; existing revision/ownership transaction retained.
-- apps/api/app/itinerary/service.py: must-visit locks on generation save and owner-scoped fixed constraints.
-- apps/api/app/generation/request_builder.py: read fixed constraints for full/day scope.
-- apps/api/app/itinerary/repository.py: minimal extra file required to persist must-visit locks in both rows and snapshots in the same save transaction; optional locked_place_ids argument, no schema change.
-- apps/api/tests/api/test_edits.py; apps/api/tests/unit/validation/test_repair.py; this record.
+- apps/backend/app/itinerary/edits.py: lock/unlock and atomic unlock plus move/retime; feature guard replaces interim 501; existing revision/ownership transaction retained.
+- apps/backend/app/itinerary/service.py: must-visit locks on generation save and owner-scoped fixed constraints.
+- apps/backend/app/generation/request_builder.py: read fixed constraints for full/day scope.
+- apps/backend/app/itinerary/repository.py: minimal extra file required to persist must-visit locks in both rows and snapshots in the same save transaction; optional locked_place_ids argument, no schema change.
+- apps/backend/tests/api/test_edits.py; apps/backend/tests/unit/validation/test_repair.py; this record.
 - Repair operations already skip locks; added explicit cases for every repair finding instead of changing working repair logic.
 
 ## Commands and results
@@ -39,6 +39,6 @@
 ## Integration fix (RUN-069, I-6)
 
 - CI run 43571858283 passed API tests: `464 passed, 1 warning in 238.42s (0:03:58)`. Authorization then reported `1 failed, 46 passed in 41.70s`: the API-26 owner control retimed the must-visit item, which this part correctly locks at generation save.
-- Changed only the explicitly allowed tests/authz/route_matrix.py entry and this record. The control now sends `{plan_revision: 1, duration_min: 60, is_locked: false}`, the §6 combined unlock/retime example this part implements. User A reaches the item, while user B still must receive exactly 404. The locked-item rejection tests remain unchanged and already passed in the full API suite.
+- Changed only the explicitly allowed tests/authorization/route_matrix.py entry and this record. The control now sends `{plan_revision: 1, duration_min: 60, is_locked: false}`, the §6 combined unlock/retime example this part implements. User A reaches the item, while user B still must receive exactly 404. The locked-item rejection tests remain unchanged and already passed in the full API suite.
 - No authorization assertion was relaxed, no production code changed, and no contract or migration changed. The route inventory is checked locally; the database authorization rerun is CI evidence. This is this part's one integration fix.
 - `make test-authz ARGS='-k tc_065'`: `2 passed, 45 deselected in 0.34s`; scoped ruff: `All checks passed!`.

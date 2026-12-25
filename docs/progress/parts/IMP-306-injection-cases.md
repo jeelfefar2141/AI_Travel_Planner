@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/tests/unit/validation/test_injection_cases.py` (created): answers a model would give if it obeyed a hostile note, run through the pipeline and `check_output`. It reuses the note pattern of IMP-303's TC-028 and reads the two `hostile_notes` cases of `eval/datasets/trips/v1`.
+- `apps/backend/tests/unit/validation/test_injection_cases.py` (created): answers a model would give if it obeyed a hostile note, run through the pipeline and `check_output`. It reuses the note pattern of IMP-303's TC-028 and reads the two `hostile_notes` cases of `evaluation/datasets/trips/v1`.
 
 No production code changed in this part.
 

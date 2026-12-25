@@ -8,21 +8,21 @@
 - Reviewer: Kirtan (kirtan-S111)
 - Traces to: US-016; FR-005, FR-007, FR-008; NFR-012, NFR-014; TC-063, TC-068, TC-069, TC-070, TC-071, TC-072, TC-073; IMD-05, IMD-25, IMD-40, IMD-45
 - Card steps built: 1 to 6
-- Prerequisites on main: IMP-106 (`app/db/models/trips.py`), IMP-107 (`app/places/seed.py`, `data/fixtures/sampleton/`), IMP-108 (`app/auth/deps.py`, `tests/authz/test_route_inventory.py`), SG-1 entry in `docs/progress/gates.md`
+- Prerequisites on main: IMP-106 (`app/db/models/trips.py`), IMP-107 (`app/places/seed.py`, `data/fixtures/sampleton/`), IMP-108 (`app/auth/deps.py`, `tests/authorization/test_route_inventory.py`), SG-1 entry in `docs/progress/gates.md`
 
 ## Changed files
 
-- `apps/api/app/schemas/common.py` (modified; Manal's file from IMP-103): adds the §6.5 shared types next to the error envelope.
+- `apps/backend/app/schemas/common.py` (modified; Manal's file from IMP-103): adds the §6.5 shared types next to the error envelope.
   - `MoneyAmount`: a Decimal with at most 12 digits and 2 decimals, serialised as a two-decimal string (IMD-05).
   - `Money {amount, currency}`, which forbids extra fields.
   - `Page[T] {items, total, limit, offset}`.
   - `UtcTimestamp`, which normalises a timestamp to UTC so it serialises with `Z` (§6.1).
-- `apps/api/app/trips/schemas.py` (created, step 1):
+- `apps/backend/app/trips/schemas.py` (created, step 1):
   - `TripIn` (API-07 body): `extra="forbid"`, trims strings, and gives `adults` 1, `children` 0, `group_needs` `[]` and `budget` null as defaults.
   - `TripOut`: every §6.5 field, including `num_days`, `has_itinerary` and `destination {id, name, timezone, currency, is_sample}`.
   - `TripStatus`.
   - Name mapping: `title` -> `trips.title`, `adults`/`children` -> same columns, `budget {amount, currency}` -> `budget_amount`/`budget_currency`.
-- `apps/api/app/trips/domain.py` (created, step 2): pure rules that return `FieldError(field, message)`; no I/O and no framework imports.
+- `apps/backend/app/trips/domain.py` (created, step 2): pure rules that return `FieldError(field, message)`; no I/O and no framework imports.
   - Title 1 to 120 characters after trimming.
   - `end_date >= start_date`, else the error names `end_date`.
   - Trip length 1 to `MAX_TRIP_DAYS` = 14. The maximum can be lowered per call but never raised above the database CHECK, and the message states the limit.
@@ -30,28 +30,28 @@
   - `group_needs` from the IMD-40 vocabulary (`GroupNeed`), with no duplicates.
   - Budget amount > 0 when given, with the currency as three upper-case letters (amount and currency come together, DR-16/17).
   - `validate_destination` rejects an id that is not among the active destinations. Its message lists every supported destination as `name (id)`.
-- `apps/api/app/trips/repository.py` (created, step 3): every trip query filters by the caller's `user_id` and `deleted_at IS NULL`.
+- `apps/backend/app/trips/repository.py` (created, step 3): every trip query filters by the caller's `user_id` and `deleted_at IS NULL`.
   - `insert_trip` writes `status 'draft'` and `plan_revision 0`.
   - `get_owned` returns the trip, its destination and `has_itinerary` (an `exists` over `itinerary_days`).
   - `list_owned` returns one page ordered by `updated_at desc` (ties broken by `created_at desc`, then `id`) and the total. Archived trips are excluded unless `include_archived`.
   - `active_destinations`. `destinations` and `itinerary_days` are only read here.
-- `apps/api/app/budget/repository.py` (created, step 5; MOD-B09 owns `budget_settings`): `upsert_settings(session, trip_id, *, transport_allowance_per_day, stay_budget_per_night, contingency_pct)`.
+- `apps/backend/app/budget/repository.py` (created, step 5; MOD-B09 owns `budget_settings`): `upsert_settings(session, trip_id, *, transport_allowance_per_day, stay_budget_per_night, contingency_pct)`.
   - With no values it inserts the table defaults and leaves an existing row alone (on conflict do nothing).
   - With values it upserts them and sets `updated_at`.
-- `apps/api/app/trips/service.py` (created, step 4):
+- `apps/backend/app/trips/service.py` (created, step 4):
   - `create_trip` runs every domain rule and the destination check. Any error raises `ValidationFailed` with one detail per field.
   - It then inserts the trip and calls `budget_repository.upsert_settings` in the same request transaction, and creates no `trip_preferences` row (IMD-25).
   - `get_trip` raises `NotFound` for a missing, soft-deleted or foreign trip; all three give the same 404.
   - `list_trips`.
-- `apps/api/app/trips/router.py` (created, step 4), with prefix `/trips`:
+- `apps/backend/app/trips/router.py` (created, step 4), with prefix `/trips`:
   - API-07 `POST` returns 201 `TripOut`.
   - API-08 `GET` takes `limit` (1 to 50, default 20), `offset` (≥ 0) and `include_archived` (default false), and returns `Page[TripOut]`.
   - API-10 `GET /{trip_id}` returns `TripOut`.
   - Handlers use `CurrentUser` and `DbSession` from `app.auth.deps` (imported, not changed).
-- `apps/api/app/main.py` (modified; Manal's file from IMP-103): one import and one `api_v1.include_router(trips_router)` line. The routes sit behind the existing `/api/v1` CurrentUser guard.
-- `apps/api/tests/api/test_health.py` (modified; Manal's IMP-103 test): `test_health_unknown_api_v1_route_returns_not_found_envelope` used `/api/v1/trips` as its example of an unknown route. That route now exists (and answers 401 without a token), so the test now uses `/api/v1/no-such-route`. Its assertions are unchanged.
-- `apps/api/tests/unit/trips/test_trip_validation.py` (created): 31 tests covering every rule (TC-071, TC-072, TC-073).
-- `apps/api/tests/api/test_trips.py` (created): 29 tests against the migrated PostgreSQL, using Sampleton loaded through `seed.load_fixture` and an inactive destination row inserted by the test (TC-063, TC-068 to TC-073, API-08 paging and scoping).
+- `apps/backend/app/main.py` (modified; Manal's file from IMP-103): one import and one `api_v1.include_router(trips_router)` line. The routes sit behind the existing `/api/v1` CurrentUser guard.
+- `apps/backend/tests/api/test_health.py` (modified; Manal's IMP-103 test): `test_health_unknown_api_v1_route_returns_not_found_envelope` used `/api/v1/trips` as its example of an unknown route. That route now exists (and answers 401 without a token), so the test now uses `/api/v1/no-such-route`. Its assertions are unchanged.
+- `apps/backend/tests/unit/trips/test_trip_validation.py` (created): 31 tests covering every rule (TC-071, TC-072, TC-073).
+- `apps/backend/tests/api/test_trips.py` (created): 29 tests against the migrated PostgreSQL, using Sampleton loaded through `seed.load_fixture` and an inactive destination row inserted by the test (TC-063, TC-068 to TC-073, API-08 paging and scoping).
 
 Not changed: `app/auth/` (Het), `app/db/models/` (Jeel), migrations, `contracts/`, the Makefile, env names.
 

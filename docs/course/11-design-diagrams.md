@@ -4,9 +4,9 @@
 | --- | --- |
 | Course document | 11 of the IT314 set ([index](README.md)), IMD-221 |
 | Owner | Manal Patel |
-| Built from | `apps/api/app/` and `apps/web/` at `77e52ba`; status values from migrations `0003`, `0004` and `0008` |
+| Built from | `apps/backend/app/` and `apps/frontend-sample/` at `77e52ba`; status values from migrations `0003`, `0004` and `0008` |
 | Related | [03 System design](03-system-design.md) (sequence diagrams), [04 Object design](04-object-design.md) |
-| Final refresh | RUN-138, 2 December 2026, `main` at `7b3658d`: §2 adds the IMD-229 and IMD-230 steps of a live import, and the new §7 shows the AI provider chain of IMD-222 and IMD-223 as it is in `generation/pipeline.py` and `ai/providers/gemini.py`. Activity §1 and the state diagrams §3 to §6 were checked against the code at `7b3658d` and still match (migrations `0009` and `0010` change no status value). The screens of §1 are those of `apps/web`; the final frontend `apps/demo-web` runs the same API steps (its pages are in [13 UI/UX](13-ui-ux.md)) |
+| Final refresh | RUN-138, 2 December 2026, `main` at `7b3658d`: §2 adds the IMD-229 and IMD-230 steps of a live import, and the new §7 shows the AI provider chain of IMD-222 and IMD-223 as it is in `generation/pipeline.py` and `ai/providers/gemini.py`. Activity §1 and the state diagrams §3 to §6 were checked against the code at `7b3658d` and still match (migrations `0009` and `0010` change no status value). The screens of §1 are those of `apps/frontend-sample`; the final frontend `apps/frontend` runs the same API steps (its pages are in [13 UI/UX](13-ui-ux.md)) |
 
 Activity diagrams are drawn as Mermaid flowcharts. Rounded nodes are start and end points, and diamonds are decisions.
 

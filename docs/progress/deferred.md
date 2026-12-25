@@ -15,7 +15,7 @@ What the MVP feature freeze leaves unfinished, switched off or not started, with
 
 | Switch | Kind | State | Reason | Owner | Due |
 | --- | --- | --- | --- | --- | --- |
-| `versions`, `trip_management`, `contingency`, `budget_alerts`, `wishlist`, `alternatives`, `regeneration`, `locks`, `meal_slots` | MVP cut list (cut order 1 to 9, §1.2) | **all on**: no cut-list switch is applied in any configuration (`FEATURES_DISABLED` default `""` in `apps/api/app/core/config.py`; empty in `.env.example` and the workflows) | Every MVP-S feature is built (IMD-167, IMD-201); the floor journey with all nine off is green (TC-372, SG-6 row 2c) | Kirtan | — |
+| `versions`, `trip_management`, `contingency`, `budget_alerts`, `wishlist`, `alternatives`, `regeneration`, `locks`, `meal_slots` | MVP cut list (cut order 1 to 9, §1.2) | **all on**: no cut-list switch is applied in any configuration (`FEATURES_DISABLED` default `""` in `apps/backend/app/core/config.py`; empty in `.env.example` and the workflows) | Every MVP-S feature is built (IMD-167, IMD-201); the floor journey with all nine off is green (TC-372, SG-6 row 2c) | Kirtan | — |
 | `ranking_explain`, `nl_intake`, `day_explain`, `optimise_order`, `rain_swap`, `today_view`, `budget_fit`, `context_cards`, `packing` | Extensions (§2.5) | off **by decision**, not by configuration: never built, so there is no route, table or screen for a switch to hide (IMD-187 reasoning) | Extensions cut (IMD-65; IMP-515 and IMP-612 also IMD-186) | Kirtan | — (not built in this release) |
 
 ## Extension cards cut (IMD-65)
@@ -53,7 +53,7 @@ All in one staging window by **Wednesday 18 November 2026** (IMD-186, IMD-201). 
 | Item | Owner | Source |
 | --- | --- | --- |
 | Full primary journey on staging with GEMINI: sign in, create, generate, validate costs, edit, regenerate a day, restore a version, summary | Kirtan, Het | IMP-699 step 3 |
-| `make smoke URL=<staging api url>` with the new cases of `apps/api/tests/smoke/test_deployed.py` | Kirtan | IMP-699 tests |
+| `make smoke URL=<staging api url>` with the new cases of `apps/backend/tests/smoke/test_deployed.py` | Kirtan | IMP-699 tests |
 | Gemini `config_error` on staging: compare the key in SSM with the working local key, redeploy | Kirtan, Het | SG-4, SG-5 |
 | SG-5 staging items: journey with all Sprint 5 functions, timeout fallback (IMD-33), generation cap 429 | Kirtan | SG-5 rows 3 to 6 |
 | SG-4 and SG-3 staging items: edit totals in one response, RAG index line, ACC-19, NFR-050 p95, TC-438, CORS, IMP-216 walk-through, IMP-206 load | Kirtan, Het | SG-4 |

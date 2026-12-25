@@ -11,10 +11,10 @@
 
 ## Changed files
 
-- `eval/datasets/trips/schema.json` (created): id, version, category, tags, request, hard_constraints, expected_properties.
-- `eval/datasets/trips/v1/cases.jsonl` (created): 15 cases on the SAMPLE fixture destination.
-- `eval/datasets/trips/v1/manifest.json` (created): dataset id, version, case count, category counts, the SHA-256 of `cases.jsonl` and `schema.json`, and `set_sha256` over both.
-- `apps/api/tests/unit/evaluation/test_dataset.py` (created, 40 tests).
+- `evaluation/datasets/trips/schema.json` (created): id, version, category, tags, request, hard_constraints, expected_properties.
+- `evaluation/datasets/trips/v1/cases.jsonl` (created): 15 cases on the SAMPLE fixture destination.
+- `evaluation/datasets/trips/v1/manifest.json` (created): dataset id, version, case count, category counts, the SHA-256 of `cases.jsonl` and `schema.json`, and `set_sha256` over both.
+- `apps/backend/tests/unit/evaluation/test_dataset.py` (created, 40 tests).
 
 Each shortlist was produced by the real `apply_filters` and `rank_shortlist` on the SAMPLE CSV files, and the test compares every place field with `places.csv`.
 
@@ -42,7 +42,7 @@ Cases tagged `regression` are the regression subset (IMD-39): eight cases from s
 | `make typecheck` | `Success: no issues found in 89 source files` |
 | `make imports` | `Contracts: 5 kept, 0 broken.` |
 | `make test` (via `make check`, `TEST_DATABASE_URL` = the §4.7 default on `pgvector/pgvector:pg16`) | unit `467 passed, 1 warning`; contract `35 passed, 1 warning`; api `250 passed, 1 warning`; authz `28 passed`; web `Tests  80 passed (80)` |
-| `make check` | exit 0 (`openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`) |
+| `make check` | exit 0 (`openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`) |
 
 Not run: `make e2e` and `make eval` (the harness is IMP-413).
 

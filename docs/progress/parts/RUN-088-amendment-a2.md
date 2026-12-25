@@ -63,7 +63,7 @@ By batch: C1 56, C2 28, C3 9.
 
 ## Open questions
 
-- **Production template:** there is no production task template in `infra/aws/services/`. Question for Kirtan.
+- **Production template:** there is no production task template in `infrastructure/aws/services/`. Question for Kirtan.
 - **Gemini quota:** live imports use embedding quota on the free key.
 - **Single process:** the outbound limit holds only per process (IMD-12, one ECS task).
 - **Usage policies:** the Nominatim, Overpass and OSM policies are Unverified until IMP-723 records them (A2 §16).
@@ -86,7 +86,7 @@ Run once on the branch with both RUN-088 parts (local Supabase stack and compose
 | Command | Result line |
 | --- | --- |
 | `make lint` | `All checks passed!` · `236 files already formatted` · `All matched files use Prettier code style!` |
-| `make check` | exit 0: `Success: no issues found in 123 source files` · `Contracts: 6 kept, 0 broken.` · `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` · `1219 passed, 1 warning in 7.87s` · `91 passed, 2 deselected, 1 warning in 18.42s` · `590 passed, 1 warning in 109.67s (0:01:49)` · `87 passed, 14 skipped, 1 warning in 21.39s` · `Tests  288 passed (288)` |
+| `make check` | exit 0: `Success: no issues found in 123 source files` · `Contracts: 6 kept, 0 broken.` · `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` · `1219 passed, 1 warning in 7.87s` · `91 passed, 2 deselected, 1 warning in 18.42s` · `590 passed, 1 warning in 109.67s (0:01:49)` · `87 passed, 14 skipped, 1 warning in 21.39s` · `Tests  288 passed (288)` |
 | `make guards` | not run: the Makefile has no `guards` target (CI job `guards` runs on the pull request) |
 | attribution checks (`git log origin/main..HEAD …`) | each commit has its owner as author and committer; the wording check prints nothing |
 

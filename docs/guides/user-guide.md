@@ -5,7 +5,7 @@
 | Document | User guide for travellers (IMP-707, user-guide part; US-146) |
 | Owner | Jeel |
 | Version | 0.1, draft of 19 November 2026 |
-| Based on | `main` at `f75aa94`: the screens in `apps/web` and the API rules in `apps/api` |
+| Based on | `main` at `f75aa94`: the screens in `apps/frontend-sample` and the API rules in `apps/backend` |
 | Status | Written from the code. It has not yet been followed by a new member, and no screenshots are in it yet (card step 6) |
 
 This guide explains how to plan a trip with the AI Travel Planner: create an account, describe a trip, generate a day-by-day itinerary, change it, and read its costs and labels. It describes only what the built app does. Places marked "Screenshot to be added by Jeel" are for the team's screenshots (card step 3).
@@ -242,7 +242,7 @@ Nothing in the app claims that a price, opening time or route is live or verifie
 Found while writing this guide from the code at `f75aa94`. None was checked in a running app in this run.
 
 1. **Trip settings after creation.** The page `/trips/<id>/edit` reopens the wizard for a saved trip, but no screen links to it. In the normal flow, saved trip details "cannot be changed here", so the out-of-date banner (section 6) mostly follows a change made through that address.
-2. **Regenerate from the out-of-date banner.** The banner's **Regenerate** button opens the generate page. For a trip that already has a plan, the API refuses a new generation there with "This trip already has an itinerary. Regenerate it instead." (`apps/api/app/generation/service.py`). **Regenerate all** on the itinerary page works.
+2. **Regenerate from the out-of-date banner.** The banner's **Regenerate** button opens the generate page. For a trip that already has a plan, the API refuses a new generation there with "This trip already has an itinerary. Regenerate it instead." (`apps/backend/app/generation/service.py`). **Regenerate all** on the itinerary page works.
 3. **SAMPLE banner.** Specification §7.8 names a SampleBanner "SAMPLE data, not a real destination". The built app shows a SAMPLE hint under the destination field in the wizard and a sample notice on Explore, and no banner on the itinerary page.
 4. **Itinerary header.** The §7.9 wireframe shows the estimated total and budget percentage in the itinerary header and a day-tab row on desktop. The built page shows **Your itinerary** with **Regenerate all**; the totals are on **Costs**, and day tabs appear only below 768 px.
 5. **Two-pane breakpoint.** Specification §7.9 puts the itinerary in two panes from 1024 px. The built page uses the `xl` breakpoint (1280 px) for two panes; from 768 to 1279 px the map and plan checks sit above the plan.

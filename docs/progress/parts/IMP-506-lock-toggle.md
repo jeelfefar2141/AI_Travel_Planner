@@ -8,9 +8,9 @@
 
 ## Files changed
 
-- apps/web/components/itinerary/ItineraryItemCard.tsx: native lock button with aria-pressed, visible lock icon and Locked text; read-only locked indicator; hidden with locks disabled. Shared mutation state prevents concurrent edits; server errors remain visible.
-- apps/web/lib/api/queries.ts: API-26 hook in // IMP-506 block sends is_locked and plan_revision using shared cache refresh/stale handling.
-- apps/web/tests/unit/itinerary/LockToggle.test.tsx; this record.
+- apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx: native lock button with aria-pressed, visible lock icon and Locked text; read-only locked indicator; hidden with locks disabled. Shared mutation state prevents concurrent edits; server errors remain visible.
+- apps/frontend-sample/lib/api/queries.ts: API-26 hook in // IMP-506 block sends is_locked and plan_revision using shared cache refresh/stale handling.
+- apps/frontend-sample/tests/unit/itinerary/LockToggle.test.tsx; this record.
 
 ## Commands and results
 

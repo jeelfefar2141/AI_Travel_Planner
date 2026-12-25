@@ -11,18 +11,18 @@
 
 ## Changed files
 
-- `apps/api/app/schemas/ai.py`: gr-2 (`GroundedGenerationRequest`, `ContextPassage`, `RetrievalInfo`) and io-2 (`GroundedItineraryOutput`, `GroundedDayOutput`, `GroundedItemOutput`) beside gr-1 and io-1; `passage_ids()`; the pair tables `OUTPUT_FOR_INPUT` and `OUTPUT_MODELS`.
-- `apps/api/app/schemas/ai_export.py`, `contracts/ai/gr-2.schema.json`, `contracts/ai/io-2.schema.json`: all four schemas exported. `gr-1`, `io-1` and `openapi.v1.json` are byte-identical.
-- `apps/api/app/ai/prompts/templates/itinerary_generate/v2/` (`system.txt`, `user.txt`, `repair.txt`, `meta.json`), `docs/model-change-log.md` (created: the card says modify, but the file did not exist). v1 is unchanged.
-- `apps/api/app/ai/prompts/registry.py`: `meta.json` accepts the two pairs and refuses any mix.
-- `apps/api/app/generation/request_builder.py`: `ground` fills `context_passages` and `retrieval`; `build` calls it when `meta.json` names gr-2; `passage_similarities`.
-- `apps/api/app/ai/limits.py`: `enforce_input_limit` drops passages, lowest similarity first, before it cuts the shortlist.
-- `apps/api/app/validation/output_check.py`: the citation check and `unknown_source_ids`.
-- `apps/api/app/generation/pipeline.py`, `repository.py`, `records.py`, `service.py`: `record_retrieval`, `passages_sent`, `passages_dropped`, the schema versions on the row, the three fields in API-23.
-- `apps/api/app/ai/providers/mock.py`: MOCK cites the place passage of an item's place.
-- `apps/api/app/ai/providers/gemini.py`: wire schema and parsing follow the template's output schema.
-- `apps/api/app/core/config.py`, `.env.example`: `PROMPT_TEMPLATE_VERSION` is `v2`.
-- `infra/aws/services/api.staging.json.tmpl`: `PROMPT_TEMPLATE_VERSION=v2` only.
+- `apps/backend/app/schemas/ai.py`: gr-2 (`GroundedGenerationRequest`, `ContextPassage`, `RetrievalInfo`) and io-2 (`GroundedItineraryOutput`, `GroundedDayOutput`, `GroundedItemOutput`) beside gr-1 and io-1; `passage_ids()`; the pair tables `OUTPUT_FOR_INPUT` and `OUTPUT_MODELS`.
+- `apps/backend/app/schemas/ai_export.py`, `contracts/ai/gr-2.schema.json`, `contracts/ai/io-2.schema.json`: all four schemas exported. `gr-1`, `io-1` and `openapi.v1.json` are byte-identical.
+- `apps/backend/app/ai/prompts/templates/itinerary_generate/v2/` (`system.txt`, `user.txt`, `repair.txt`, `meta.json`), `docs/model-change-log.md` (created: the card says modify, but the file did not exist). v1 is unchanged.
+- `apps/backend/app/ai/prompts/registry.py`: `meta.json` accepts the two pairs and refuses any mix.
+- `apps/backend/app/generation/request_builder.py`: `ground` fills `context_passages` and `retrieval`; `build` calls it when `meta.json` names gr-2; `passage_similarities`.
+- `apps/backend/app/ai/limits.py`: `enforce_input_limit` drops passages, lowest similarity first, before it cuts the shortlist.
+- `apps/backend/app/validation/output_check.py`: the citation check and `unknown_source_ids`.
+- `apps/backend/app/generation/pipeline.py`, `repository.py`, `records.py`, `service.py`: `record_retrieval`, `passages_sent`, `passages_dropped`, the schema versions on the row, the three fields in API-23.
+- `apps/backend/app/ai/providers/mock.py`: MOCK cites the place passage of an item's place.
+- `apps/backend/app/ai/providers/gemini.py`: wire schema and parsing follow the template's output schema.
+- `apps/backend/app/core/config.py`, `.env.example`: `PROMPT_TEMPLATE_VERSION` is `v2`.
+- `infrastructure/aws/services/api.staging.json.tmpl`: `PROMPT_TEMPLATE_VERSION=v2` only.
 - Tests: `tests/unit/generation/test_request_builder.py`, `tests/unit/validation/test_output_check.py`, `tests/unit/validation/test_injection_cases.py`, `tests/unit/generation/test_pipeline.py`, `tests/unit/ai/test_schemas.py`, `test_mock_provider.py`, `test_gemini_adapter.py`, `test_registry.py`, `tests/contract/test_openapi_contract.py`, `tests/api/test_generations.py`, `tests/api/test_rag_retrieval.py`, `tests/fixtures/pipeline.py`, `tests/fixtures/prompt_hashes.json`.
 
 ## Commands
@@ -34,7 +34,7 @@
 | `make test-unit ARGS='-k request_builder'` (TC-454) | `31 passed, 764 deselected, 1 warning` |
 | `make test-unit ARGS='-k output_check'` (TC-455) | `30 passed, 765 deselected, 1 warning` |
 | `make test-unit ARGS='-k injection'` (TC-454) | `22 passed, 773 deselected, 1 warning` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | exit 0: unit `795 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `326 passed, 1 warning`; authz `31 passed`; web `Tests  105 passed (105)` |
 
 `make e2e ARGS='journey'` ran on the final commit; its result is in `IMP-316-saved-sources.md`.
@@ -127,7 +127,7 @@ None.
 
 - **PD-IMP-316-1: `source_ids` declares three items but does not validate them.** The card says 0 to 3, and A1 §6.10 says the check keeps at most 3 and never drops an item for a citation. If Pydantic refused a fourth citation, the whole answer would become `schema_violation`. So `maxItems: 3` is in the schema for the model, and `output_check` cuts the list. Proposed: record this in A1 §6.8.
 - **PD-IMP-316-2: files the card leaves out.** `gemini.py` (otherwise v2 would send the io-1 wire schema, and `source_ids` would fail parsing), `registry.py`, `ai_export.py`, `records.py` (the allow-list), `generation/repository.py`, `generation/service.py`, `core/config.py`. Proposed: add them.
-- **PD-IMP-316-3: the application default is also `v2`.** A1 §7.2 says the local and test value becomes `v2` when IMP-316 merges, so `Settings.prompt_template_version` changed with `.env.example`. A developer whose `apps/api/.env` still says `v1` stays on v1 until they change it.
+- **PD-IMP-316-3: the application default is also `v2`.** A1 §7.2 says the local and test value becomes `v2` when IMP-316 merges, so `Settings.prompt_template_version` changed with `.env.example`. A developer whose `apps/backend/.env` still says `v1` stays on v1 until they change it.
 - **PD-IMP-316-4: the row records the schema pair.** `ai_generations.input_schema_version` and `output_schema_version` had only their `gr-1` and `io-1` defaults, which would be wrong under v2, so `create_queued` now takes them from `meta.json`.
 - **PD-IMP-316-5: `unknown_source_ids` counts every removal.** A1 §6.10 counts removals, so duplicates and citations past the third are in the same count as unknown IDs.
 

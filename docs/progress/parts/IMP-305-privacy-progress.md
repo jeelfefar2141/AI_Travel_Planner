@@ -11,14 +11,14 @@
 
 ## Changed files
 
-- `apps/web/components/generation/PrivacyNotice.tsx` (created): heading, body, terms link and one primary button. All the strings are in the `PRIVACY_NOTICE` constants object. Focus moves to the heading when the notice is shown.
-- `apps/web/app/(app)/trips/[tripId]/generate/page.tsx`: the notice replaces the start section until the account has acknowledged it; acknowledging starts the generation.
-- `apps/web/lib/api/queries.ts`: `queryKeys.me`, `useProfile` (API-03) and `useAcknowledgeAiNotice` (API-04, which sets `me` as §7.4 says).
-- `apps/web/lib/api/client.ts`: `OFFLINE_MESSAGE`, shared by the notice, the page and `GenerationProgress.tsx`, which held their own copies.
-- `apps/web/components/generation/GenerationProgress.tsx`: that shared message only. The polling the card asks for (2 s backing off to 5 s, giving up at 160 s with a reload offer) was already built by IMP-213 and is unchanged.
-- `apps/web/tests/unit/generation/PrivacyNotice.test.tsx` (created); `tests/unit/generation/GenerationProgress.test.tsx`: its fake API now answers API-03.
-- `apps/web/e2e/journey.spec.ts`: acknowledges the notice once, in place of the Generate click.
-- `docs/progress/parts/IMP-305-privacy-screens/`: the two screenshots.
+- `apps/frontend-sample/components/generation/PrivacyNotice.tsx` (created): heading, body, terms link and one primary button. All the strings are in the `PRIVACY_NOTICE` constants object. Focus moves to the heading when the notice is shown.
+- `apps/frontend-sample/app/(app)/trips/[tripId]/generate/page.tsx`: the notice replaces the start section until the account has acknowledged it; acknowledging starts the generation.
+- `apps/frontend-sample/lib/api/queries.ts`: `queryKeys.me`, `useProfile` (API-03) and `useAcknowledgeAiNotice` (API-04, which sets `me` as §7.4 says).
+- `apps/frontend-sample/lib/api/client.ts`: `OFFLINE_MESSAGE`, shared by the notice, the page and `GenerationProgress.tsx`, which held their own copies.
+- `apps/frontend-sample/components/generation/GenerationProgress.tsx`: that shared message only. The polling the card asks for (2 s backing off to 5 s, giving up at 160 s with a reload offer) was already built by IMP-213 and is unchanged.
+- `apps/frontend-sample/tests/unit/generation/PrivacyNotice.test.tsx` (created); `tests/unit/generation/GenerationProgress.test.tsx`: its fake API now answers API-03.
+- `apps/frontend-sample/e2e/journey.spec.ts`: acknowledges the notice once, in place of the Generate click.
+- `docs/progress/parts/imp-305-privacy-screens/`: the two screenshots.
 
 ## How the page knows
 
@@ -39,7 +39,7 @@ Operator-approved draft, given in the RUN-047.2 prompt and reviewed per OD-11. I
 
 ## Screenshots
 
-From a temporary edit of the journey, which was not committed: `docs/progress/parts/IMP-305-privacy-screens/notice-360.png` and `notice-1280.png`. The same run checked that the page does not scroll sideways at any of the four widths.
+From a temporary edit of the journey, which was not committed: `docs/progress/parts/imp-305-privacy-screens/notice-360.png` and `notice-1280.png`. The same run checked that the page does not scroll sideways at any of the four widths.
 
 ## Acceptance criteria
 

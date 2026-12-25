@@ -11,13 +11,13 @@
 
 ## Changed files
 
-- `apps/api/app/generation/request_builder.py`:
+- `apps/backend/app/generation/request_builder.py`:
   - `build_generation_request(trip, preferences, must_visit, locked_items, shortlist, settings)` holds the allow-list and reads no row. `shortlist` is a typed list in rank order.
   - `quote_notes` now also redacts phone numbers.
   - `generation_request_hash` gives the SHA-256 of the canonical request.
   - `build` keeps its signature for the pipeline and calls the new function, still with the first 40 places by name. IMP-305 passes the ranked list.
-- `apps/api/app/ai/limits.py` (created): `estimate_tokens` (4 characters per token) and `enforce_input_limit`, which returns the cut request and the number removed.
-- `apps/api/tests/unit/generation/test_request_builder.py` (created), `apps/api/tests/unit/ai/test_registry.py` (`prompt_limits` tests added), `apps/api/tests/api/test_generations.py` (TC-121 added).
+- `apps/backend/app/ai/limits.py` (created): `estimate_tokens` (4 characters per token) and `enforce_input_limit`, which returns the cut request and the number removed.
+- `apps/backend/tests/unit/generation/test_request_builder.py` (created), `apps/backend/tests/unit/ai/test_registry.py` (`prompt_limits` tests added), `apps/backend/tests/api/test_generations.py` (TC-121 added).
 
 ## Sample rendered prompt
 
@@ -40,7 +40,7 @@ Plan the trip described by this GenerationRequest (gr-1). Request:
 | `make lint` | `All checks passed!` (ruff); `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 87 source files` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` (via `make check`, `TEST_DATABASE_URL` = the §4.7 default on `pgvector/pgvector:pg16`) | unit `446 passed, 1 warning`; contract `64 passed, 1 deselected, 1 warning`; api `232 passed, 1 warning`; authz `28 passed`; web `Tests  80 passed (80)` |
 | `make check` | exit 0 |
 

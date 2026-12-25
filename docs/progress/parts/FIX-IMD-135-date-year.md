@@ -11,14 +11,14 @@
 
 ## Where the date was formatted
 
-The retrieval date is formatted in `apps/web/components/itinerary/ItemSources.tsx`, the IMP-317 sources disclosure, through `formatDayDate` from `apps/web/lib/format.ts`. It is not formatted inside `ItineraryItemCard.tsx`, so this part was not skipped and that file was not edited.
+The retrieval date is formatted in `apps/frontend-sample/components/itinerary/ItemSources.tsx`, the IMP-317 sources disclosure, through `formatDayDate` from `apps/frontend-sample/lib/format.ts`. It is not formatted inside `ItineraryItemCard.tsx`, so this part was not skipped and that file was not edited.
 
 ## Changed files
 
-- `apps/web/lib/format.ts`: adds `formatFullDate` ("2026-10-31" becomes "31 Oct 2026", read in UTC). `formatDayDate` ("Sat 14 Nov") is unchanged for day labels.
-- `apps/web/components/itinerary/ItemSources.tsx`: "Retrieved <date>" now uses `formatFullDate`.
-- `apps/web/tests/unit/itinerary/ItemSources.test.tsx`: expects "Retrieved 14 Nov 2026".
-- `apps/web/tests/unit/lib/format.test.ts` (created): the year format and the unchanged day format.
+- `apps/frontend-sample/lib/format.ts`: adds `formatFullDate` ("2026-10-31" becomes "31 Oct 2026", read in UTC). `formatDayDate` ("Sat 14 Nov") is unchanged for day labels.
+- `apps/frontend-sample/components/itinerary/ItemSources.tsx`: "Retrieved <date>" now uses `formatFullDate`.
+- `apps/frontend-sample/tests/unit/itinerary/ItemSources.test.tsx`: expects "Retrieved 14 Nov 2026".
+- `apps/frontend-sample/tests/unit/lib/format.test.ts` (created): the year format and the unchanged day format.
 - `docs/progress/parts/FIX-IMD-135-date-year.md`: this record.
 
 ## Commands

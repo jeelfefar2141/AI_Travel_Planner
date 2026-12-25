@@ -9,13 +9,13 @@
 
 ## Changed files
 
-- `apps/web/components/map/MapPanel.tsx` (created): MapLibre map with the OpenFreeMap style, one numbered marker per item of the selected day in position order (accessible name "Stop N: <place name>"), straight segments between consecutive stops, the selected card's marker marked `aria-current`, attribution control expanded. No WebGL at mount, or any map `error` event (style or tiles), swaps in MapListFallback.
-- `apps/web/components/map/MapListFallback.tsx` (created): the notice "Map unavailable; list view shown" and an ordered list with the same numbers and the times API-24 sent; each entry goes to its item card.
-- `apps/web/lib/map.ts` (created): `OPENFREEMAP_STYLE_URL`.
-- `apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx`: MapPanel loaded with `next/dynamic` and `ssr: false`. From 768 px the map is in the side pane above WarningsPanel (right pane from 1280 px); below 768 px a List or Map toggle (§7.5.7) holds it. The map shows the open day: the day tab, the day index link, or the day of the focused card. A marker or list entry calls the existing `goToItem` (switches back to List on a phone, scrolls to and focuses the card). Focusing or clicking a card highlights its marker. The browser computes nothing: positions, names and times are shown as API-24 returns them; items are only sorted by `position`.
-- `apps/web/tests/unit/map/MapPanel.test.tsx` (created): TC-238, TC-239, TC-240 with MapLibre mocked (§9).
+- `apps/frontend-sample/components/map/MapPanel.tsx` (created): MapLibre map with the OpenFreeMap style, one numbered marker per item of the selected day in position order (accessible name "Stop N: <place name>"), straight segments between consecutive stops, the selected card's marker marked `aria-current`, attribution control expanded. No WebGL at mount, or any map `error` event (style or tiles), swaps in MapListFallback.
+- `apps/frontend-sample/components/map/MapListFallback.tsx` (created): the notice "Map unavailable; list view shown" and an ordered list with the same numbers and the times API-24 sent; each entry goes to its item card.
+- `apps/frontend-sample/lib/map.ts` (created): `OPENFREEMAP_STYLE_URL`.
+- `apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx`: MapPanel loaded with `next/dynamic` and `ssr: false`. From 768 px the map is in the side pane above WarningsPanel (right pane from 1280 px); below 768 px a List or Map toggle (§7.5.7) holds it. The map shows the open day: the day tab, the day index link, or the day of the focused card. A marker or list entry calls the existing `goToItem` (switches back to List on a phone, scrolls to and focuses the card). Focusing or clicking a card highlights its marker. The browser computes nothing: positions, names and times are shown as API-24 returns them; items are only sorted by `position`.
+- `apps/frontend-sample/tests/unit/map/MapPanel.test.tsx` (created): TC-238, TC-239, TC-240 with MapLibre mocked (§9).
 - `docs/decisions/map-tiles.md` (created): provider, style URL, terms as §9 states them, attribution, status **Unverified** (nobody has checked the terms).
-- `apps/web/package.json`, `apps/web/package-lock.json`: `maplibre-gl` `^6.16.0`.
+- `apps/frontend-sample/package.json`, `apps/frontend-sample/package-lock.json`: `maplibre-gl` `^6.16.0`.
 
 ## Dependency reason
 
@@ -23,7 +23,7 @@
 
 ## Commands
 
-Run in `apps/web` of the worktree.
+Run in `apps/frontend-sample` of the worktree.
 
 - `npx vitest run tests/unit/map` → `Tests  4 passed (4)` (`Test Files  1 passed (1)`)
 - `npx vitest run tests/unit/itinerary` (the page test renders the changed page) → `Tests  62 passed (62)` (`Test Files  7 passed (7)`)
@@ -44,7 +44,7 @@ Not run: `make check`, `make e2e ARGS='itinerary-edit'` (the run limits this par
 
 ## Proposed decisions
 
-- PD-IMP-508-1: The card's test list names `apps/web/e2e/itinerary-edit.spec.ts` (TC-240) but its Files list does not include that spec, so this part did not add the tile-abort E2E. Proposal: IMP-599 (or a follow-up run of this card) adds a Playwright check that routes `tiles.openfreemap.org` to an abort and expects "Map unavailable; list view shown" with the item cards still editable.
+- PD-IMP-508-1: The card's test list names `apps/frontend-sample/e2e/itinerary-edit.spec.ts` (TC-240) but its Files list does not include that spec, so this part did not add the tile-abort E2E. Proposal: IMP-599 (or a follow-up run of this card) adds a Playwright check that routes `tiles.openfreemap.org` to an abort and expects "Map unavailable; list view shown" with the item cards still editable.
 - PD-IMP-508-2: Between 768 and 1279 px the side pane stacks above the days, so the map sits above the plan with WarningsPanel; §7.5.7 describes only desktop (two panes) and phone. Proposal: keep this, or show the map only from 1280 px and use the List or Map toggle below that.
 
 ## Open issues
@@ -63,7 +63,7 @@ Not run: `make check`, `make e2e ARGS='itinerary-edit'` (the run limits this par
 
 ### Changed files
 
-- `apps/web/e2e/map.spec.ts` (new, tag `@map`): signs in a confirmed user from the existing `users` fixture, creates a Sampleton trip with the wizard, generates with MOCK and opens the Map tab below 768 px. Every request to `tiles.openfreemap.org` is aborted or answered in the test, so the spec makes no OpenFreeMap request.
+- `apps/frontend-sample/e2e/map.spec.ts` (new, tag `@map`): signs in a confirmed user from the existing `users` fixture, creates a Sampleton trip with the wizard, generates with MOCK and opens the Map tab below 768 px. Every request to `tiles.openfreemap.org` is aborted or answered in the test, so the spec makes no OpenFreeMap request.
   - (a) aborts the style and tiles and expects the status "Map unavailable; list view shown" and the "Stops" list with one entry per first-day item, named "Stop N: <place>" in position order (the numbers the itinerary items and markers use).
   - (b) fulfils the style URL with an inline MapLibre style (version 8, a background layer and an empty inline GeoJSON source carrying the OpenFreeMap style's attribution string) and expects the attribution control to be visible with "OpenFreeMap" and "OpenStreetMap" and no fallback notice. If the browser has no WebGL (checked in the page), it expects the list fallback instead and records a `webgl: false` annotation.
 - `docs/progress/parts/IMP-508-whole-task.md` (this section)
@@ -72,9 +72,9 @@ No fixture, component, contract or migration changed.
 
 ### Commands
 
-- `npx eslint e2e/map.spec.ts` (apps/web): no output, exit 0
-- `npx prettier --check e2e/map.spec.ts` (apps/web): `All matched files use Prettier code style!`
-- `npm run typecheck` (apps/web, `next typegen && tsc --noEmit`, covers `e2e/`): `✓ Types generated successfully`, tsc exit 0
+- `npx eslint e2e/map.spec.ts` (apps/frontend-sample): no output, exit 0
+- `npx prettier --check e2e/map.spec.ts` (apps/frontend-sample): `All matched files use Prettier code style!`
+- `npm run typecheck` (apps/frontend-sample, `next typegen && tsc --noEmit`, covers `e2e/`): `✓ Types generated successfully`, tsc exit 0
 - `make e2e ARGS='--grep @map'`: not run (no local stack here); deferred to the integration or CI run, the lead fills in the run id
 
 ### Acceptance
@@ -94,8 +94,8 @@ No fixture, component, contract or migration changed.
 
 - Owner: Manasvi. Base commit: 640fc89.
 - PD-RUN-070-1 resolved: `MapPanel` now passes `attributionControl: { compact: false, customAttribution: <link "© OpenStreetMap contributors" to https://www.openstreetmap.org/copyright> }`, so the credit no longer depends on the remote style; the style's own attributions are kept. Unit test asserts the option. `e2e/map.spec.ts` (b) now fulfils the style URL with a minimal source-less local style and asserts the OpenStreetMap link and href coming from MapPanel (no external network; the no-WebGL branch still asserts the list fallback). Tile terms in `docs/decisions/map-tiles.md` stay **Unverified** (not checked by a person).
-- Axe finding (E2E run 43586860101, itinerary page): `label-content-name-mismatch` (serious), 3 nodes `li:nth-child(N) > button` in `apps/web/components/map/MapListFallback.tsx`. Fixed by dropping the `aria-label`; a visually hidden "Stop " prefix plus the visible number, place and times now form the name ("Stop N <place> <times>"), so the visible text is contained in the accessible name. `map.spec.ts` (a) and the unit test now match `^Stop N <place>` by regex (same ordered numbers). Map markers keep their `Stop N: <place>` aria-label (their visible text is only the number, which that label contains).
-- Commands (apps/web):
+- Axe finding (E2E run 43586860101, itinerary page): `label-content-name-mismatch` (serious), 3 nodes `li:nth-child(N) > button` in `apps/frontend-sample/components/map/MapListFallback.tsx`. Fixed by dropping the `aria-label`; a visually hidden "Stop " prefix plus the visible number, place and times now form the name ("Stop N <place> <times>"), so the visible text is contained in the accessible name. `map.spec.ts` (a) and the unit test now match `^Stop N <place>` by regex (same ordered numbers). Map markers keep their `Stop N: <place>` aria-label (their visible text is only the number, which that label contains).
+- Commands (apps/frontend-sample):
   - `npx vitest run tests/unit/map`: `Test Files  1 passed (1)` / `Tests  4 passed (4)`
   - `npx eslint e2e/map.spec.ts tests/unit/map components/map`: no output, exit 0
   - `npx prettier --check e2e/map.spec.ts tests/unit/map components/map`: `All matched files use Prettier code style!`
@@ -112,20 +112,20 @@ No fixture, component, contract or migration changed.
   - Turbopack's production bundle rewrites `import.meta.url` of that module to `file:///ROOT/node_modules/maplibre-gl/dist/maplibre-gl.mjs` (`{ get url() { return e.F("node_modules/maplibre-gl/dist/maplibre-gl.mjs") } }`; the runtime's `F` returns `file:///ROOT/...`). So `el()` returned `""` and the worker was created with `new Worker("", { type: "module" })`, which fires the `error` event; MapLibre reports "Worker failed to load" and `MapPanel` fails over to the list.
   - The worker file itself was already emitted by the build (`.next/static/media/maplibre-gl-worker.<hash>.mjs`); only its URL was never handed to MapLibre.
 - Fix (smallest, bundler-native; no new dependency, no file under `public/`, `next.config.ts` unchanged):
-  - `apps/web/lib/map.ts`: `MAPLIBRE_WORKER_URL = new URL("../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href`. Turbopack treats the `new URL(literal, import.meta.url)` form as a static asset and resolves it to the served path `/_next/static/media/maplibre-gl-worker.<hash>.mjs` (same origin, so MapLibre starts it as a module worker directly). The worker comes from the installed package, so it always has the version of the library.
-  - `apps/web/components/map/MapPanel.tsx`: `setWorkerUrl(MAPLIBRE_WORKER_URL)` runs inside the existing `try`, just before `new MapLibreMap(...)`. `MapPanel` is still loaded with `next/dynamic` and `ssr: false`; the `error` handler, the WebGL check and `MapListFallback` are unchanged (IMP-508 step 4: a real style, tile or WebGL failure still swaps in the list).
-  - `apps/web/tests/unit/map/MapPanel.test.tsx`: the mock gains `setWorkerUrl`; a new test checks that `MAPLIBRE_WORKER_URL` names `maplibre-gl-worker.mjs`, that `setWorkerUrl` is called once with it, and that it was already set when the map was constructed. With the call removed the test fails (checked by hand).
-- Proof without the full stack (apps/web, public env `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1`):
+  - `apps/frontend-sample/lib/map.ts`: `MAPLIBRE_WORKER_URL = new URL("../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href`. Turbopack treats the `new URL(literal, import.meta.url)` form as a static asset and resolves it to the served path `/_next/static/media/maplibre-gl-worker.<hash>.mjs` (same origin, so MapLibre starts it as a module worker directly). The worker comes from the installed package, so it always has the version of the library.
+  - `apps/frontend-sample/components/map/MapPanel.tsx`: `setWorkerUrl(MAPLIBRE_WORKER_URL)` runs inside the existing `try`, just before `new MapLibreMap(...)`. `MapPanel` is still loaded with `next/dynamic` and `ssr: false`; the `error` handler, the WebGL check and `MapListFallback` are unchanged (IMP-508 step 4: a real style, tile or WebGL failure still swaps in the list).
+  - `apps/frontend-sample/tests/unit/map/MapPanel.test.tsx`: the mock gains `setWorkerUrl`; a new test checks that `MAPLIBRE_WORKER_URL` names `maplibre-gl-worker.mjs`, that `setWorkerUrl` is called once with it, and that it was already set when the map was constructed. With the call removed the test fails (checked by hand).
+- Proof without the full stack (apps/frontend-sample, public env `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1`):
   - Before the fix, `npm run build` produced chunk `1t2a1enzsyvzz.js` (the chunk of the CI failure) with `let t=Z.url;if(!/^https?:/.test(t))return"";`, `Z.url` being the `file:///ROOT/...` getter, and no `setWorkerUrl` call.
   - After the fix, `npm run build`: `✓ Compiled successfully in 5.3s`. The map chunk contains `vQ=new e.U(e.r(61665)).href` (module 61665 is `e.q("/_next/static/media/maplibre-gl-worker.247mnn5i12bew.mjs")`) and, in the effect, `tL.WORKER_URL=vQ,e=new vV({container:a.current,style:"https://tiles.openfreemap.org/styles/liberty",...` (the worker URL set before the map is created). `.next/static/media/maplibre-gl-worker.247mnn5i12bew.mjs` is 519372 bytes.
   - Standalone server (`node .next/standalone/server.js`, PORT 3999, with `.next/static` and `public` copied as the E2E workflow does; stopped afterwards): `curl -sI http://127.0.0.1:3999/_next/static/media/maplibre-gl-worker.247mnn5i12bew.mjs` → `HTTP/1.1 200 OK`, `Content-Type: application/javascript; charset=UTF-8`, `Content-Length: 519372`; the body is byte-identical to `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` (`cmp` silent).
   - Headless Chromium against that server (one-off script outside the repository, browser closed afterwards): `new Worker("", { type: "module" })` (what MapLibre did before) → `error event`; `new Worker("/_next/static/media/maplibre-gl-worker.247mnn5i12bew.mjs", { type: "module" })` → `no error event after 2s`, and the browser requested exactly that file.
-- Commands (apps/web):
+- Commands (apps/frontend-sample):
   - `npx vitest run tests/unit/map`: `Test Files  1 passed (1)` / `Tests  5 passed (5)`
   - `npx eslint components/map lib/map.ts tests/unit/map`: no output, exit 0
   - `npx prettier --check components/map lib/map.ts tests/unit/map`: `All matched files use Prettier code style!`
   - `npm run typecheck`: `✓ Types generated successfully`, tsc exit 0
   - `npm run build` (public env as above): `✓ Compiled successfully in 5.3s`
 - Acceptance: worker URL configured before the map is created (unit): verified. Built output references a served worker and the file is served with a JavaScript type and loads as a module worker in Chromium: verified (commands above). `e2e/map.spec.ts` (b) in the E2E workflow against the fixed build: **not verified** here (no local stack); the lead's CI run decides, run id to be filled in.
-- Blockers: none. Open risk: the path `../node_modules/maplibre-gl/dist/...` assumes `maplibre-gl` is installed in `apps/web/node_modules` (true for `npm ci` in CI and in the Dockerfile); a hoisted workspace install would need the path changed.
+- Blockers: none. Open risk: the path `../node_modules/maplibre-gl/dist/...` assumes `maplibre-gl` is installed in `apps/frontend-sample/node_modules` (true for `npm ci` in CI and in the Dockerfile); a hoisted workspace install would need the path changed.
 - Proposed decisions: none.

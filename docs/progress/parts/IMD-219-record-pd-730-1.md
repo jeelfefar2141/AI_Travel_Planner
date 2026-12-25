@@ -12,8 +12,8 @@
 
 Both tests are named in `docs/progress/parts/IMP-730-whole-task.md` (PD-730-1) and in `docs/test-reports/any-city-switch.md`, "The two switch-ON authz failures":
 
-1. `tests/authz/test_ownership.py::test_tc_065_an_unlisted_route_fails_the_check`
-2. `tests/authz/test_route_inventory.py::test_inventory_docs_companions_are_only_fastapi_doc_pages`
+1. `tests/authorization/test_ownership.py::test_tc_065_an_unlisted_route_fails_the_check`
+2. `tests/authorization/test_route_inventory.py::test_inventory_docs_companions_are_only_fastapi_doc_pages`
 
 ## Decision number
 
