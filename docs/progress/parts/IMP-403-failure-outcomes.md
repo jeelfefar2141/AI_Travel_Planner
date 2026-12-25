@@ -15,7 +15,7 @@ IMP-401 and IMP-402 (RUN-057) already sent transient errors and an open transien
 
 ## Changed files
 
-- `apps/api/app/generation/outcomes.py` (created, pure): `Outcome(kind, reason)`, `resolve(error)`, `resolve_open_breaker(open_reason)` and the constants `INVALID_OUTPUT`, `UNRESOLVED` (for IMP-502's "unusable after repair") and `INTERNAL`. The outcome table:
+- `apps/backend/app/generation/outcomes.py` (created, pure): `Outcome(kind, reason)`, `resolve(error)`, `resolve_open_breaker(open_reason)` and the constants `INVALID_OUTPUT`, `UNRESOLVED` (for IMP-502's "unusable after repair") and `INTERNAL`. The outcome table:
   - transient errors after retries, or a breaker opened by them → fallback with that cause;
   - ProviderInvalidOutput or a step-8 refusal → fallback `invalid_output`;
   - QuotaExhausted, or a breaker opened by quota → failed `provider_quota_exhausted`;
@@ -23,9 +23,9 @@ IMP-401 and IMP-402 (RUN-057) already sent transient errors and an open transien
   - an unclassified ProviderError or any other exception → failed `internal`.
 
   `MESSAGES` (moved from `service.FAILURE_TEXT`) maps each failure_reason to the §6.4 `failure_message` and `next_action` (the user message key of step 4). The text is fixed and never comes from the error (NFR-024).
-- `apps/api/app/generation/pipeline.py`: the open-breaker branch and the `ProviderError` branch call `end_with(job, request, outcome, metadata)`, which either runs the rule-based plan (`run_fallback`, cause in `validation_summary.provider_failure`, failure_reason null) or fails the row and writes nothing to the itinerary tables. `end_invalid_output` takes its cause from `outcomes.INVALID_OUTPUT`. The module docstring records the reserve and the failure path.
-- `apps/api/app/generation/service.py`: API-23 reads `outcomes.MESSAGES`.
-- `apps/api/tests/api/test_generation_failures.py` (created): 30 cases, listed below.
+- `apps/backend/app/generation/pipeline.py`: the open-breaker branch and the `ProviderError` branch call `end_with(job, request, outcome, metadata)`, which either runs the rule-based plan (`run_fallback`, cause in `validation_summary.provider_failure`, failure_reason null) or fails the row and writes nothing to the itinerary tables. `end_invalid_output` takes its cause from `outcomes.INVALID_OUTPUT`. The module docstring records the reserve and the failure path.
+- `apps/backend/app/generation/service.py`: API-23 reads `outcomes.MESSAGES`.
+- `apps/backend/tests/api/test_generation_failures.py` (created): 30 cases, listed below.
 
 Step 2, the 15 s reserve: the fallback runs inside the job's 120 s `asyncio.timeout` (jobs.py), after the provider's 70 s allowance, so it gets the 15 s reserve of §8.2 plus any unused time. No second timer was added. If the fallback raises (a planner bug, say), the exception reaches the job runner, which ends the row `failed` / `internal`. A rule-based plan that cannot be built (NoPlanError) or is unusable ends `failed` / `unresolved_validation`, as §6.4 says. Both paths are tested.
 
@@ -45,7 +45,7 @@ PostgreSQL: a throwaway PostgreSQL 16.2 with pgvector on 127.0.0.1:55432 (scratc
 | `make lint` | exit 0 |
 | `make typecheck` | `Success: no issues found in 116 source files` (web `tsc` clean) |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
 ## Acceptance criteria
 

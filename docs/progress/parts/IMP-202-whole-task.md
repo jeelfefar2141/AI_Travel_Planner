@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/app/generation/records.py` (created, pure; steps 2, 3 and 5):
+- `apps/backend/app/generation/records.py` (created, pure; steps 2, 3 and 5):
   - **Vocabularies:** `GenerationStatus`, `CompletedOutcome`, `GenerationScope` and `FailureReason` are Literals copied from the migration 0004 CHECK lists. A test reads the migration file to confirm every value. `FailureReason` is the provider reasons of `app.ai.errors.ProviderFailureReason` (IMD-91) plus `unresolved_validation`.
   - **Transitions:** `ACTIVE_STATUSES` and `TRANSITIONS` (the table below). `check_transition` raises `IllegalTransitionError` for a change outside the table.
   - **Scope (IMD-17):** `check_scope` requires `scope_day_number` 1 to 14 exactly for scope `day`.
@@ -20,7 +20,7 @@
   - **Settings:** `clean_generation_settings` refuses any key containing `prompt` or `text` (case-insensitive) and refuses non-scalar values or strings over 64 characters. It keeps the §8.4 parameter names (`api_style`, `temperature`, `max_output_tokens`, `thinking_level`, `structured_output`, `timeout_s`) and drops other unknown keys.
   - **Usage:** `usage_columns` maps `UsageMetadata` to `input_tokens`, `output_tokens` and `thinking_tokens` exactly. An absent count stays null, `total_tokens` is not stored, and nothing is estimated.
   - **Errors:** `IllegalTransitionError` and `InvalidGenerationRecordError` (a `ValueError`).
-- `apps/api/app/generation/repository.py` (created; steps 1, 2 and 4). Every function takes the caller's `AsyncSession`, which the service or job opens with `app.db.session.transaction()`; no engine is opened here.
+- `apps/backend/app/generation/repository.py` (created; steps 1, 2 and 4). Every function takes the caller's `AsyncSession`, which the service or job opens with `app.db.session.transaction()`; no engine is opened here.
   - `create_queued(...) -> UUID` inserts a `queued` row after checking scope, hash and settings.
   - `mark_running`, `mark_validating` and `mark_repairing` each lock the row (`SELECT … FOR UPDATE`, populate existing) and check the transition before changing anything.
   - `complete(...)` sets status `completed`, the outcome, `failure_reason` NULL (IMD-22), `completed_at = now()`, the usage columns, `latency_ms`, the repair counts, `validation_summary`, `adapter_version` and `model_version`. A fallback cause goes in `validation_summary["provider_failure"]`.
@@ -28,7 +28,7 @@
   - `cost_estimate_usd` and `cost_basis` are never written, so they stay NULL.
   - `find_active_for_trip` returns the newest row in queued, running, validating or repairing.
   - `get_for_user` is owner-scoped: a missing or foreign generation raises `NotFound` (404).
-- `apps/api/tests/api/test_generation_records.py` (created, 41 tests; step 6), against the migrated test database. They cover:
+- `apps/backend/tests/api/test_generation_records.py` (created, 41 tests; step 6), against the migrated test database. They cover:
   - full success, fallback and failure records;
   - failing from every active status;
   - null and partly reported usage, and the exact usage mapping;

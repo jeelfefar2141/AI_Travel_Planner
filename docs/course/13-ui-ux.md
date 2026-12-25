@@ -4,12 +4,12 @@
 | --- | --- |
 | Course document | 13 of the IT314 set ([index](README.md)), IMD-221 |
 | Owner | Manasvi Rathore |
-| Final refresh | RUN-138, 2 December 2026, `main` at `7b3658d`. The deployed frontend is now `apps/demo-web`, named **TripBook** (IMD-225). §6 is rewritten for it: screens, flows, design tokens, wireframe-level layout and screenshots. §1 to §5 describe `apps/web`, which stays as the tested reference and the rollback target |
-| Built from | `apps/web/app/`, `apps/web/components/`, `apps/web/app/globals.css`, [docs/guides/ui-design.md](../guides/ui-design.md) (IMD-118), [docs/guides/keyboard-map.md](../guides/keyboard-map.md), the IMP-513 and IMP-703 records, at `77e52ba` |
+| Final refresh | RUN-138, 2 December 2026, `main` at `7b3658d`. The deployed frontend is now `apps/frontend`, named **TripBook** (IMD-225). §6 is rewritten for it: screens, flows, design tokens, wireframe-level layout and screenshots. §1 to §5 describe `apps/frontend-sample`, which stays as the tested reference and the rollback target |
+| Built from | `apps/frontend-sample/app/`, `apps/frontend-sample/components/`, `apps/frontend-sample/app/globals.css`, [docs/guides/ui-design.md](../guides/ui-design.md) (IMD-118), [docs/guides/keyboard-map.md](../guides/keyboard-map.md), the IMP-513 and IMP-703 records, at `77e52ba` |
 
 ## 1. Screen inventory
 
-Every route in `apps/web/app/`. Routes under `(app)` are wrapped by `app/(app)/layout.tsx`: `AuthGuard` → `AppShell` → page. The root `app/layout.tsx` wraps everything in `Providers` (`QueryClientProvider`, `Toaster`).
+Every route in `apps/frontend-sample/app/`. Routes under `(app)` are wrapped by `app/(app)/layout.tsx`: `AuthGuard` → `AppShell` → page. The root `app/layout.tsx` wraps everything in `Providers` (`QueryClientProvider`, `Toaster`).
 
 | Route | File | Purpose (from the file's own comment) | Component tree (main components) |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ The binding guide is [docs/guides/ui-design.md](../guides/ui-design.md) (IMD-118
 
 ### 3.1 Tailwind tokens
 
-`apps/web/app/globals.css` imports Tailwind (`@import "tailwindcss"`), `tw-animate-css` and `shadcn/tailwind.css`. It defines the colour tokens on `:root` as oklch values, each commented with the guide's hex value. `@theme inline` maps them to Tailwind colour names. Components use only the token names (`bg-primary`, `text-muted-foreground`, `bg-success-soft`, `min-h-touch`), never raw colours, and a token change needs a guide update in the same pull request.
+`apps/frontend-sample/app/globals.css` imports Tailwind (`@import "tailwindcss"`), `tw-animate-css` and `shadcn/tailwind.css`. It defines the colour tokens on `:root` as oklch values, each commented with the guide's hex value. `@theme inline` maps them to Tailwind colour names. Components use only the token names (`bg-primary`, `text-muted-foreground`, `bg-success-soft`, `min-h-touch`), never raw colours, and a token change needs a guide update in the same pull request.
 
 | Token group | Tokens (hex from the comments) |
 | --- | --- |
@@ -108,7 +108,7 @@ The binding guide is [docs/guides/ui-design.md](../guides/ui-design.md) (IMD-118
 | --- | --- | --- |
 | IMP-513 Keyboard and assistive-technology support | [IMP-513-whole-task.md](../progress/parts/IMP-513-whole-task.md) with its RUN-070b, RUN-071, RUN-071 contrast, RUN-071b and RUN-071c sections: warning severity headings, axe logging, the dashboard "Open latest" contrast, Button colour-only animation, and focus returning to the moved item's controls | merged; open item TC-382 screen-reader pass (with IMP-703) |
 | IMP-703 Accessibility check on real devices and fixes | [IMP-703-prepare.md](../progress/parts/IMP-703-prepare.md): local RUN-083b runs of `make e2e ARGS='journey'` (4 passed) and `make e2e ARGS='keyboard'` (4 passed), with every `axe scan` line `[]` and no serious or critical violation. The report template is [accessibility-sprint7.md](../test-reports/accessibility-sprint7.md) | PARTIAL: device and screen-reader sessions (TC-382) not run; the report's sections 2 to 5 are empty |
-| E2E checks | `apps/web/e2e/axe.ts`, `keyboard.spec.ts` (TC-374), `journey.spec.ts` (TC-383), `smoke.spec.ts` ("/dashboard fits the viewport" at 360 and 768 px, IMD-207) | run in CI by the E2E workflow |
+| E2E checks | `apps/frontend-sample/e2e/axe.ts`, `keyboard.spec.ts` (TC-374), `journey.spec.ts` (TC-383), `smoke.spec.ts` ("/dashboard fits the viewport" at 360 and 768 px, IMD-207) | run in CI by the E2E workflow |
 
 ## 5. Screenshots
 
@@ -118,18 +118,18 @@ Screenshots already in the repository:
 | --- | --- |
 | App shell (IMP-104) | [1280 px](../progress/parts/IMP-104-whole-task-1280.png), [360 px](../progress/parts/IMP-104-whole-task-360.png) |
 | Sign-up errors (IMP-109) | [360 px](../progress/parts/IMP-109-whole-task-signup-errors-360.png) |
-| Trip wizard steps (IMP-212) | `docs/progress/parts/IMP-212-screens/`: [1-details-360](../progress/parts/IMP-212-screens/1-details-360.png), [1-details-1280](../progress/parts/IMP-212-screens/1-details-1280.png), [2-preferences-360](../progress/parts/IMP-212-screens/2-preferences-360.png), [2-preferences-1280](../progress/parts/IMP-212-screens/2-preferences-1280.png), [3-places-360](../progress/parts/IMP-212-screens/3-places-360.png), [3-places-1280](../progress/parts/IMP-212-screens/3-places-1280.png), [4-review-360](../progress/parts/IMP-212-screens/4-review-360.png), [4-review-1280](../progress/parts/IMP-212-screens/4-review-1280.png) |
-| Generate page and read-only itinerary (IMP-213) | `docs/progress/parts/IMP-213-screens/`: [1-generate-idle-360](../progress/parts/IMP-213-screens/1-generate-idle-360.png), [1-generate-idle-1280](../progress/parts/IMP-213-screens/1-generate-idle-1280.png), [2-generate-running-360](../progress/parts/IMP-213-screens/2-generate-running-360.png), [2-generate-running-1280](../progress/parts/IMP-213-screens/2-generate-running-1280.png), [3-generate-completed-360](../progress/parts/IMP-213-screens/3-generate-completed-360.png), [3-generate-completed-1280](../progress/parts/IMP-213-screens/3-generate-completed-1280.png), [4-itinerary-360](../progress/parts/IMP-213-screens/4-itinerary-360.png), [4-itinerary-1280](../progress/parts/IMP-213-screens/4-itinerary-1280.png) |
-| Privacy notice (IMP-305) | [1280 px](../progress/parts/IMP-305-privacy-screens/notice-1280.png), [360 px](../progress/parts/IMP-305-privacy-screens/notice-360.png) |
-| Day-wise itinerary (IMP-309) | [1280 px](../progress/parts/IMP-309-day-view-screens/itinerary-1280.png), [375 px](../progress/parts/IMP-309-day-view-screens/itinerary-375.png) |
-| Item sources (IMP-317) | [1280 px](../progress/parts/IMP-317-screens/item-sources-1280.png), [375 px](../progress/parts/IMP-317-screens/item-sources-375.png) |
+| Trip wizard steps (IMP-212) | `docs/progress/parts/imp-212-screens/`: [1-details-360](../progress/parts/imp-212-screens/1-details-360.png), [1-details-1280](../progress/parts/imp-212-screens/1-details-1280.png), [2-preferences-360](../progress/parts/imp-212-screens/2-preferences-360.png), [2-preferences-1280](../progress/parts/imp-212-screens/2-preferences-1280.png), [3-places-360](../progress/parts/imp-212-screens/3-places-360.png), [3-places-1280](../progress/parts/imp-212-screens/3-places-1280.png), [4-review-360](../progress/parts/imp-212-screens/4-review-360.png), [4-review-1280](../progress/parts/imp-212-screens/4-review-1280.png) |
+| Generate page and read-only itinerary (IMP-213) | `docs/progress/parts/imp-213-screens/`: [1-generate-idle-360](../progress/parts/imp-213-screens/1-generate-idle-360.png), [1-generate-idle-1280](../progress/parts/imp-213-screens/1-generate-idle-1280.png), [2-generate-running-360](../progress/parts/imp-213-screens/2-generate-running-360.png), [2-generate-running-1280](../progress/parts/imp-213-screens/2-generate-running-1280.png), [3-generate-completed-360](../progress/parts/imp-213-screens/3-generate-completed-360.png), [3-generate-completed-1280](../progress/parts/imp-213-screens/3-generate-completed-1280.png), [4-itinerary-360](../progress/parts/imp-213-screens/4-itinerary-360.png), [4-itinerary-1280](../progress/parts/imp-213-screens/4-itinerary-1280.png) |
+| Privacy notice (IMP-305) | [1280 px](../progress/parts/imp-305-privacy-screens/notice-1280.png), [360 px](../progress/parts/imp-305-privacy-screens/notice-360.png) |
+| Day-wise itinerary (IMP-309) | [1280 px](../progress/parts/imp-309-day-view-screens/itinerary-1280.png), [375 px](../progress/parts/imp-309-day-view-screens/itinerary-375.png) |
+| Item sources (IMP-317) | [1280 px](../progress/parts/imp-317-screens/item-sources-1280.png), [375 px](../progress/parts/imp-317-screens/item-sources-375.png) |
 | Local Gemini itinerary with "Sources (1)" (SG-3) | [sg3-local-gemini-itinerary.png](../progress/gates/sg3-local-gemini-itinerary.png) |
 
 No screenshot is in the repository for: dashboard, profile, explore, costs, summary, versions, warnings panel, item editor, move controls, alternatives dialog, map, city search and import progress. These are **to be added at demo**.
 
-## 6. TripBook: the final frontend `apps/demo-web` (IMD-225)
+## 6. TripBook: the final frontend `apps/frontend` (IMD-225)
 
-`apps/demo-web` is the team's design, deployed instead of `apps/web` when `<ENV>_WEB_APP_DIR=apps/demo-web` (IMD-225, [03 §9](03-system-design.md#9-web-tier-the-final-frontend-appsdemo-web-imd-225)). It is Next.js 16 with React 19, Tailwind CSS 4, `motion` and MapLibre GL. The browser calls only same-origin `/api/v1/...`, which `next.config.ts` rewrites to `API_ORIGIN`. Everything after sign-in comes from the API; the browser never computes prices, totals, times or travel gaps. Set-up is in [apps/demo-web/README.md](../../apps/demo-web/README.md).
+`apps/frontend` is the team's design, deployed instead of `apps/frontend-sample` when `<ENV>_WEB_APP_DIR=apps/frontend` (IMD-225, [03 §9](03-system-design.md#9-web-tier-the-final-frontend-appsdemo-web-imd-225)). It is Next.js 16 with React 19, Tailwind CSS 4, `motion` and MapLibre GL. The browser calls only same-origin `/api/v1/...`, which `next.config.ts` rewrites to `API_ORIGIN`. Everything after sign-in comes from the API; the browser never computes prices, totals, times or travel gaps. Set-up is in [apps/frontend/README.md](../../apps/frontend/README.md).
 
 ### 6.1 Screens
 
@@ -225,7 +225,7 @@ Shared classes in the same file: `.card`, `.card-hover`, `.btn-primary`, `.btn-s
 
 ### 6.7 Screenshots of TripBook
 
-Screenshots in the repository, from the RUN-129 production build of `apps/demo-web` (1 December 2026) and the RUN-132 re-check:
+Screenshots in the repository, from the RUN-129 production build of `apps/frontend` (1 December 2026) and the RUN-132 re-check:
 
 | Screen | File |
 | --- | --- |

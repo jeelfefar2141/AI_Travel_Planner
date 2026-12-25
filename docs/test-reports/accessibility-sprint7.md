@@ -114,7 +114,7 @@ Set-up as in 6.1, on macOS: the Supabase CLI local stack, `make db-migrate` (000
 | --- | --- |
 | `make test-web` | `Test Files  43 passed (43)`; `Tests  288 passed (288)` |
 
-The suite includes the axe-core assertions of `apps/web/tests/axe.ts` (`axeViolations`, colour contrast off because jsdom has no layout), used by `tests/unit/itinerary/ItemSources.test.tsx`, `tests/unit/profile/ProfileForm.test.tsx`, `tests/unit/trips/TripWizard.test.tsx` and `tests/unit/trips/dashboard.test.tsx`.
+The suite includes the axe-core assertions of `apps/frontend-sample/tests/axe.ts` (`axeViolations`, colour contrast off because jsdom has no layout), used by `tests/unit/itinerary/ItemSources.test.tsx`, `tests/unit/profile/ProfileForm.test.tsx`, `tests/unit/trips/TripWizard.test.tsx` and `tests/unit/trips/dashboard.test.tsx`.
 
 ### 6.3 Fixes from automated checks
 

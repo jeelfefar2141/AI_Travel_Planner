@@ -8,18 +8,18 @@
 
 ## Changes
 
-- Adapter: `apps/api/app/ai/providers/groq.py`; `httpx` only, no dependency added. Same versioned prompt and original io-1/io-2 parser; strict schema conversion stays in the adapter. Model choice `openai/gpt-oss-20b`, with official sources dated 2026-11-28 in `docs/decisions/accounts.md`.
-- Configuration: `apps/api/app/core/config.py`, `apps/api/app/schemas/ai.py`, `apps/api/app/ai/providers/base.py`, `apps/api/app/ai/factory.py`, `.env.example`, `apps/api/.importlinter`; both Groq settings default empty. Direct GROQ selection and the evaluation provider list (`apps/api/app/evaluation/run.py`) recognize the new provider. Gemini embeddings are delegated unchanged. The factory cache also distinguishes Gemini fallback-model settings.
-- Chain: `apps/api/app/generation/pipeline.py`, `repository.py`; Gemini primary/retries → Gemini fallback → optional Groq → labelled rule-based plan. Outage, rate-limit, quota and timeout are the switch triggers. Both vendors share the 70 s generation budget; one existing repair call, with no vendor switch during repair. Groq failures, including auth/quota, use the labelled rule-based plan. With Groq off existing Gemini outcomes remain unchanged, including failed quota/configuration outcomes.
+- Adapter: `apps/backend/app/ai/providers/groq.py`; `httpx` only, no dependency added. Same versioned prompt and original io-1/io-2 parser; strict schema conversion stays in the adapter. Model choice `openai/gpt-oss-20b`, with official sources dated 2026-11-28 in `docs/decisions/accounts.md`.
+- Configuration: `apps/backend/app/core/config.py`, `apps/backend/app/schemas/ai.py`, `apps/backend/app/ai/providers/base.py`, `apps/backend/app/ai/factory.py`, `.env.example`, `apps/backend/.importlinter`; both Groq settings default empty. Direct GROQ selection and the evaluation provider list (`apps/backend/app/evaluation/run.py`) recognize the new provider. Gemini embeddings are delegated unchanged. The factory cache also distinguishes Gemini fallback-model settings.
+- Chain: `apps/backend/app/generation/pipeline.py`, `repository.py`; Gemini primary/retries → Gemini fallback → optional Groq → labelled rule-based plan. Outage, rate-limit, quota and timeout are the switch triggers. Both vendors share the 70 s generation budget; one existing repair call, with no vendor switch during repair. Groq failures, including auth/quota, use the labelled rule-based plan. With Groq off existing Gemini outcomes remain unchanged, including failed quota/configuration outcomes.
 - Persistence: the same generation row records the actual attempted provider, actual returned model and safe settings. Gemini's breaker keeps its failure after Groq succeeds. A paused Groq breaker makes no request and keeps Gemini's identity. `tests/fixtures/pipeline.py` records these observations.
-- Migration required: 0004's provider CHECK excludes GROQ. New upgrade SQL `apps/api/migrations/sql/0009_groq_provider.sql`, downgrade SQL `sql/down/0009_groq_provider.down.sql`, Alembic revision `versions/0009_groq_provider.py`; no old migration edited. ORM CHECK and readiness head updated in `app/db/models/generation.py`, `app/core/health.py`. Downgrade refuses while GROQ rows exist, preserving history.
+- Migration required: 0004's provider CHECK excludes GROQ. New upgrade SQL `apps/backend/migrations/sql/0009_groq_provider.sql`, downgrade SQL `sql/down/0009_groq_provider.down.sql`, Alembic revision `versions/0009_groq_provider.py`; no old migration edited. ORM CHECK and readiness head updated in `app/db/models/generation.py`, `app/core/health.py`. Downgrade refuses while GROQ rows exist, preserving history.
 - Tests: `tests/unit/ai/test_groq_adapter.py`, `tests/unit/generation/test_provider_chain.py`, `tests/fixtures/groq.py`, `tests/unit/ai/test_factory.py`, `tests/api/test_generation_records.py`, `tests/api/test_schema_drift.py`, `tests/conftest.py`. The socket guard blocks Groq and local Groq credentials cannot enable calls during offline tests.
-- Contracts: health provider/name enums add GROQ. `make openapi` regenerated `contracts/openapi.v1.json`, `contracts/openapi.any-city.v1.json` and both `apps/web/lib/api/*schema.d.ts` files. AI schemas and published prompts are unchanged.
+- Contracts: health provider/name enums add GROQ. `make openapi` regenerated `contracts/openapi.v1.json`, `contracts/openapi.any-city.v1.json` and both `apps/frontend-sample/lib/api/*schema.d.ts` files. AI schemas and published prompts are unchanged.
 - Documentation: `docs/spec/DECISION_REGISTER.md` IMD-223, specification env table/§8, `docs/secrets.md`, `docs/decisions/accounts.md`.
 
 ## Verification
 
-All pytest commands below ran from `apps/api`; database commands used a dedicated local container
+All pytest commands below ran from `apps/backend`; database commands used a dedicated local container
 on port 55408, with `TEST_DATABASE_URL` explicitly set. RUN-107 and its database were untouched.
 
 | Command | Result line |
@@ -31,7 +31,7 @@ on port 55408, with `TEST_DATABASE_URL` explicitly set. RUN-107 and its database
 | `make lint` | `All checks passed!`; `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 140 source files`; `✓ Types generated successfully` (exit 0) |
 | `make imports` | `Contracts: 8 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date` |
 | Final API `ruff check .`, `ruff format --check .`, `mypy app` | `All checks passed!`; `282 files already formatted`; `Success: no issues found in 140 source files` |
 
 The warning is the existing FastAPI/Starlette httpx TestClient deprecation.
@@ -59,18 +59,18 @@ Blockers: none. Proposed decisions: none; IMD-223 was explicitly authorized by R
 
 - Owner: Nidhi Chauhan · Points: 0 · Base commit: `23390e18f80e963d39270a16db83f3cdcec3330a`
 - The previous API CI run failed only the test that still required 0008 to be the head.
-- `apps/api/tests/api/test_live_destinations_schema.py`: renamed the test to
+- `apps/backend/tests/api/test_live_destinations_schema.py`: renamed the test to
   `test_live_destinations_schema_migration_0008_present_and_chain_linear`. It requires the 0008
   file in Alembic's chain, 0009's `down_revision == "0008"`, one head, all revision files in the
   chain and consecutive links from the base to the newest revision. The newest file and readiness
   must agree with Alembic's current head. All destination schema assertions are preserved.
-- `apps/api/tests/api/test_health.py`: the migrated-database response expectation derives its head
+- `apps/backend/tests/api/test_health.py`: the migrated-database response expectation derives its head
   from Alembic, independently of the production readiness constant.
-- Audit: no other 0008-as-current-head pins in `apps/api/tests`, `apps/api/app`, `scripts` or
+- Audit: no other 0008-as-current-head pins in `apps/backend/tests`, `apps/backend/app`, `scripts` or
   `.github`. Remaining matches describe the historical migration, validate its link or are UUIDs.
 - Changed documentation: this part record. No schema, migration, contract or application change.
 
-| Command (from `apps/api`) | Result line |
+| Command (from `apps/backend`) | Result line |
 | --- | --- |
 | `.venv/bin/pytest -q tests/unit` | `1989 passed, 1 warning in 30.23s` |
 | `.venv/bin/pytest -q tests/api/test_live_destinations_schema.py tests/api/test_schema_drift.py tests/api/test_health.py` | `90 passed, 1 warning in 6.76s` |

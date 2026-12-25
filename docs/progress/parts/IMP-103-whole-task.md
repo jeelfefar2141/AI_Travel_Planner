@@ -11,23 +11,23 @@
 
 ## Changed files
 
-- `apps/api/app/core/config.py` (created): `Settings` (pydantic-settings) with every backend variable of the §4.5 `.env.example` block, `load_settings()`, cached `get_settings()`, `check_settings()` and `ConfigError`.
-- `apps/api/app/core/request_id.py` (created): `RequestIdMiddleware` (pure ASGI), `request_id_var` context variable, `X-Request-ID` header.
-- `apps/api/app/core/flags.py` (created): `FEATURES_DISABLED` parsed into a `frozenset`; `is_enabled(settings, name)`.
-- `apps/api/app/core/errors.py` (created): `DomainError` and its subclasses, the handlers and `register_error_handlers(app)`.
-- `apps/api/app/schemas/common.py` (created): `ErrorCode`, `ErrorDetail`, `ErrorBody`, `ErrorEnvelope`.
-- `apps/api/app/core/health.py` (created): API-01 `GET /health` and `HealthOut`.
-- `apps/api/app/main.py` (created): `create_app(settings=None)` and the `app` that `make api` runs.
-- `apps/api/tests/conftest.py` (modified, Het's file): two fixtures added after the socket guard, which is unchanged: `reset_settings_cache` (autouse, clears `get_settings` around each test) and `clean_settings_env` (removes every backend variable and `GOOGLE_API_KEY` and stops reading `.env`, so CI's `APP_ENV`/`AI_PROVIDER`/`DATABASE_URL` or a developer's `.env` cannot change a result).
-- `apps/api/tests/unit/core/test_config.py` (created), `apps/api/tests/api/test_health.py` (created).
-- `apps/api/tests/unit/core/test_errors.py` (created; not in the card's file list): tests of the §6.3 mapping of every domain exception, 422 `VALIDATION_ERROR` details, 500 `INTERNAL` without a trace, and 405.
+- `apps/backend/app/core/config.py` (created): `Settings` (pydantic-settings) with every backend variable of the §4.5 `.env.example` block, `load_settings()`, cached `get_settings()`, `check_settings()` and `ConfigError`.
+- `apps/backend/app/core/request_id.py` (created): `RequestIdMiddleware` (pure ASGI), `request_id_var` context variable, `X-Request-ID` header.
+- `apps/backend/app/core/flags.py` (created): `FEATURES_DISABLED` parsed into a `frozenset`; `is_enabled(settings, name)`.
+- `apps/backend/app/core/errors.py` (created): `DomainError` and its subclasses, the handlers and `register_error_handlers(app)`.
+- `apps/backend/app/schemas/common.py` (created): `ErrorCode`, `ErrorDetail`, `ErrorBody`, `ErrorEnvelope`.
+- `apps/backend/app/core/health.py` (created): API-01 `GET /health` and `HealthOut`.
+- `apps/backend/app/main.py` (created): `create_app(settings=None)` and the `app` that `make api` runs.
+- `apps/backend/tests/conftest.py` (modified, Het's file): two fixtures added after the socket guard, which is unchanged: `reset_settings_cache` (autouse, clears `get_settings` around each test) and `clean_settings_env` (removes every backend variable and `GOOGLE_API_KEY` and stops reading `.env`, so CI's `APP_ENV`/`AI_PROVIDER`/`DATABASE_URL` or a developer's `.env` cannot change a result).
+- `apps/backend/tests/unit/core/test_config.py` (created), `apps/backend/tests/api/test_health.py` (created).
+- `apps/backend/tests/unit/core/test_errors.py` (created; not in the card's file list): tests of the §6.3 mapping of every domain exception, 422 `VALIDATION_ERROR` details, 500 `INTERNAL` without a trace, and 405.
 - This record (created).
 
-**Makefile not changed.** The run prompt allowed changing the `api` target to the §4.7 command. It already is that command: since IMP-101 the target runs `cd apps/api && .venv/bin/uvicorn app.main:app --reload --port 8000` as soon as `apps/api/app/main.py` exists and only prints the pending message before. `make api` was run in this part (evidence below), so no edit was needed.
+**Makefile not changed.** The run prompt allowed changing the `api` target to the §4.7 command. It already is that command: since IMP-101 the target runs `cd apps/backend && .venv/bin/uvicorn app.main:app --reload --port 8000` as soon as `apps/backend/app/main.py` exists and only prints the pending message before. `make api` was run in this part (evidence below), so no edit was needed.
 
 ## What was built
 
-**Settings (step 1).** One field per backend variable of §4.5, read case-insensitively from the environment and `apps/api/.env` (when present). Defaults are the `.env.example` values for non-secret settings; secrets (`DATABASE_URL`, `TEST_DATABASE_URL`, `SUPABASE_JWT_SECRET`, `ORS_API_KEY`, `GEMINI_API_KEY`, `FINETUNED_API_KEY`) are `SecretStr` with an empty default, and `<placeholder>` values (`GEMINI_MODEL_ID`, `WIKI_USER_AGENT`) default to empty. An empty variable counts as unset (`env_ignore_empty`), so `FEATURES_DISABLED=` and `AI_MAX_INPUT_TOKENS=` work as written in `.env.example`. `APP_ENV`, `AI_PROVIDER`, `MOCK_PROVIDER_SCENARIO` and `LOG_LEVEL` are `Literal` types; `ALLOWED_ORIGINS` is split on commas (trailing `/` dropped). Left out: the `NEXT_PUBLIC_*` names (browser only), `SUPABASE_SERVICE_ROLE_KEY` (used only by the Playwright user fixture, never by the API) and `SEED_DIRS` (a Makefile variable).
+**Settings (step 1).** One field per backend variable of §4.5, read case-insensitively from the environment and `apps/backend/.env` (when present). Defaults are the `.env.example` values for non-secret settings; secrets (`DATABASE_URL`, `TEST_DATABASE_URL`, `SUPABASE_JWT_SECRET`, `ORS_API_KEY`, `GEMINI_API_KEY`, `FINETUNED_API_KEY`) are `SecretStr` with an empty default, and `<placeholder>` values (`GEMINI_MODEL_ID`, `WIKI_USER_AGENT`) default to empty. An empty variable counts as unset (`env_ignore_empty`), so `FEATURES_DISABLED=` and `AI_MAX_INPUT_TOKENS=` work as written in `.env.example`. `APP_ENV`, `AI_PROVIDER`, `MOCK_PROVIDER_SCENARIO` and `LOG_LEVEL` are `Literal` types; `ALLOWED_ORIGINS` is split on commas (trailing `/` dropped). Left out: the `NEXT_PUBLIC_*` names (browser only), `SUPABASE_SERVICE_ROLE_KEY` (used only by the Playwright user fixture, never by the API) and `SEED_DIRS` (a Makefile variable).
 
 **Start-up checks (step 2).** `create_app()` runs `check_settings(settings, os.environ)`; every failed rule is collected into one `ConfigError` whose message names variables only:
 
@@ -103,7 +103,7 @@ vary: Origin
 {"error":{"code":"NOT_FOUND","message":"Not found.","request_id":"e8ed2788-b28c-48e9-bd9e-a360ce2efb5a","details":[],"retry_after_s":null}}
 ```
 
-Start-up refusals, `cd apps/api && env -i PATH="$PATH" <variables> .venv/bin/uvicorn app.main:app --port 8001` (no `--reload`, so the exit code is the process's), last line and exit code; the log was also searched for the placeholder text `Gemini API key`:
+Start-up refusals, `cd apps/backend && env -i PATH="$PATH" <variables> .venv/bin/uvicorn app.main:app --port 8001` (no `--reload`, so the exit code is the process's), last line and exit code; the log was also searched for the placeholder text `Gemini API key`:
 
 | Variables | Last line | Exit | Placeholder in output |
 | --- | --- | --- | --- |

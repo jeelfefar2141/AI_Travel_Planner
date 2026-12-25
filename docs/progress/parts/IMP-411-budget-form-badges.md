@@ -12,23 +12,23 @@
 
 ## Changed files
 
-- `apps/web/components/labels/SourceBadge.tsx`
+- `apps/frontend-sample/components/labels/SourceBadge.tsx`
   - Exactly three variants: Estimate (amber, `warning` tokens), Curated (teal, `primary` tokens) and Unavailable (neutral `muted` tokens).
   - The badge is a pill with a 12 px radius (`rounded-xl`), and its label text is always visible.
   - A new `kind` prop (`price` by default, or `hours`): only curated opening hours show "checked on <date>", and a curated price shows "Curated" without a date (IMD-130).
   - A value outside the contract is shown as "Unavailable", so "Live" or "Verified" can never render.
   - The type now comes from the API's `SourceLabel` schema.
-- `apps/web/components/costs/BudgetSettingsForm.tsx` (created)
+- `apps/frontend-sample/components/costs/BudgetSettingsForm.tsx` (created)
   - Two fields, "Transport per day" and "Stay per night", in two columns at `md` and up and one column at 375 px.
   - Each field has the destination currency code as a prefix (IMD-128), `inputmode="decimal"`, and the helper "Your own figure. Shown as Traveller input in costs."
   - Inline errors are linked with `aria-describedby`, and zod mirrors the server rule (empty, or a decimal ≥ 0 with at most 2 places).
   - The form saves with API-34 through the generated client. Under each field it shows the line the API returned: "In costs: GBP 30.00, Traveller input" or "In costs: Unavailable". The browser computes no totals.
   - It has a loading skeleton, an ErrorState with Retry, and the server's 422 mapped onto the fields.
-- `apps/web/components/trips/TripWizard.tsx` (budget step only): the Review step shows the "Transport and stay budget" section with BudgetSettingsForm, because API-34 needs the saved trip.
-- `apps/web/lib/api/queries.ts`: `useCosts` (API-33) and `useUpdateBudgetSettings` (API-34). The second sets `costs` and invalidates `itinerary`, as §7.4 says.
-- `apps/web/tests/unit/labels/SourceBadge.test.tsx`: this file already existed (IMP-309), so it was extended rather than created. It now covers the three variants with text and colour, the hours date, no date on a curated price, and TC-231.
-- `apps/web/tests/unit/costs/BudgetSettingsForm.test.tsx` (created).
-- `apps/web/tests/unit/trips/TripWizard.test.tsx`: the fake API answers API-33 for the Review step.
+- `apps/frontend-sample/components/trips/TripWizard.tsx` (budget step only): the Review step shows the "Transport and stay budget" section with BudgetSettingsForm, because API-34 needs the saved trip.
+- `apps/frontend-sample/lib/api/queries.ts`: `useCosts` (API-33) and `useUpdateBudgetSettings` (API-34). The second sets `costs` and invalidates `itinerary`, as §7.4 says.
+- `apps/frontend-sample/tests/unit/labels/SourceBadge.test.tsx`: this file already existed (IMP-309), so it was extended rather than created. It now covers the three variants with text and colour, the hours date, no date on a curated price, and TC-231.
+- `apps/frontend-sample/tests/unit/costs/BudgetSettingsForm.test.tsx` (created).
+- `apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx`: the fake API answers API-33 for the Review step.
 - `docs/progress/parts/IMP-411-budget-form-badges.md`: this record.
 
 ## Commands
@@ -39,7 +39,7 @@
 | `make test-web` | `Tests  137 passed (137)` |
 | `make lint` | `All checks passed!`; ESLint `✖ 1 problem (0 errors, 1 warning)`, a warning that predates this run; `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 111 source files` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
 Not run: screenshots of the cost lines at 375 px and 1280 px, because no local stack runs here; the operator adds them.
 

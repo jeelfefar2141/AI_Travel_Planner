@@ -23,12 +23,12 @@ So this part adds no engine, router or service change, and no API field changes.
 
 ## Changed files
 
-- `apps/api/tests/unit/budget/test_alerts_contingency.py` (created): TC-227, TC-228 (including the buffer pushing P over B), threshold boundaries 89.99/90/100/100.01 percent, stable alert IDs and the alert-code filter in `budget/service`, TC-229, TC-230, TC-298 (the tables add up with an uneven 7 percent buffer), and contingency_pct 0..50 accepted, -1 and 51 refused.
+- `apps/backend/tests/unit/budget/test_alerts_contingency.py` (created): TC-227, TC-228 (including the buffer pushing P over B), threshold boundaries 89.99/90/100/100.01 percent, stable alert IDs and the alert-code filter in `budget/service`, TC-229, TC-230, TC-298 (the tables add up with an uneven 7 percent buffer), and contingency_pct 0..50 accepted, -1 and 51 refused.
 - `docs/progress/parts/IMP-608-alerts-contingency.md`: this record.
 
 ## Commands
 
-The API commands ran from the worktree root with `PYTHONPATH=$PWD/apps/api`. The database was a throwaway local PostgreSQL 16 + pgvector on 127.0.0.1:55432 (`travel_test_b`).
+The API commands ran from the worktree root with `PYTHONPATH=$PWD/apps/backend`. The database was a throwaway local PostgreSQL 16 + pgvector on 127.0.0.1:55432 (`travel_test_b`).
 
 | Command | Result |
 | --- | --- |

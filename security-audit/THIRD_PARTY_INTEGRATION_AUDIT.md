@@ -22,7 +22,7 @@ Audit date: 3 December 2026. Method: code review of every outbound client and of
 
 ## Browser-side connections
 
-With the new CSP (`apps/demo-web/lib/security-headers.ts`), the deployed web app can connect only to:
+With the new CSP (`apps/frontend/lib/security-headers.ts`), the deployed web app can connect only to:
 
 | Origin | Why |
 | --- | --- |
@@ -39,5 +39,5 @@ The browser holds only the public Supabase URL and anon key (the project rules Â
 | ID | Finding | Severity | Status |
 | --- | --- | --- | --- |
 | TP-1 | `img-src https:` in demo-web is broad; it allows tracking pixels from any host if an injection ever placed one. Narrow to `upload.wikimedia.org` and the tile host once the image sources are confirmed in every screen | Low (hardening) | Open |
-| TP-2 | Google Fonts are loaded from Google at runtime, which sends visitors' IP addresses to Google. Self-hosting with `next/font` (as `apps/web` does) removes the third party | Low (privacy) | Open |
+| TP-2 | Google Fonts are loaded from Google at runtime, which sends visitors' IP addresses to Google. Self-hosting with `next/font` (as `apps/frontend-sample` does) removes the third party | Low (privacy) | Open |
 | TP-3 | No monitoring of third-party quota exhaustion (Gemini, ORS) beyond logs; a quota alarm would show degradation to rule-based plans early | Informational | Open (needs AWS access) |

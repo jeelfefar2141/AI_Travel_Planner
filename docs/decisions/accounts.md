@@ -112,7 +112,7 @@ Add rows as needed.
 **Where the key lives.** `GEMINI_API_KEY` lives only in the team password manager and the hosting dashboards (Render settings; the project rules §6, [docs/secrets.md](../secrets.md)):
 
 - It never goes into the repository, pull-request CI, an issue or chat.
-- A personal key for `make live-smoke` stays in the member's untracked `apps/api/.env`.
+- A personal key for `make live-smoke` stays in the member's untracked `apps/backend/.env`.
 - Do not set `GOOGLE_API_KEY`.
 
 ## 4. Groq second provider (IMD-223, Nidhi; RUN-108)

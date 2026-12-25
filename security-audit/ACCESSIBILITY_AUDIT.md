@@ -6,9 +6,9 @@ Audit date: 3 December 2026. Method: the automated axe-core checks that run insi
 
 | App | Where axe runs | Rule | Result on this branch (E2E 47062092186) |
 | --- | --- | --- | --- |
-| Deployed `apps/demo-web` | `e2e/fixtures.ts:49-56` `expectNoSeriousA11y`, called by the smoke and any-city specs | Serious and critical violations fail the test | `9 passed` |
-| Reference `apps/web` | `e2e/axe.ts` `checkA11y` (critical fails, serious annotated) and `expectNoSeriousA11y` (TC-383: serious fails too), with layout rules on | Journey, map, itinerary-edit, auth to keyboard group | `4`, `8`, `8`, `12 passed` |
-| Reference `apps/web` components | `tests/axe.ts` in Vitest component tests | jsdom axe rules (no layout) | Part of `376 passed` on `main` |
+| Deployed `apps/frontend` | `e2e/fixtures.ts:49-56` `expectNoSeriousA11y`, called by the smoke and any-city specs | Serious and critical violations fail the test | `9 passed` |
+| Reference `apps/frontend-sample` | `e2e/axe.ts` `checkA11y` (critical fails, serious annotated) and `expectNoSeriousA11y` (TC-383: serious fails too), with layout rules on | Journey, map, itinerary-edit, auth to keyboard group | `4`, `8`, `8`, `12 passed` |
+| Reference `apps/frontend-sample` components | `tests/axe.ts` in Vitest component tests | jsdom axe rules (no layout) | Part of `376 passed` on `main` |
 
 The new security headers did not change any page markup; the axe results above ran with the new CSP in place.
 

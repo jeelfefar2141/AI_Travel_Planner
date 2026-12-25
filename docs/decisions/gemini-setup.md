@@ -55,7 +55,7 @@
 These are observations of the installed package, not documented facts:
 
 - `HttpRetryOptions(attempts=0)` and `attempts=1` still make one retry on 429 and 5xx, so the adapter lists a status no server sends as the only retryable one. `test_gemini_the_sdk_makes_one_attempt_only` guards this.
-- The Interactions error classes are exported only from a private module, so the version is pinned exactly in `apps/api/pyproject.toml`.
+- The Interactions error classes are exported only from a private module, so the version is pinned exactly in `apps/backend/pyproject.toml`.
 
 ## Retry setting (IMP-401)
 

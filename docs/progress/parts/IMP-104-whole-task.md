@@ -11,7 +11,7 @@
 
 ## Changed files
 
-All paths under `apps/web/` unless stated.
+All paths under `apps/frontend-sample/` unless stated.
 
 - `components.json`, `lib/utils.ts` (created by `npx shadcn@latest init -b radix -p nova`, step 1).
 - `components/ui/button.tsx`, `input.tsx`, `label.tsx`, `dialog.tsx`, `dropdown-menu.tsx`, `sonner.tsx`, `card.tsx`, `skeleton.tsx` (created by `npx shadcn@latest add`, step 1), then changed for the accessible defaults of step 1: buttons and inputs are 44 px high (`min-h-touch`, `size-touch`; the compact `sm`, `xs`, `icon-sm` and `icon-xs` sizes grow to 44 px on touch screens through `pointer-coarse:`), menu items are 44 px rows, the focus ring is the solid `ring` token with an offset instead of `ring/50`, the dialog overlay uses the `overlay` token instead of `bg-black/10`, the primary hover uses `primary-hover` (the generated `primary/80` fails AA), and `sonner.tsx` uses the one light theme instead of `next-themes`.
@@ -31,7 +31,7 @@ All paths under `apps/web/` unless stated.
 - `tests/unit/lib/flags.test.ts`, `tests/unit/states/EmptyState.test.tsx`, `ErrorState.test.tsx`, `LoadingSkeleton.test.tsx` (created; the project rules (docs/guides/project-rules.md) §9: tests for the new helpers and interactive components).
 - `e2e/smoke.spec.ts` (created, step 7): on `/` and `/dashboard` at each project width, `document.documentElement.scrollWidth <= innerWidth` and no visible control outside the viewport or overflowing its own box.
 - `package.json`, `package-lock.json` (modified): dependencies below.
-- `.prettierignore` (created): Playwright's `test-results/`, `playwright-report/`, `blob-report/`. They are ignored by git in the root `.gitignore` but Prettier reads only `apps/web/.gitignore`, so `make lint` failed on `test-results/.last-run.json` after an e2e run.
+- `.prettierignore` (created): Playwright's `test-results/`, `playwright-report/`, `blob-report/`. They are ignored by git in the root `.gitignore` but Prettier reads only `apps/frontend-sample/.gitignore`, so `make lint` failed on `test-results/.last-run.json` after an e2e run.
 - `app/page.tsx` (deleted, IMP-101 generator file): Next.js cannot have it next to `app/(public)/page.tsx`, which serves the same path `/`.
 - `.gitignore` (one line added, IMP-101 generator file): `!.env.local.example`, because `.env.*` ignored the IMP-105 template (RUN-005 follow-up).
 - `docs/progress/parts/IMP-104-whole-task.md` (this record), `IMP-104-whole-task-360.png`, `IMP-104-whole-task-1280.png` (created). The card asks for the screenshots in `docs/progress/sprint-1.md`; they are kept with this record (the project rules (docs/guides/project-rules.md) §11 item 5).
@@ -74,16 +74,16 @@ Ratios computed from the OKLCH tokens (WCAG 2 relative luminance):
 | Command | Result line (quoted exactly) |
 | --- | --- |
 | `make test-web ARGS='AppShell'` (TC-278 unit) | `Tests  5 passed (5)` |
-| `npm run e2e --prefix apps/web -- smoke` (TC-278 e2e, 4 widths × 2 pages) | `8 passed (6.6s)` |
+| `npm run e2e --prefix apps/frontend-sample -- smoke` (TC-278 e2e, 4 widths × 2 pages) | `8 passed (6.6s)` |
 | `make e2e ARGS='smoke'` | `8 passed (6.0s)` |
 | `make lint` | `All matched files use Prettier code style!`; exit 0 (ruff `All checks passed!`, ESLint no output) |
 | `make typecheck` | `✓ Types generated successfully`; exit 0 (mypy and `tsc --noEmit` clean) |
 | `make imports` | `Contracts: 3 kept, 0 broken.` |
 | `make test` | API unit `74 passed, 1 warning in 2.44s`; contract `no tests ran in 0.01s`; API `13 passed, 1 warning in 0.45s`; authz `no tests ran in 0.01s`; web `Tests  12 passed (12)`; exit 0 |
 | `make check` | `Tests  12 passed (12)`; exit 0 (includes `openapi-check: not yet implemented (IMP-214)`) |
-| `npm run build --prefix apps/web` | `○  (Static)  prerendered as static content`; routes `/`, `/_not-found`, `/dashboard` |
-| `UPDATE_SCREENSHOTS=1 npm run e2e -- smoke` (in `apps/web`, screenshots) | `8 passed (11.3s)` |
-| `npm audit --omit=dev` / `npm audit` (apps/web) | `found 0 vulnerabilities` / `21 vulnerabilities (2 low, 19 moderate)` (all dev-only; CI fails on critical) |
+| `npm run build --prefix apps/frontend-sample` | `○  (Static)  prerendered as static content`; routes `/`, `/_not-found`, `/dashboard` |
+| `UPDATE_SCREENSHOTS=1 npm run e2e -- smoke` (in `apps/frontend-sample`, screenshots) | `8 passed (11.3s)` |
+| `npm audit --omit=dev` / `npm audit` (apps/frontend-sample) | `found 0 vulnerabilities` / `21 vulnerabilities (2 low, 19 moderate)` (all dev-only; CI fails on critical) |
 | Grep of `app`, `components`, `lib` for raw colours, URLs, `NEXT_PUBLIC_SUPABASE`/`API_BASE_URL`, `eslint-disable`, `ts-ignore`, `any` | no match |
 
 Manual check in Chromium at 360 and 1280 px on `/dashboard`: Tab shows the skip link, Enter then Tab lands on "Create a trip" inside `main`; the bottom bar shows at 360 px and the header navigation at 1280 px.
@@ -107,7 +107,7 @@ They are rewritten only when the smoke spec runs with `UPDATE_SCREENSHOTS=1`, so
 | --- | --- | --- |
 | At 360, 768, 1280 and 1920 px the landing page and `/dashboard` show no horizontal scroll and no clipped control (US-122 AC1-AC2, FR-114, TC-278) | verified | `e2e/smoke.spec.ts`, 8 of 8 passed (scrollWidth check and control-box check per width); screenshots |
 | AppShell exposes header, nav and main landmarks and a working skip link (unit test) | verified | `tests/unit/shell/AppShell.test.tsx`, 5 of 5 passed; manual keyboard check in Chromium |
-| `make test-web` and `make lint` pass; `npm run build --prefix apps/web` succeeds | verified | Commands above, exit 0 |
+| `make test-web` and `make lint` pass; `npm run build --prefix apps/frontend-sample` succeeds | verified | Commands above, exit 0 |
 
 ## Blockers
 
@@ -122,8 +122,8 @@ None.
 
 ## Open issues
 
-- `make e2e` is no longer a stub: the IMP-101 Makefile target already runs `npx playwright test --pass-with-no-tests` once `apps/web/playwright.config.ts` exists, so `make e2e ARGS='smoke'` ran and passed here. The e2e workflow, user fixture and axe scan stay with IMP-216.
-- Specification disagreement: §4.1 lists `apps/web/lib/api/` as "S1 (IMP-104 client stub)", while the run prompt assigns `lib/api/client.ts` to IMP-214. No client file was created.
+- `make e2e` is no longer a stub: the IMP-101 Makefile target already runs `npx playwright test --pass-with-no-tests` once `apps/frontend-sample/playwright.config.ts` exists, so `make e2e ARGS='smoke'` ran and passed here. The e2e workflow, user fixture and axe scan stay with IMP-216.
+- Specification disagreement: §4.1 lists `apps/frontend-sample/lib/api/` as "S1 (IMP-104 client stub)", while the run prompt assigns `lib/api/client.ts` to IMP-214. No client file was created.
 - §7.5.1 "Signed-in users see 'Go to dashboard'" needs the session of IMP-109; the landing page shows the sign-up and sign-in links to everyone until then.
 - The §4.3 ESLint `no-restricted-imports` area rules (Provisional) are not part of this card and were not added.
 - Vitest prints a Vite notice that `vitest.config.ts` is ESM in a package without `"type": "module"`; it is a warning only and the tests run.

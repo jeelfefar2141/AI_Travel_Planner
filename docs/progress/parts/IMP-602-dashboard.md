@@ -8,10 +8,10 @@
 
 ## Files changed
 
-- apps/web/app/(app)/dashboard/page.tsx: the drafts-only list is replaced by "All trips", with one TripCard per trip from API-08. A "Show archived" checkbox sends `include_archived=true` (FR-012 AC3). With no trips, the EmptyState offers "Create your first trip". New trip, Open latest (FR-014) and the no-drafts line are unchanged.
-- apps/web/components/trips/TripCard.tsx (new): title, destination, dates, a status badge (Draft, Ready, Archived) and TripActionsMenu. The next step depends on the trip: Open itinerary when it has a plan, Continue draft for a draft, Generate plan for a ready trip without a plan. An archived trip without a plan has no next step until it is restored.
-- apps/web/lib/api/queries.ts: one appended block, `// IMP-602 dashboard`, with `useTripList(includeArchived)`. It keeps the previous list on screen while the filter changes.
-- apps/web/tests/unit/trips/dashboard.test.tsx: one appended describe block with TC-082, TC-083 and TC-084. The existing TC-086, TC-087, TC-088 and §7.5.3 cases are unchanged and still pass.
+- apps/frontend-sample/app/(app)/dashboard/page.tsx: the drafts-only list is replaced by "All trips", with one TripCard per trip from API-08. A "Show archived" checkbox sends `include_archived=true` (FR-012 AC3). With no trips, the EmptyState offers "Create your first trip". New trip, Open latest (FR-014) and the no-drafts line are unchanged.
+- apps/frontend-sample/components/trips/TripCard.tsx (new): title, destination, dates, a status badge (Draft, Ready, Archived) and TripActionsMenu. The next step depends on the trip: Open itinerary when it has a plan, Continue draft for a draft, Generate plan for a ready trip without a plan. An archived trip without a plan has no next step until it is restored.
+- apps/frontend-sample/lib/api/queries.ts: one appended block, `// IMP-602 dashboard`, with `useTripList(includeArchived)`. It keeps the previous list on screen while the filter changes.
+- apps/frontend-sample/tests/unit/trips/dashboard.test.tsx: one appended describe block with TC-082, TC-083 and TC-084. The existing TC-086, TC-087, TC-088 and §7.5.3 cases are unchanged and still pass.
 - This record.
 - Delete and archive confirmation reuse the existing ConfirmDialog, through TripActionsMenu; the EmptyState is the existing component.
 

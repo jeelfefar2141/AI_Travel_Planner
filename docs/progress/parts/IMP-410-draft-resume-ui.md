@@ -12,13 +12,13 @@
 
 ## Changed files
 
-- `apps/web/components/trips/TripWizard.tsx`: adds an optional `draftId`. It loads the trip with API-10 and the preferences with API-15. A draft reopens at Preferences, its first incomplete step, because a draft has no saved preferences (IMD-25). A ready trip reopens at Review. A polite status line under the step header shows "Saving…", then "Draft saved", or "Not saved" with a "Retry" text button. A draft that cannot be loaded shows ErrorState with Retry.
-- `apps/web/components/trips/TripDetailsStep.tsx`: an `initial` prop, so the Details form of a resumed draft shows the saved values (FR-013 AC2). The fields stay read-only once the trip exists, as before.
-- `apps/web/app/(app)/trips/new/page.tsx`: `?draft=<trip id>` is passed to the wizard as `draftId`.
-- `apps/web/app/(app)/dashboard/page.tsx`: header with the title on the left and "Open latest" on the right. It is the primary style when API-09 returns a trip and the outline style when it does not. With a trip, the click opens `/trips/{id}/itinerary`. With none, it shows the EmptyState "No saved itinerary yet" with the action "Plan a trip"; this is not an error. Below the header is a "Drafts" list (API-08): each card shows the title, destination and dates, a neutral "Draft" badge (text and colour), and the primary action "Continue draft". At 375 px the actions are full width. The page also has a loading skeleton, an ErrorState with Retry, and the existing "No trips yet" empty state.
-- `apps/web/lib/api/queries.ts`: `useTrips` (API-08) and `useLatestItinerary` (API-09, key `['latestItinerary']` of §7.4).
-- `apps/web/tests/unit/trips/TripWizard.test.tsx`: a new block "TripWizard drafts" with autosave status, Not saved and Retry, resume at the first incomplete step with the form restored, and a missing draft.
-- `apps/web/tests/unit/trips/dashboard.test.tsx` (created): Open latest with and without an itinerary, the Draft badge with Continue draft, and no trips.
+- `apps/frontend-sample/components/trips/TripWizard.tsx`: adds an optional `draftId`. It loads the trip with API-10 and the preferences with API-15. A draft reopens at Preferences, its first incomplete step, because a draft has no saved preferences (IMD-25). A ready trip reopens at Review. A polite status line under the step header shows "Saving…", then "Draft saved", or "Not saved" with a "Retry" text button. A draft that cannot be loaded shows ErrorState with Retry.
+- `apps/frontend-sample/components/trips/TripDetailsStep.tsx`: an `initial` prop, so the Details form of a resumed draft shows the saved values (FR-013 AC2). The fields stay read-only once the trip exists, as before.
+- `apps/frontend-sample/app/(app)/trips/new/page.tsx`: `?draft=<trip id>` is passed to the wizard as `draftId`.
+- `apps/frontend-sample/app/(app)/dashboard/page.tsx`: header with the title on the left and "Open latest" on the right. It is the primary style when API-09 returns a trip and the outline style when it does not. With a trip, the click opens `/trips/{id}/itinerary`. With none, it shows the EmptyState "No saved itinerary yet" with the action "Plan a trip"; this is not an error. Below the header is a "Drafts" list (API-08): each card shows the title, destination and dates, a neutral "Draft" badge (text and colour), and the primary action "Continue draft". At 375 px the actions are full width. The page also has a loading skeleton, an ErrorState with Retry, and the existing "No trips yet" empty state.
+- `apps/frontend-sample/lib/api/queries.ts`: `useTrips` (API-08) and `useLatestItinerary` (API-09, key `['latestItinerary']` of §7.4).
+- `apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx`: a new block "TripWizard drafts" with autosave status, Not saved and Retry, resume at the first incomplete step with the form restored, and a missing draft.
+- `apps/frontend-sample/tests/unit/trips/dashboard.test.tsx` (created): Open latest with and without an itinerary, the Draft badge with Continue draft, and no trips.
 - `docs/progress/parts/IMP-410-draft-resume-ui.md`: this record.
 
 ## Commands
@@ -57,7 +57,7 @@ None.
 
 - Run id: RUN-067 (fix of RUN-058). Owner: Krrish. Base commit: `c90f3e4`. Branch: `fix/IMP-410-dashboard-new-trip`.
 - Bug: once a user had any trip, the dashboard offered no way to start a new one; `/trips/new` was linked only from the two EmptyStates (§7.5.3 asks for a header with "New trip").
-- Changed files: `apps/web/app/(app)/dashboard/page.tsx`, `apps/web/tests/unit/trips/dashboard.test.tsx`, this record.
+- Changed files: `apps/frontend-sample/app/(app)/dashboard/page.tsx`, `apps/frontend-sample/tests/unit/trips/dashboard.test.tsx`, this record.
 - What changed: the header has a "New trip" link button (primary, `/trips/new`) next to "Open latest", which keeps its rule (default when a latest itinerary exists, outline otherwise). Both use the default 44 px (`min-h-touch`) size in a `flex-wrap` group, so they wrap at 375 px. When `total > 0` and there are no drafts, one muted line reads "No drafts in progress. Open latest shows your newest itinerary." It uses data already loaded, with no extra API call. The "No trips yet" EmptyState and the Drafts section are unchanged. The trip list, TripCard and TripActionsMenu stay IMP-602.
 - Contract changed: no. Migration: no.
 

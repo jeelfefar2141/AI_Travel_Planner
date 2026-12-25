@@ -101,7 +101,7 @@ jobs:
       API_SERVICE_ARN: ${{ vars.PRODUCTION_API_SERVICE_ARN }}
       WEB_SERVICE_ARN: ${{ vars.PRODUCTION_WEB_SERVICE_ARN }}
       API_URL: ${{ vars.PRODUCTION_API_URL }}
-      WEB_APP_DIR: ${{ vars.PRODUCTION_WEB_APP_DIR || 'apps/web' }}
+      WEB_APP_DIR: ${{ vars.PRODUCTION_WEB_APP_DIR || 'apps/frontend-sample' }}
       PRODUCTION_WEB_ORIGIN: ${{ vars.PRODUCTION_WEB_ORIGIN }}
       PRODUCTION_SUPABASE_URL: ${{ vars.PRODUCTION_SUPABASE_URL }}
       PRODUCTION_SUPABASE_ANON_KEY: ${{ vars.PRODUCTION_SUPABASE_ANON_KEY }}
@@ -142,12 +142,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: apps/api/pyproject.toml
+          cache-dependency-path: apps/backend/pyproject.toml
       # The API half of make setup (the web packages are not needed here), for make smoke.
       - name: Install the API toolchain
         run: |
-          python -m venv apps/api/.venv
-          apps/api/.venv/bin/python -m pip install -e "apps/api[dev]"
+          python -m venv apps/backend/.venv
+          apps/backend/.venv/bin/python -m pip install -e "apps/backend[dev]"
 
       - name: Assume the deploy role (OIDC)
         uses: aws-actions/configure-aws-credentials@v6
@@ -210,12 +210,12 @@ jobs:
           IMAGE: ${{ env.API_IMAGE }}
         run: |
           . "$RUNNER_TEMP/deploy-helpers.sh"
-          check_template "infra/aws/services/api.$DEPLOY_ENV.json.tmpl"
-          check_template "infra/aws/services/web.$DEPLOY_ENV.json.tmpl"
+          check_template "infrastructure/aws/services/api.$DEPLOY_ENV.json.tmpl"
+          check_template "infrastructure/aws/services/web.$DEPLOY_ENV.json.tmpl"
 
       - name: Build and push the API image
         run: |
-          docker build --platform linux/amd64 -f apps/api/Dockerfile \
+          docker build --platform linux/amd64 -f apps/backend/Dockerfile \
             --build-arg BUILD_VERSION="$DEPLOY_SHA" -t "$API_IMAGE" .
           docker push "$API_IMAGE"
 
@@ -290,7 +290,7 @@ jobs:
       - name: Update the API service
         run: |
           . "$RUNNER_TEMP/deploy-helpers.sh"
-          update_service "$API_SERVICE_ARN" "infra/aws/services/api.$DEPLOY_ENV.json.tmpl" "$API_IMAGE"
+          update_service "$API_SERVICE_ARN" "infrastructure/aws/services/api.$DEPLOY_ENV.json.tmpl" "$API_IMAGE"
 
       - name: Wait until the API reports the deployed commit
         run: |
@@ -310,7 +310,7 @@ jobs:
         run: |
           web_api_base="${API_URL%/}/api/v1"
           web_build_args=()
-          if [ "$WEB_APP_DIR" = apps/demo-web ]; then
+          if [ "$WEB_APP_DIR" = apps/frontend ]; then
             web_api_base=/api/v1
             web_build_args+=(--build-arg "API_ORIGIN=${API_URL%/}")
           fi
@@ -326,7 +326,7 @@ jobs:
       - name: Update the web service
         run: |
           . "$RUNNER_TEMP/deploy-helpers.sh"
-          update_service "$WEB_SERVICE_ARN" "infra/aws/services/web.$DEPLOY_ENV.json.tmpl" "$WEB_IMAGE"
+          update_service "$WEB_SERVICE_ARN" "infrastructure/aws/services/web.$DEPLOY_ENV.json.tmpl" "$WEB_IMAGE"
 
       - name: Smoke test and CORS check
         env:

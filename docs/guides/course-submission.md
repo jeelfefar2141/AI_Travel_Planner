@@ -35,7 +35,7 @@ silently read another branch/worktree or manufacture pending PDFs.
 
 ## Coverage HTML
 
-If HTML reports exist at `apps/api/course-coverage/html` or `apps/web/course-coverage/report`,
+If HTML reports exist at `apps/backend/course-coverage/html` or `apps/frontend-sample/course-coverage/report`,
 they are included. Explicit downloaded artifacts may be supplied instead:
 
 ```sh
@@ -61,7 +61,7 @@ They are omitted from the source archive, never rewritten, and listed in INDEX/B
 - `docs/progress/parts/IMP-514-gemini-baseline.md`
 - `docs/progress/parts/IMP-705-whole-task.md`
 - `docs/progress/parts/IMP-732-gemini-v4-result.md`
-- `eval/reports/final-baseline.md`
+- `evaluation/reports/final-baseline.md`
 
 Their originals remain at the selected git ref. Product source, evaluation datasets and runtime
 logic are retained. Other unexpected prefix matches still fail the staged-payload scan.

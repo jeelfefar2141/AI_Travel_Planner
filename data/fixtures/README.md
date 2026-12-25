@@ -31,4 +31,4 @@ Counts that tests rely on (IMP-107 step 2):
 Every source, including SAMPLE ones, carries a licence and a `retrieved_on` date: the quality gate
 rejects any place whose source lacks either (IMP-205, PD-IMP-205-1).
 
-Change these files only together with the tests that count them (`apps/api/tests/api/test_seed.py`).
+Change these files only together with the tests that count them (`apps/backend/tests/api/test_seed.py`).

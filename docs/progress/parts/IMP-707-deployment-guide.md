@@ -19,23 +19,23 @@ Card step 4 (as amended by A1): the deployment guide covers the AWS resources (E
 
 Card step 5: every command carries a mark. Commands run in this run are marked "Run (RUN-083)" with their result line. AWS, Supabase-project and GitHub-settings steps are marked "Not verified — run by Kirtan". Local commands that need Docker or a database are marked "Not verified".
 
-README.md: the "Documentation" section links the ten documents of this batch (docs/srs.md, docs/architecture.md, docs/api.md, docs/test-plan.md, docs/guides/user-guide.md, docs/guides/deployment-guide.md, docs/stage2/README.md, eval/reports/final-baseline.md, docs/test-reports/cost-latency-report.md, docs/test-reports/accessibility-sprint7.md). Only the two guides exist on this branch; the other eight are written in other parts of the batch and exist after integration. The "How we merge" note follows the lead's wording (operator Nidhi, IMD-209, IMD-211; IMD-208 and docs/progress/commit-map.md).
+README.md: the "Documentation" section links the ten documents of this batch (docs/srs.md, docs/architecture.md, docs/api.md, docs/test-plan.md, docs/guides/user-guide.md, docs/guides/deployment-guide.md, docs/stage-2/README.md, evaluation/reports/final-baseline.md, docs/test-reports/cost-latency-report.md, docs/test-reports/accessibility-sprint7.md). Only the two guides exist on this branch; the other eight are written in other parts of the batch and exist after integration. The "How we merge" note follows the lead's wording (operator Nidhi, IMD-209, IMD-211; IMD-208 and docs/progress/commit-map.md).
 
 ## Commands run
 
-All run in this worktree at base f75aa94, with `PYTHONPATH=/home/user/wt-S7B-docs-guides/apps/api` and the proxy variables unset. Python modules were run with `apps/api/.venv/bin/python`.
+All run in this worktree at base f75aa94, with `PYTHONPATH=/home/user/wt-S7B-docs-guides/apps/backend` and the proxy variables unset. Python modules were run with `apps/backend/.venv/bin/python`.
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
 | `make help` | exit 0 (first line `Targets (specification §4.7):`) |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make lint` | `All checks passed!`; `234 files already formatted`; `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 123 source files`; `✓ Types generated successfully` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `sh -n apps/api/scripts/release.sh` | no output, exit 0 |
-| `for f in infra/aws/0*.sh; do bash -n "$f" \|\| echo "FAIL $f"; done` | no output, exit 0 |
-| `jq -e . infra/aws/services/api.staging.json.tmpl >/dev/null && echo api-ok` | `api-ok` |
-| `jq -e . infra/aws/services/web.staging.json.tmpl > /dev/null && echo web-ok` | `web-ok` |
+| `sh -n apps/backend/scripts/release.sh` | no output, exit 0 |
+| `for f in infrastructure/aws/0*.sh; do bash -n "$f" \|\| echo "FAIL $f"; done` | no output, exit 0 |
+| `jq -e . infrastructure/aws/services/api.staging.json.tmpl >/dev/null && echo api-ok` | `api-ok` |
+| `jq -e . infrastructure/aws/services/web.staging.json.tmpl > /dev/null && echo web-ok` | `web-ok` |
 | `python -m app.db.admin --help` | `usage: admin.py [-h] {delete-user} ...` (exit 0) |
 | `python -m app.db.admin delete-user --help` | `usage: admin.py delete-user [-h] --user-id USER_ID` (exit 0) |
 | `python -m app.db.auth_stub --help` | `usage: auth_stub.py [-h] --if-missing` (exit 0) |
@@ -48,7 +48,7 @@ All run in this worktree at base f75aa94, with `PYTHONPATH=/home/user/wt-S7B-doc
 
 | Command | Reason |
 | --- | --- |
-| All `infra/aws/*.sh` scripts, every `aws ...` command, `docker build`/`docker push` to ECR, the Supabase dashboard steps, `gh variable set`, `gh workflow run deploy-staging.yml ...`, `gh workflow run deploy-production.yml ...` | AWS, the hosted Supabase project and the GitHub settings belong to Kirtan; this run holds no credentials and may not use gh. Marked "Not verified — run by Kirtan" |
+| All `infrastructure/aws/*.sh` scripts, every `aws ...` command, `docker build`/`docker push` to ECR, the Supabase dashboard steps, `gh variable set`, `gh workflow run deploy-staging.yml ...`, `gh workflow run deploy-production.yml ...` | AWS, the hosted Supabase project and the GitHub settings belong to Kirtan; this run holds no credentials and may not use gh. Marked "Not verified — run by Kirtan" |
 | The NFR-022 one-off task (`aws ecs run-task ... delete-user`) and `aws logs get-log-events` | Same reason; the command block in guide section 9 was written for the guide from the workflow's run-task call and is marked not tried against AWS |
 | `make smoke URL=<staging API URL> ...`, `curl <staging>/health` | Needs the staging URLs and the network; staging is off outside windows |
 | Local container smoke (`make db-up`, `docker compose run ... release.sh`, `docker compose up ...`, `make smoke URL=http://localhost:8000 ...`) | Docker and the test database are not allowed in this run |
@@ -70,7 +70,7 @@ All run in this worktree at base f75aa94, with `PYTHONPATH=/home/user/wt-S7B-doc
 
 1. The IMP-707 card in specification §10.8 still names Vercel, Render and Supabase; A1 and TASK_REGISTER.md use AWS.
 2. Production templates are expected by A1 §4.3 and `deploy-production.yml` but only the staging templates exist (IMP-801).
-3. A1 §4.5 and the workflows say AWS CLI v2 does not read `--cli-input-json file:///dev/stdin`; `infra/aws/02_rds.sh`, `04_ssm.sh` and `06_services.sh` still pipe into it. Staging exists, so their real behaviour on Kirtan's machine is not recorded; to be confirmed by Kirtan.
+3. A1 §4.5 and the workflows say AWS CLI v2 does not read `--cli-input-json file:///dev/stdin`; `infrastructure/aws/02_rds.sh`, `04_ssm.sh` and `06_services.sh` still pipe into it. Staging exists, so their real behaviour on Kirtan's machine is not recorded; to be confirmed by Kirtan.
 4. aws-setup.md §13 (TC-434) reads `services[0].taskDefinition`, which Express Mode leaves empty; the `PRIMARY` deployment query is needed.
 5. A1 §4.2 names an HS256 secret for local auth; newer CLI stacks use JWKS mode (local-setup.md §4, IMD-123).
 6. A1 §4.7 assumes always-on staging with one task; IMD-137 switches staging off between windows, and the start, stop and scaling commands are still unconfirmed.
@@ -83,7 +83,7 @@ All run in this worktree at base f75aa94, with `PYTHONPATH=/home/user/wt-S7B-doc
 
 ## Proposed decisions
 
-- none. Differences 3 and 4 are candidates for a small fix to `infra/aws/` and aws-setup.md after Kirtan confirms them; this record only reports them.
+- none. Differences 3 and 4 are candidates for a small fix to `infrastructure/aws/` and aws-setup.md after Kirtan confirms them; this record only reports them.
 
 ## Open issues
 

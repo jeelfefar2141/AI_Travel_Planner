@@ -4,7 +4,7 @@
 - Owner: Nidhi Chauhan (4 points)
 - Status: MERGED-READY (local gate passed).
 - Base commit: ce2c63d
-- Files changed: generation/request_builder.py, generation/pipeline.py, tests/unit/generation/test_request_builder.py, tests/unit/generation/test_pipeline.py, tests/api/test_generations.py, tests/fixtures/pipeline.py; this record (all API paths below apps/api/).
+- Files changed: generation/request_builder.py, generation/pipeline.py, tests/unit/generation/test_request_builder.py, tests/unit/generation/test_pipeline.py, tests/api/test_generations.py, tests/fixtures/pipeline.py; this record (all API paths below apps/backend/).
 - Commands: `git diff --check` → empty output; final make results are recorded below.
 - Acceptance: verified by the unit and real-database API suites below. Tests cover one target day, fixed constraints, other days excluded from shortlist and must-visits, remaining budget, gr-2 passages, MOCK day answers and pipeline scope for model and rule-based jobs.
 - Budget: existing activity-budget formula reserves transport, accommodation and contingency, then subtracts known high costs of other days and target locks; the remainder is clamped to zero. Unknown costs remain unavailable.
@@ -39,8 +39,8 @@
 
 **Tests**
 
-- apps/api/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
-- apps/web/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
+- apps/backend/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
+- apps/frontend-sample/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
 
 
 ## Single integration fix
@@ -60,9 +60,9 @@ Database: disposable PostgreSQL 16.15 with pgvector 0.6.0 on loopback port 55476
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test` (all five suites) | `======================= 1185 passed, 1 warning in 19.39s =======================`; `================= 91 passed, 2 deselected, 1 warning in 20.98s =================`; `================== 564 passed, 1 warning in 195.46s (0:03:15) ==================`; `============================= 71 passed in 44.04s ==============================`; `      Tests  283 passed (283)` |
 | `make test-api ARGS='-k regenerate'` | `================ 21 passed, 543 deselected, 1 warning in 16.64s ================` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | `make check exit: 0`; all constituent checks passed. The final `make test` above also includes the subsequently added day-theme provenance regression. |
 | `make e2e ARGS='itinerary-edit --list'` | `Total: 4 tests in 1 file` |
-| `(cd apps/api && .venv/bin/alembic heads)` | `0007 (head)` |
+| `(cd apps/backend && .venv/bin/alembic heads)` | `0007 (head)` |
 
 Not run locally: `make e2e ARGS='itinerary-edit'` requires the local authentication stack, and Docker is unavailable in this WSL distro. Discovery is verified; TC-376 browser execution is not yet verified. The branch's one E2E dispatch includes this file. No live provider or recorded evaluation run was used.

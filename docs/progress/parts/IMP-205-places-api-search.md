@@ -11,21 +11,21 @@
 
 ## Changed files
 
-- `apps/api/app/places/schemas.py` (created): response shapes from §6.5.
+- `apps/backend/app/places/schemas.py` (created): response shapes from §6.5.
   - `Destination`: id, slug, name, region, country_code, timezone, currency, is_sample, center `{lat, lon}`, bbox `{min_lat, max_lat, min_lon, max_lon}`. The card lists fewer fields; §6.5 wins, so `region` and `is_sample` are included.
   - `PlaceSummary`: id, name, category, tags, lat, lon (numbers, 6 decimals), typical_duration_min, price `{min, max, currency, label}` or null, price_label, hours_label, verification_status, suitability `{step_free, child_friendly, indoor}` (each true, false or null).
   - `category`, `tags`, labels and verification status use the enums of `vocabulary.py`, so the OpenAPI contract lists the allowed values. Prices are IMD-05 money strings (`MoneyAmount`).
   - Each model has `from_row`, which maps an ORM row to the response.
   - The §6.5 fields `distance_m` (with `near_*`) and `saved`/`must_visit` (with `trip_id`) belong to the filters IMP-509 and IMP-604 add, so they are not built.
-- `apps/api/app/places/repository.py` (created): read-only queries, active rows only, with no user filter (shared reference data).
+- `apps/backend/app/places/repository.py` (created): read-only queries, active rows only, with no user filter (shared reference data).
   - `active_destinations` returns active destinations ordered by name, then id.
   - `search_places(destination_id, q, categories, limit, offset)` returns active places of an active destination ordered by name, then id, and the total. `q` matches anywhere in the name, case-insensitively, with LIKE wildcards escaped; `categories` matches any of them.
-- `apps/api/app/places/router.py` (created):
+- `apps/backend/app/places/router.py` (created):
   - API-06 `GET /api/v1/destinations` returns 200 `Destination[]`.
   - API-16 `GET /api/v1/places` takes `destination_id` (required), `q` (1 to 80 characters), `category` (repeatable, `OfferedCategory`: every category except `stay`), `limit` (1 to 50, default 20) and `offset` (≥ 0), and returns 200 `Page<PlaceSummary>`. It uses `DbSession` from `app.auth.deps` (imported, not changed).
   - There is no categories endpoint; the categories are the OpenAPI enums.
-- `apps/api/app/main.py` (modified; Manal's file): one import and one `api_v1.include_router(places_router)` line, so both routes sit behind the existing `/api/v1` CurrentUser guard (401 without a token).
-- `apps/api/tests/api/test_places.py` (created): 18 test functions (25 cases with parameters).
+- `apps/backend/app/main.py` (modified; Manal's file): one import and one `api_v1.include_router(places_router)` line, so both routes sit behind the existing `/api/v1` CurrentUser guard (401 without a token).
+- `apps/backend/tests/api/test_places.py` (created): 18 test functions (25 cases with parameters).
 
 ## Commands run
 
@@ -73,10 +73,10 @@ Tag enum count: 35
 - Base commit: 02d216f
 - Branch: fix/IMP-205-places-service
 - Change:
-  - `apps/api/app/places/service.py` (created): `list_destinations(session)` and `search_places(session, destination_id, *, q, categories, limit, offset)`. The session is the request's transaction from `DbSession`, as in `trips/service.py`. The service calls `places/repository.py`, maps rows with the schemas' `from_row`, and trims `q`.
-  - `apps/api/app/places/router.py` (modified): imports `places.service` instead of `places.repository`; the handlers only validate the query and call the service.
+  - `apps/backend/app/places/service.py` (created): `list_destinations(session)` and `search_places(session, destination_id, *, q, categories, limit, offset)`. The session is the request's transaction from `DbSession`, as in `trips/service.py`. The service calls `places/repository.py`, maps rows with the schemas' `from_row`, and trims `q`.
+  - `apps/backend/app/places/router.py` (modified): imports `places.service` instead of `places.repository`; the handlers only validate the query and call the service.
   - No behaviour change: responses, status codes, ordering, paging, the empty page for an unknown or inactive destination (PD-IMP-205-7) and the `stay` rejection (PD-IMP-205-8) are unchanged. No test file changed.
-- Router check: `grep -n "repository\|select(\|sqlalchemy" apps/api/app/places/router.py` prints nothing (exit 1).
+- Router check: `grep -n "repository\|select(\|sqlalchemy" apps/backend/app/places/router.py` prints nothing (exit 1).
 
 All commands ran with `TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/travel_test` on the command line, after `make db-up` (`Container group12-db-1 Healthy`).
 

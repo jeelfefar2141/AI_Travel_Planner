@@ -10,8 +10,8 @@
 
 ## Files changed
 
-- `apps/api/app/auth/deps.py`: the shared `DbSession` uses `Depends(db_session, scope="function")`; its docstring states the commit and rollback boundary. All implemented write routes already use this alias, so no router declaration or service needed changing.
-- `apps/api/tests/api/test_commit_before_response.py`: two regression tests use the production dependency and real, independent request transactions. A dedicated migrated database isolates their committed writes and is dropped after each test; no existing fixture changed.
+- `apps/backend/app/auth/deps.py`: the shared `DbSession` uses `Depends(db_session, scope="function")`; its docstring states the commit and rollback boundary. All implemented write routes already use this alias, so no router declaration or service needed changing.
+- `apps/backend/tests/api/test_commit_before_response.py`: two regression tests use the production dependency and real, independent request transactions. A dedicated migrated database isolates their committed writes and is dropped after each test; no existing fixture changed.
 - This record.
 
 ## Cause and fix
@@ -27,14 +27,14 @@ A fresh throwaway PostgreSQL **16.2** with pgvector **0.6.2** was started on loo
 | Command | Result |
 | --- | --- |
 | Installed-version inspection | `FastAPI 0.162.0`; `Depends` accepts `scope="function"`; installed source closes the function stack before `await response(scope, receive, send)` |
-| `git stash push` restricted to `apps/api/app/auth/deps.py`, then `make test-api ARGS='-k commit_before_response -q'` with the old dependency | `2 failed, 464 deselected, 1 warning in 4.00s` |
+| `git stash push` restricted to `apps/backend/app/auth/deps.py`, then `make test-api ARGS='-k commit_before_response -q'` with the old dependency | `2 failed, 464 deselected, 1 warning in 4.00s` |
 | Old dependency, visibility failure at `test_commit_before_response.py:174` | `assert current["plan_revision"] == edited.json()["plan_revision"]`; `E           assert 1 == 2` |
 | Old dependency, commit-failure response at `test_commit_before_response.py:223` | `assert response.status_code == 500, response.text`; `E           assert 200 == 500` |
 | Restore the stashed dependency fix, then `make test-api ARGS='-k commit_before_response -q'` | `2 passed, 464 deselected, 1 warning in 4.00s` |
 | `make test-api` | `466 passed, 1 warning in 136.11s (0:02:16)` |
 | `make test-authz` | `47 passed in 23.88s` |
-| `ruff check apps/api/app/auth/deps.py apps/api/tests/api/test_commit_before_response.py` | `All checks passed!` |
-| `ruff format --check apps/api/app/auth/deps.py apps/api/tests/api/test_commit_before_response.py` | `2 files already formatted` |
+| `ruff check apps/backend/app/auth/deps.py apps/backend/tests/api/test_commit_before_response.py` | `All checks passed!` |
+| `ruff format --check apps/backend/app/auth/deps.py apps/backend/tests/api/test_commit_before_response.py` | `2 files already formatted` |
 | `git diff --check` | no output, exit 0 |
 
 The warning is the existing Starlette/httpx test-client deprecation. The old-code failures are the expected negative proof, not weakened or skipped tests.

@@ -8,11 +8,11 @@
 
 ## Files changed
 
-- apps/web/components/itinerary/PlacePicker.tsx: accessible dialog, destination search through API-16, trip-day selection, add through API-25 and Undo through API-27 with the returned revision.
-- apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx: mounts picker for saved plans, including empty saved days, and loads trip metadata for all day choices.
-- apps/web/lib/api/client.ts: exact shared stale-plan wording.
-- apps/web/lib/api/queries.ts: EDIT_UNDO_ENABLED = true; server-response merge includes newly created day rows; shared edits refresh costs/summary/versions; stale requests refetch and show Reload.
-- apps/web/tests/unit/itinerary/PlacePicker.test.tsx; this record.
+- apps/frontend-sample/components/itinerary/PlacePicker.tsx: accessible dialog, destination search through API-16, trip-day selection, add through API-25 and Undo through API-27 with the returned revision.
+- apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx: mounts picker for saved plans, including empty saved days, and loads trip metadata for all day choices.
+- apps/frontend-sample/lib/api/client.ts: exact shared stale-plan wording.
+- apps/frontend-sample/lib/api/queries.ts: EDIT_UNDO_ENABLED = true; server-response merge includes newly created day rows; shared edits refresh costs/summary/versions; stale requests refetch and show Reload.
+- apps/frontend-sample/tests/unit/itinerary/PlacePicker.test.tsx; this record.
 - Minimal extra test file: ItemEditor.test.tsx now requires Undo to be present in both removal cases, matching IMD-157 activation. No test weakened.
 
 ## Commands and results

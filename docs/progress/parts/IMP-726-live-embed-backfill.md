@@ -16,9 +16,9 @@
 
 ## Changed files
 
-- `apps/api/app/rag/service.py`, `repository.py` (the `missing_only` option)
-- `apps/api/app/places/live_import.py`: the import CLI, which the card prompt names ("service and the import CLI"); it is outside `app/rag/`
-- `apps/api/tests/api/test_live_guides_index.py` (two tests and one helper added)
+- `apps/backend/app/rag/service.py`, `repository.py` (the `missing_only` option)
+- `apps/backend/app/places/live_import.py`: the import CLI, which the card prompt names ("service and the import CLI"); it is outside `app/rag/`
+- `apps/backend/tests/api/test_live_guides_index.py` (two tests and one helper added)
 - `docs/progress/parts/IMP-726-live-embed-backfill.md` (this record)
 
 ## Commands

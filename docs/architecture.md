@@ -6,7 +6,7 @@
 | Owner | Manal Patel (IMP-707 part "Architecture and API documentation") |
 | Version | 1.0 (draft for SG-7), 19 November 2026 |
 | Card | IMP-707, US-145, NFR-033 |
-| Built from | `docs/spec/IMPLEMENTATION_SPEC.md` v1.3 §1.5, §3, §4, §6.4, §8; `docs/spec/AMENDMENT_A1_AWS_RAG.md` (A1) §2 to §8; `docs/spec/DECISION_REGISTER.md`; the code, workflows and `infra/aws/` templates on `main` at `f75aa94` |
+| Built from | `docs/spec/IMPLEMENTATION_SPEC.md` v1.3 §1.5, §3, §4, §6.4, §8; `docs/spec/AMENDMENT_A1_AWS_RAG.md` (A1) §2 to §8; `docs/spec/DECISION_REGISTER.md`; the code, workflows and `infrastructure/aws/` templates on `main` at `f75aa94` |
 | Related documents | [SRS and data model](srs.md), [API](api.md), [Test plan](test-plan.md), [AWS set-up](guides/aws-setup.md), [Deployment](guides/deployment.md), [RAG corpus](guides/rag-corpus.md) |
 
 **Precedence.** Where this document and the specification v1.4 (v1.3 plus Amendment A1) differ, the specification wins. Section 11 lists where the built or deployed system differs from the documented design (US-145 AC2). All diagrams are Mermaid; their rendering was not checked in this run (no Mermaid renderer in the container).
@@ -51,7 +51,7 @@ flowchart LR
 
 ### 2.1 Resources
 
-Source: A1 §3 and §4, `infra/aws/` (set-up scripts `01_budget.sh` to `06_services.sh`, service templates `services/api.staging.json.tmpl` and `services/web.staging.json.tmpl`), `.github/workflows/deploy-staging.yml` and `deploy-production.yml`.
+Source: A1 §3 and §4, `infrastructure/aws/` (set-up scripts `01_budget.sh` to `06_services.sh`, service templates `services/api.staging.json.tmpl` and `services/web.staging.json.tmpl`), `.github/workflows/deploy-staging.yml` and `deploy-production.yml`.
 
 ```mermaid
 flowchart TB
@@ -103,7 +103,7 @@ flowchart TB
 | Logs | CloudWatch log group per service, 7 days | A1 §4.1 |
 | Cost guardrails | Budget USD 50 a month with alerts at USD 25 and 50; one task per staging service; no NAT gateway; production only from Sprint 8; staging off between staging windows | A1 §4.7, IMD-104, IMD-137 |
 
-The set-up scripts in `infra/aws/` are run only by the AWS account owner (Kirtan), from his own terminal or CloudShell (A1 §4.1). Steps and the cost table are in [aws-setup.md](guides/aws-setup.md).
+The set-up scripts in `infrastructure/aws/` are run only by the AWS account owner (Kirtan), from his own terminal or CloudShell (A1 §4.1). Steps and the cost table are in [aws-setup.md](guides/aws-setup.md).
 
 ### 2.2 Environments
 
@@ -115,10 +115,10 @@ The set-up scripts in `infra/aws/` are run only by the AWS account owner (Kirtan
 | Auth | Supabase CLI local Auth (HS256) | Minted HS256 test tokens; E2E uses the local stack | Hosted Supabase Auth (JWKS, IMD-123) | Same project as staging (IMD-101) |
 | AI provider | `MOCK` with `MOCK_PROVIDER_SCENARIO`; MOCK embeddings | `MOCK` only; no key in PR CI | `GEMINI`; `MOCK` for the failure demo (IMD-33) | `GEMINI`; `MOCK` refused at start-up |
 | RAG index | `make rag-index` after `make seed` (MOCK embeddings) | Built by test fixtures with MOCK embeddings | Built by the release task with Gemini embeddings | Same as staging |
-| Secrets live in | Untracked `apps/api/.env`, `apps/web/.env.local` | GitHub Actions (none for PR jobs) | SSM Parameter Store | SSM Parameter Store |
+| Secrets live in | Untracked `apps/backend/.env`, `apps/frontend-sample/.env.local` | GitHub Actions (none for PR jobs) | SSM Parameter Store | SSM Parameter Store |
 | Deployed by | The member | The pipeline | `deploy-staging.yml` after `ci.yml` succeeds on `main` | Kirtan, by hand from a tag, `deploy-production.yml` |
 
-Source: A1 §4.2. The staging API template sets `AI_PROVIDER=GEMINI`, `GEMINI_MODEL_ID=gemini-3.5-flash-lite`, `GEMINI_EMBEDDING_MODEL_ID=gemini-embedding-2`, `PROMPT_TEMPLATE_VERSION=v2`, `DB_AUTH_STUB=true` and `SEED_DIRS=data/places/ahmedabad` (`infra/aws/services/api.staging.json.tmpl`). The web image receives the four `NEXT_PUBLIC_*` values as build arguments, so each environment has its own web image (A1 §4.3).
+Source: A1 §4.2. The staging API template sets `AI_PROVIDER=GEMINI`, `GEMINI_MODEL_ID=gemini-3.5-flash-lite`, `GEMINI_EMBEDDING_MODEL_ID=gemini-embedding-2`, `PROMPT_TEMPLATE_VERSION=v2`, `DB_AUTH_STUB=true` and `SEED_DIRS=data/places/ahmedabad` (`infrastructure/aws/services/api.staging.json.tmpl`). The web image receives the four `NEXT_PUBLIC_*` values as build arguments, so each environment has its own web image (A1 §4.3).
 
 ### 2.3 Deploy flow
 
@@ -156,7 +156,7 @@ The container never migrates on start (IMD-38). Production migrations are forwar
 
 ### 3.1 Layers
 
-The API is a modular monolith (`apps/api/app/`). In every module, routers call services, services call domain code and repositories, and clients and adapters sit at the bottom (specification §3.2, the project rules §4).
+The API is a modular monolith (`apps/backend/app/`). In every module, routers call services, services call domain code and repositories, and clients and adapters sit at the bottom (specification §3.2, the project rules §4).
 
 | Layer | Files | May import | Must not |
 | --- | --- | --- | --- |
@@ -166,7 +166,7 @@ The API is a modular monolith (`apps/api/app/`). In every module, routers call s
 | Repositories | `repository.py`, `db/models/` | `db` | Business rules |
 | Clients and adapters | `ai/providers/*`, `routing/client.py` | `schemas`, `core.config` | Be imported except by `ai/factory.py` (adapters) or the owning service (clients) |
 
-`make imports` checks six import-linter contracts in `apps/api/.importlinter`; in this run it reported `Contracts: 6 kept, 0 broken.`:
+`make imports` checks six import-linter contracts in `apps/backend/.importlinter`; in this run it reported `Contracts: 6 kept, 0 broken.`:
 
 1. Layers: router > service > domain, repository > client, providers (every module).
 2. Vendor isolation: `google` (`google.genai`) only in `app.ai.providers.gemini`.
@@ -192,7 +192,7 @@ A module may call only modules of a lower rank (specification §3.9, A1 §8.1). 
 | 4 | MOD-B09 budget | `app/budget` | `budget_settings` |
 | 4 | MOD-B07 validation | `app/validation` | none (findings written through MOD-B08) |
 | 5 | MOD-B06 generation | `app/generation` | `ai_generations` |
-| 6 | MOD-B15 evaluation | `app/evaluation` | files under `eval/` only |
+| 6 | MOD-B15 evaluation | `app/evaluation` | files under `evaluation/` only |
 
 ```mermaid
 flowchart TB
@@ -223,10 +223,10 @@ Arrows point to the callee and show the main service calls; the binding rule is 
 
 ## 4. Frontend
 
-- Next.js 16 App Router (`apps/web`, `next` 16.4.3, React 19.3.0), Tailwind CSS, shadcn/ui, TanStack Query, react-hook-form and zod, dnd-kit, MapLibre GL with OpenFreeMap tiles (`apps/web/package.json`).
-- Routes (`apps/web/app/`): `(public)` landing, `/sign-in`, `/sign-up`; `/auth/callback`; `(app)` `/dashboard`, `/profile`, `/trips/new`, and per trip `/edit`, `/explore`, `/generate`, `/itinerary`, `/costs`, `/summary`, `/versions`.
-- Components by area in `apps/web/components/`: auth, costs, generation, itinerary, labels, map, places, profile, shell, states, trips, ui, versions.
-- The API client is generated from the contract: `apps/web/lib/api/schema.d.ts` (openapi-typescript) used through openapi-fetch; `make openapi-check` verifies it is current.
+- Next.js 16 App Router (`apps/frontend-sample`, `next` 16.4.3, React 19.3.0), Tailwind CSS, shadcn/ui, TanStack Query, react-hook-form and zod, dnd-kit, MapLibre GL with OpenFreeMap tiles (`apps/frontend-sample/package.json`).
+- Routes (`apps/frontend-sample/app/`): `(public)` landing, `/sign-in`, `/sign-up`; `/auth/callback`; `(app)` `/dashboard`, `/profile`, `/trips/new`, and per trip `/edit`, `/explore`, `/generate`, `/itinerary`, `/costs`, `/summary`, `/versions`.
+- Components by area in `apps/frontend-sample/components/`: auth, costs, generation, itinerary, labels, map, places, profile, shell, states, trips, ui, versions.
+- The API client is generated from the contract: `apps/frontend-sample/lib/api/schema.d.ts` (openapi-typescript) used through openapi-fetch; `make openapi-check` verifies it is current.
 - The browser displays what the API returns; it never computes prices, totals, times or travel gaps (the project rules §4 rule 5). Only the four `NEXT_PUBLIC_*` values reach it.
 
 ## 5. Authentication and authorization
@@ -299,7 +299,7 @@ When the model is unavailable or its answer stays unusable after repair, `genera
 
 ## 7. RAG pipeline
 
-Retrieval-augmented generation is part of the MVP (C-13, FR-136 to FR-140, IMD-105). It is built only from `google-genai` (through `ModelProvider`) and pgvector in the same PostgreSQL database; no LangChain, LlamaIndex or separate vector database. Code: `apps/api/app/rag/` (MOD-B18), `app/generation/retrieval.py`, `app/validation/output_check.py`, `apps/web/components/itinerary/ItemSources.tsx`.
+Retrieval-augmented generation is part of the MVP (C-13, FR-136 to FR-140, IMD-105). It is built only from `google-genai` (through `ModelProvider`) and pgvector in the same PostgreSQL database; no LangChain, LlamaIndex or separate vector database. Code: `apps/backend/app/rag/` (MOD-B18), `app/generation/retrieval.py`, `app/validation/output_check.py`, `apps/frontend-sample/components/itinerary/ItemSources.tsx`.
 
 ### 7.1 Indexing (offline, per release)
 
@@ -324,7 +324,7 @@ flowchart LR
 | Chunking | Split by `##` heading, pack paragraphs up to 800 characters, overlap up to 120 characters, every chunk 1 to 1,200 characters, `token_estimate = ceil(chars / 4)` | A1 §6.4, `rag/constants.py` |
 | Embeddings | Gemini model `GEMINI_EMBEDDING_MODEL_ID` (`gemini-embedding-2` or `gemini-embedding-001`), 768 dimensions, one `Content` per text, normalised in code; MOCK `mock-embed-v1` hashes tokens into 768 dimensions with no network call | A1 §6.5, IMD-106 |
 | Index run | Upsert by `doc_key` and `(document_id, chunk_index)`; changed content clears the embedding; removed documents and chunks become inactive, never deleted; exit codes 0 success, 1 gate errors with `--strict`, 2 usage error, 3 embedding provider unavailable | A1 §6.6, IMD-110 |
-| Where it runs | `make rag-index` locally; the release task runs `python -m app.rag.index --strict` on every deploy; exit 3 only warns | A1 §4.5, `apps/api/scripts/release.sh` |
+| Where it runs | `make rag-index` locally; the release task runs `python -m app.rag.index --strict` on every deploy; exit 3 only warns | A1 §4.5, `apps/backend/scripts/release.sh` |
 
 Data in the repository at `f75aa94`: 15 Ahmedabad guides (`data/guides/ahmedabad/`) with a reviewer's quality report, and three SAMPLE guides. Destination 2 has no data yet (IMP-603 pending).
 
@@ -362,7 +362,7 @@ flowchart TB
 | Degradation | Any embedding error, or no active chunk with the active embedding model, gives `lexical_fallback`; the generation continues | IMD-112 |
 | Evaluation | `make eval DATASET=retrieval/v1 ARGS='--suite retrieval'` reports `recall@6`, place hit rate (vector and lexical), citation validity and grounding rate | A1 §6.14, IMP-318 |
 
-Constants (`apps/api/app/rag/constants.py`, checked in this run): `RAG_EMBED_DIM` 768, `RAG_EMBED_BATCH` 32, `RAG_CHUNK_MAX_CHARS` 800, `RAG_CHUNK_OVERLAP_CHARS` 120, `RAG_QUERY_MAX_CHARS` 1000, `RAG_GUIDE_CANDIDATES` 20, `RAG_TOP_K_GUIDE` 6, `RAG_MMR_LAMBDA` 0.7, `RAG_MAX_CHUNKS_PER_DOCUMENT` 2, `RAG_TOP_K_PLACE` 6, `RAG_MAX_PASSAGES` 12, `GUIDE_MIN_CHARS` 300, `GUIDE_MAX_CHARS` 6000.
+Constants (`apps/backend/app/rag/constants.py`, checked in this run): `RAG_EMBED_DIM` 768, `RAG_EMBED_BATCH` 32, `RAG_CHUNK_MAX_CHARS` 800, `RAG_CHUNK_OVERLAP_CHARS` 120, `RAG_QUERY_MAX_CHARS` 1000, `RAG_GUIDE_CANDIDATES` 20, `RAG_TOP_K_GUIDE` 6, `RAG_MMR_LAMBDA` 0.7, `RAG_MAX_CHUNKS_PER_DOCUMENT` 2, `RAG_TOP_K_PLACE` 6, `RAG_MAX_PASSAGES` 12, `GUIDE_MIN_CHARS` 300, `GUIDE_MAX_CHARS` 6000.
 
 ## 8. Edits
 
@@ -410,7 +410,7 @@ Source: specification §3.8 and A1 §3.
 
 ## 10. Data model (ER diagram)
 
-The schema is the SQL in `apps/api/migrations/sql/0001` to `0007` (17 tables). The full diagram with key columns, every column, constraints, indexes and RLS policies are in [srs.md](srs.md) §9. Relationships:
+The schema is the SQL in `apps/backend/migrations/sql/0001` to `0007` (17 tables). The full diagram with key columns, every column, constraints, indexes and RLS policies are in [srs.md](srs.md) §9. Relationships:
 
 ```mermaid
 erDiagram
@@ -451,8 +451,8 @@ The deployed staging system was not inspected in this run: staging is off betwee
 | A-01 | §1.4, §1.5 and §3.1 (v1.3): Vercel, Render, Supabase Postgres | AWS ECS Express Mode, RDS, Supabase Auth only; no Vercel or Render configuration exists | A1 §0 to §4, IMD-99 to IMD-104 |
 | A-02 | §3.9: extension modules MOD-B12, MOD-B16, MOD-B17 and their tables | Not built; `app/` has no `prep`, `weather` or `context` module | IMD-65 |
 | A-03 | §3.9 and §5.2: `trip_places` written by MOD-B04 | Written by `app/trips/repository.py` (MOD-B03) | IMD-190 |
-| A-04 | §6.6.1 API-01: "used by Render health check" | `/health` is the health check of the Express Mode API service (`healthCheckPath` in `infra/aws/services/api.staging.json.tmpl`) | A1 §4.1 |
-| A-05 | A1 §4.1: production services and database `travel_production` | Only staging templates exist (`*.staging.json.tmpl`); production is created in IMP-801 (Sprint 8) | A1 §4.7, `infra/aws/services/` |
+| A-04 | §6.6.1 API-01: "used by Render health check" | `/health` is the health check of the Express Mode API service (`healthCheckPath` in `infrastructure/aws/services/api.staging.json.tmpl`) | A1 §4.1 |
+| A-05 | A1 §4.1: production services and database `travel_production` | Only staging templates exist (`*.staging.json.tmpl`); production is created in IMP-801 (Sprint 8) | A1 §4.7, `infrastructure/aws/services/` |
 | A-06 | A1 §4.2: staging runs continuously with one task per service | Staging is off between planned staging windows; the start and stop log in `docs/guides/deployment.md` §8 has no entry yet | IMD-137 |
 | A-07 | §1.10 and A1 §10.4 SG-3: Gemini generation with `retrieval_mode = vector` on staging | The last recorded staging run (13 November 2026) ended 10 of 10 AI generations `failed` / `config_error` with `lexical_fallback`; still open at SG-6 | `docs/progress/gates.md` SG-4 and SG-6 |
 | A-08 | IMD-139: rollback alarm counts only 5xx and failed health checks | Not applied yet; the observed alarm also counts 4xx | `docs/guides/deployment.md` §9 |
@@ -464,12 +464,12 @@ The deployed staging system was not inspected in this run: staging is off betwee
 
 ## 12. Commands named in this document
 
-Run in RUN-083 on `f75aa94` (Linux container, proxy variables unset, `PYTHONPATH=apps/api`):
+Run in RUN-083 on `f75aa94` (Linux container, proxy variables unset, `PYTHONPATH=apps/backend`):
 
 | Command | Result |
 | --- | --- |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
-| `cd apps/api && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
+| `cd apps/backend && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
 
-**Not verified** in this run (they need a database, Docker, the Supabase stack, AWS, a provider key or the network): `make rag-index`, `make seed`, `make smoke URL=<API URL>`, `make eval DATASET=retrieval/v1 ARGS='--suite retrieval'`, `docker compose up api web`, `sh scripts/release.sh` and the commands it runs (`python -m app.db.auth_stub --if-missing`, `alembic upgrade head`, `python -m app.places.seed <dir>`, `python -m app.rag.index --strict`), and every `aws` command of the deploy workflows and `infra/aws/`.
+**Not verified** in this run (they need a database, Docker, the Supabase stack, AWS, a provider key or the network): `make rag-index`, `make seed`, `make smoke URL=<API URL>`, `make eval DATASET=retrieval/v1 ARGS='--suite retrieval'`, `docker compose up api web`, `sh scripts/release.sh` and the commands it runs (`python -m app.db.auth_stub --if-missing`, `alembic upgrade head`, `python -m app.places.seed <dir>`, `python -m app.rag.index --strict`), and every `aws` command of the deploy workflows and `infrastructure/aws/`.

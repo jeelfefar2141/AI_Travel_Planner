@@ -1,6 +1,6 @@
 # Screen drafts
 
-How a screen part may use a visual draft as a reference, and how the draft is moved into `apps/web` (IMD-117, which replaces IMD-64).
+How a screen part may use a visual draft as a reference, and how the draft is moved into `apps/frontend-sample` (IMD-117, which replaces IMD-64).
 
 ## Purpose
 
@@ -13,7 +13,7 @@ A draft is optional. A screen run can go ahead without one.
 - **The planner** may write a draft prompt for a screen part from §7 and the card.
 - **The screen part's owner** builds the draft. Manasvi, as web lead, can build it if the owner asks.
 - **The operator** keeps the exported draft outside the repository and gives it to the screen part's run.
-- **The screen part's run** moves the look and layout into `apps/web` and writes the card's tests.
+- **The screen part's run** moves the look and layout into `apps/frontend-sample` and writes the card's tests.
 
 ## Rules for the Lovable project
 
@@ -36,10 +36,10 @@ Drafts are built in Lovable. The Lovable project:
 
 - Copy the JSX structure and the Tailwind classes into the files the card lists.
 - Use what the repository already has instead of the draft's own versions:
-  - the shadcn/ui components in `apps/web/components/ui/` and the shared states in `apps/web/components/states/`;
-  - the generated API client and query hooks in `apps/web/lib/api/` (`client.ts`, `queries.ts`), with TanStack Query;
-  - react-hook-form with zod schemas from `apps/web/lib/validation/` for forms.
-- Take field names, values and enums from `apps/web/lib/api/schema.d.ts`, not from the draft.
+  - the shadcn/ui components in `apps/frontend-sample/components/ui/` and the shared states in `apps/frontend-sample/components/states/`;
+  - the generated API client and query hooks in `apps/frontend-sample/lib/api/` (`client.ts`, `queries.ts`), with TanStack Query;
+  - react-hook-form with zod schemas from `apps/frontend-sample/lib/validation/` for forms.
+- Take field names, values and enums from `apps/frontend-sample/lib/api/schema.d.ts`, not from the draft.
 - Throw away the draft's router, mock data, Supabase client, `package.json` and config files.
 - The browser shows prices, totals, times and travel gaps exactly as the API returns them and never calculates them (the project rules §4 rule 5).
 - Add no new dependency unless the pull request gives a reason for it.

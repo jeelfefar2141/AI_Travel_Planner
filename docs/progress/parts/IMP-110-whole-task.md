@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/app/schemas/ai.py` (created, step 1):
+- `apps/backend/app/schemas/ai.py` (created, step 1):
   - **gr-1** `GenerationRequest` follows the §8.6 table field for field: `trip` (dates, `num_days` 1 to 14 and consistent with the dates, travellers 1 to 20 and 0 to 20, `group_needs`, budget or null, `contingency_pct` 0 to 50), `preferences`, `must_visit_place_ids` (at most 10, IMD-40), `shortlist[]`, `day_hints[]`, `limits`, `locked_items[]`, `scope` (`day_number` set exactly for `day`, mirroring the `ai_generations` CHECK), `repair_context` (with the `PlanFinding` shape of the §8.18 repair example), `prompt_template_id` and `prompt_version`. Amounts are two-decimal strings (IMD-05).
   - **io-1** `ItineraryOutput` follows the §8.7 table:
     - `days[]` has 1 to 14 entries, each with `day_number` 1 to 14, `theme` of at most 80 characters, and 1 to 12 `items[]`;
@@ -22,21 +22,21 @@
   - Every model forbids extra fields. `unknown_place_ids(request)` lists the IDs outside the request's shortlist, so step 8 can produce `UNKNOWN_PLACE` (§8.11); parsing itself does not reject them.
   - Vocabularies are `Literal`s copied from the CHECK lists of migrations 0002 to 0004 and IMD-40.
   - The provider result types of §8.3: `ProviderResult[T]`, `UsageMetadata` (four optional counts, never estimated), `HealthStatus` and `ModelMetadata`. `ModificationRequest` and `EditOperations` are empty R2 placeholders, so the interface is complete.
-- `apps/api/app/ai/errors.py` (created, step 3):
+- `apps/backend/app/ai/errors.py` (created, step 3):
   - `ProviderError` is the base (`internal`). Below it are `ProviderTimeout`, `ProviderRateLimited(retry_after_s)` and `ProviderUnavailable` (retryable), and `ProviderQuotaExhausted`, `ProviderInvalidOutput(kind)` and `ProviderConfigError` (not retryable).
   - `ProviderConfigError` has two subclasses, `ProviderAuthError` and `ProviderBadRequest` (§8.3). See PD-IMP-110-1.
   - `retryable` and `failure_reason` are class attributes, typed with `ProviderFailureReason`, the values of the migration 0004 CHECK that a provider error can produce.
   - `ALL_PROVIDER_ERRORS` lists every type.
   - A file-level `ruff: noqa: N818`, with its reason, keeps the §8.3 names, which have no `Error` suffix.
-- `apps/api/app/ai/providers/__init__.py` (created) and `apps/api/app/ai/providers/base.py` (created, step 2): the `ModelProvider` `Protocol` (runtime-checkable) with `name`, `async generate_itinerary(GenerationRequest) -> ProviderResult[ItineraryOutput]`, `async modify_itinerary(ModificationRequest) -> ProviderResult[EditOperations]`, `async health_check() -> HealthStatus` and `get_model_metadata() -> ModelMetadata`.
+- `apps/backend/app/ai/providers/__init__.py` (created) and `apps/backend/app/ai/providers/base.py` (created, step 2): the `ModelProvider` `Protocol` (runtime-checkable) with `name`, `async generate_itinerary(GenerationRequest) -> ProviderResult[ItineraryOutput]`, `async modify_itinerary(ModificationRequest) -> ProviderResult[EditOperations]`, `async health_check() -> HealthStatus` and `get_model_metadata() -> ModelMetadata`.
   - `name` is declared as a read-only member. With a settable attribute typed `ProviderName`, mypy rejects an adapter whose `name` is a single literal, such as `Literal["FINETUNED_MODEL"]`; this was checked with a scratch file. Callers still read it as an attribute.
   - The interface types are re-exported, so code outside `app/ai/` needs only this module.
-- `apps/api/app/ai/providers/finetuned.py` (created, step 4): `FineTunedProvider`, the Stage 2 stub. Its constructor and every operation raise `ProviderBadRequest("FINETUNED_MODEL not enabled in Stage 1")`, which is a `ProviderConfigError` (see PD-IMP-110-2). A `TYPE_CHECKING` block makes `make typecheck` fail if the stub stops matching the interface. Only `app.ai.factory` may import it (`.importlinter`, unchanged).
-- `apps/api/app/schemas/ai_export.py` (created, step 5): `python -m app.schemas.ai_export --out <dir> [--check]` writes `gr-1.schema.json` and `io-1.schema.json` from the models. Each file starts with `$schema` (2020-12) and `$id` (`urn:ai-travel-planner:schema:<version>`) and keeps the generated key order. `--check` exits 1 for a missing or stale file. It sits under `app/schemas/` because §4.6 makes `app/schemas/ai.py` the source of these files.
+- `apps/backend/app/ai/providers/finetuned.py` (created, step 4): `FineTunedProvider`, the Stage 2 stub. Its constructor and every operation raise `ProviderBadRequest("FINETUNED_MODEL not enabled in Stage 1")`, which is a `ProviderConfigError` (see PD-IMP-110-2). A `TYPE_CHECKING` block makes `make typecheck` fail if the stub stops matching the interface. Only `app.ai.factory` may import it (`.importlinter`, unchanged).
+- `apps/backend/app/schemas/ai_export.py` (created, step 5): `python -m app.schemas.ai_export --out <dir> [--check]` writes `gr-1.schema.json` and `io-1.schema.json` from the models. Each file starts with `$schema` (2020-12) and `$id` (`urn:ai-travel-planner:schema:<version>`) and keeps the generated key order. `--check` exits 1 for a missing or stale file. It sits under `app/schemas/` because §4.6 makes `app/schemas/ai.py` the source of these files.
 - `Makefile` (modified, Kirtan's file, `openapi` target only): it now runs the AI schema export into `contracts/ai/`, then prints that the OpenAPI export and web types arrive with IMP-214. `openapi-check` is unchanged (IMP-214). **Reason:** card step 5 ("a schema export function used by `make openapi`"), and §4.7 makes `make openapi` export the AI JSON Schemas. No target was renamed or added.
 - `contracts/ai/gr-1.schema.json`, `contracts/ai/io-1.schema.json` (created by `make openapi`, committed).
-- `apps/api/tests/fixtures/ai.py` (created): SAMPLE gr-1 request data, the §8.7 io-1 example, and `DoubleProvider`, an in-test `ModelProvider` with no SDK and no network. It builds io-1 from the day hints or raises the error it was given, and stands in for MOCK until IMP-207.
-- `apps/api/tests/unit/ai/test_schemas.py` (created, step 6; TC-156, TC-157):
+- `apps/backend/tests/fixtures/ai.py` (created): SAMPLE gr-1 request data, the §8.7 io-1 example, and `DoubleProvider`, an in-test `ModelProvider` with no SDK and no network. It builds io-1 from the day hints or raises the error it was given, and stands in for MOCK until IMP-207.
+- `apps/backend/tests/unit/ai/test_schemas.py` (created, step 6; TC-156, TC-157):
   - The io-1 example is valid.
   - Extra fields fail at each level: `price`, `travel_minutes`, `opening_hours` and `total` on the output, a day or an item.
   - The io-1 schema declares exactly the 11 allowed property names.
@@ -47,8 +47,8 @@
   - TC-156: an AST scan finds no `google` import in `app/` outside `app/ai/providers/gemini.py`.
   - TC-157: a stub generation service written against `ModelProvider` runs unchanged with the double, and sees a `ProviderTimeout` as the shared type.
   - The fine-tuned stub raises `ProviderConfigError` (and `ProviderBadRequest`) on construction and on every operation.
-- `apps/api/tests/unit/ai/test_provider_errors.py` (created; TC-005): reads the `failure_reason` CHECK list from `apps/api/migrations/sql/0004_ai_and_plan.sql` and asserts it equals the 8 known values. It then checks that every error type's `failure_reason` is in that list, that `ALL_PROVIDER_ERRORS` holds every subclass, the retry flags and reasons of the §8.3 table, the shared configuration base, and the error details. (It is named `test_provider_errors.py` because `tests/unit/core/test_errors.py` already exists and the test folders have no `__init__.py`.)
-- `apps/api/tests/contract/test_provider_contract.py` (created, step 6 skeleton; TC-001, TC-158): parameterised over `ADAPTERS`. Today that holds only `double`, with commented places for IMP-207 (`mock`), IMP-301 (`gemini_recorded`) and IMP-512 (the complete suite). It checks:
+- `apps/backend/tests/unit/ai/test_provider_errors.py` (created; TC-005): reads the `failure_reason` CHECK list from `apps/backend/migrations/sql/0004_ai_and_plan.sql` and asserts it equals the 8 known values. It then checks that every error type's `failure_reason` is in that list, that `ALL_PROVIDER_ERRORS` holds every subclass, the retry flags and reasons of the §8.3 table, the shared configuration base, and the error details. (It is named `test_provider_errors.py` because `tests/unit/core/test_errors.py` already exists and the test folders have no `__init__.py`.)
+- `apps/backend/tests/contract/test_provider_contract.py` (created, step 6 skeleton; TC-001, TC-158): parameterised over `ADAPTERS`. Today that holds only `double`, with commented places for IMP-207 (`mock`), IMP-301 (`gemini_recorded`) and IMP-512 (the complete suite). It checks:
   - the interface: four operations with the interface's signatures and async-ness;
   - a valid io-1 `ProviderResult` with shortlisted IDs and non-negative or null usage;
   - the `HealthStatus` and `ModelMetadata` shapes;
@@ -56,7 +56,7 @@
   - seven failure types surfacing as the shared types with their reasons.
 - This record (created).
 
-`apps/api/migrations/sql/0004_ai_and_plan.sql`, `.importlinter`, `app/core/` and `tests/conftest.py` are unchanged.
+`apps/backend/migrations/sql/0004_ai_and_plan.sql`, `.importlinter`, `app/core/` and `tests/conftest.py` are unchanged.
 
 ## Checks that the tests can fail
 
@@ -77,7 +77,7 @@ Each change was undone afterwards; `git status` showed no tracked file changed.
 | `make openapi && git diff --exit-code contracts/ai` | `openapi: OpenAPI export and web types not yet implemented (IMP-214)`; `git diff` printed nothing, exit 0 |
 | `python -m app.schemas.ai_export --out ../../contracts/ai --check` | exit 0 |
 | `make lint` | `All checks passed!` (ruff) … `All matched files use Prettier code style!` |
-| `make typecheck` | `Success: no issues found in 37 source files`; last line `✓ Types generated successfully` (first attempt failed in `apps/web/.next/dev/types`, stale generated files from another branch's dev server; that ignored cache was removed and the run repeated) |
+| `make typecheck` | `Success: no issues found in 37 source files`; last line `✓ Types generated successfully` (first attempt failed in `apps/frontend-sample/.next/dev/types`, stale generated files from another branch's dev server; that ignored cache was removed and the run repeated) |
 | `make imports` | `Contracts: 3 kept, 0 broken.` |
 | `make db-up` | ` Container group12-db-1 Healthy ` |
 | `make test` | test-unit `======================== 153 passed, 1 warning in 2.89s ========================`, test-contract `11 passed`, test-api `44 passed`, test-authz `1 passed`; last line `   Duration  1.79s (environment 60%, tests 15%, setup 13%, import 9%, transform 3%)` |

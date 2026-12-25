@@ -9,8 +9,8 @@
 
 ## Changed files
 
-- `apps/api/app/auth/tokens.py`: `CLOCK_LEEWAY_S = 30`, a named constant with its one-line reason, passed as `leeway=` to `jwt.decode`. It covers HS256 and JWKS alike, since both go through `_decode`. Audience (`authenticated`), required claims (`exp`, `sub`, `aud`) and the algorithm lists (`HS256`; `ES256`, `RS256`, `EdDSA` for JWKS) are unchanged. There is no issuer check before or after. The module docstring states the leeway.
-- `apps/api/tests/unit/auth/test_tokens.py`: three tests. They use a generated P-256 key served as a JWKS key set through the real `jwt.PyJWKClient`, with `fetch_data` overridden to return the local set, so there is no network call and the `kid` lookup is the library's own.
+- `apps/backend/app/auth/tokens.py`: `CLOCK_LEEWAY_S = 30`, a named constant with its one-line reason, passed as `leeway=` to `jwt.decode`. It covers HS256 and JWKS alike, since both go through `_decode`. Audience (`authenticated`), required claims (`exp`, `sub`, `aud`) and the algorithm lists (`HS256`; `ES256`, `RS256`, `EdDSA` for JWKS) are unchanged. There is no issuer check before or after. The module docstring states the leeway.
+- `apps/backend/tests/unit/auth/test_tokens.py`: three tests. They use a generated P-256 key served as a JWKS key set through the real `jwt.PyJWKClient`, with `fetch_data` overridden to return the local set, so there is no network call and the `kid` lookup is the library's own.
   - an ES256 token is accepted;
   - `iat` 20 s in the future is accepted and 40 s is refused;
   - an expired token (`exp` 60 s ago) is refused.

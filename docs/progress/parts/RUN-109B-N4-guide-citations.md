@@ -41,10 +41,10 @@ Validation:
 - `ruff check .`: `All checks passed!`; `ruff format --check .`: `283 files already formatted`.
 - `mypy app`: `Success: no issues found in 140 source files`.
 - `make imports`: `Contracts: 8 kept, 0 broken.`
-- `make openapi-check`: `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date`.
+- `make openapi-check`: `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date`.
 
 MOCK evaluation (v2, three repeats for the generation suites; metadata and metrics in
-`eval/reports/RUN-109B-N4-mock.json`):
+`evaluation/reports/RUN-109B-N4-mock.json`):
 
 ```text
 trips/v1: schema/place IDs/usable 45/45; citation validity N/A (0 citations); grounding rate 0.0000 (0/507 notes).

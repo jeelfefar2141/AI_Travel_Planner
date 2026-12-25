@@ -1,4 +1,4 @@
-# Build context at the repository root, used by apps/api/Dockerfile (IMP-218). Env files, virtual
+# Build context at the repository root, used by apps/backend/Dockerfile (IMP-218). Env files, virtual
 # environments, dependencies and git history never enter it.
 .git
 **/node_modules
@@ -6,7 +6,7 @@
 **/.venv
 **/.env*
 **/__pycache__
-infra/aws/env.sh
+infrastructure/aws/env.sh
 graphify-out
 # SAMPLE data never reaches a deployed image; the release task loads data/places and data/guides.
 data/fixtures

@@ -11,15 +11,15 @@
   `STAGING_GROQ_MODEL_ID`, `PRODUCTION_GROQ_MODEL_ID`. The existing envsubst renderer fills plain
   API environment. Both update helpers remove the Groq SSM reference when the model is empty;
   web templates with no secrets continue to render.
-- `infra/aws/services/api.staging.json.tmpl`: plain `GROQ_MODEL_ID` and secret reference to
+- `infrastructure/aws/services/api.staging.json.tmpl`: plain `GROQ_MODEL_ID` and secret reference to
   `/group12/staging/GROQ_API_KEY`. No secret value is in the repository.
-- `infra/aws/env.sh.example`, `06_services.sh`: first-time setup setting defaults empty, including
+- `infrastructure/aws/env.sh.example`, `06_services.sh`: first-time setup setting defaults empty, including
   old env.sh copies. Its pure renderer also omits the secret reference when Groq is off.
 - `docs/guides/deployment.md`: Kirtan creates the SecureString before enabling the model; includes
   a placeholder command using hidden keyboard input and stdin, variable commands and a runbook
   check for `provider: GROQ`/actual model when Gemini really fails. Otherwise report recorded-test
   coverage. Do not force staging failures.
-- `apps/api/tests/unit/core/test_groq_deploy.py`: offline checks execute the real setup renderer and
+- `apps/backend/tests/unit/core/test_groq_deploy.py`: offline checks execute the real setup renderer and
   both workflow jq filters with enabled/disabled model values and API/web configurations.
 
 ## Commands and results
@@ -27,7 +27,7 @@
 | Command | Result line |
 | --- | --- |
 | `.venv/bin/pytest -q tests/unit/core/test_groq_deploy.py tests/unit/generation/test_provider_chain.py` | `28 passed in 3.52s` |
-| `bash -n infra/aws/06_services.sh` | exit 0, no output |
+| `bash -n infrastructure/aws/06_services.sh` | exit 0, no output |
 | `make lint` | `All checks passed!`; `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 140 source files`; `✓ Types generated successfully` (exit 0) |
 

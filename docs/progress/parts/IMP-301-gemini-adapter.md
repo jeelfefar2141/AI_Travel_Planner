@@ -11,14 +11,14 @@
 
 ## Changed files
 
-- `apps/api/app/ai/providers/gemini.py` (created): `GeminiProvider(settings)`.
+- `apps/backend/app/ai/providers/gemini.py` (created): `GeminiProvider(settings)`.
   - `_call_vendor` is the only vendor call: Interactions API, `store=False`, io-1 wire schema, lowest thinking level, no sampling parameter.
   - `parse_output` gives the invalid-output kinds, `map_status_error` the shared errors. The error code is read before the status, and vendor text is never read.
   - It also holds usage mapping, `generation_settings`, `health_check` and `get_model_metadata`.
-- `apps/api/app/ai/factory.py`: the GEMINI branch builds `GeminiProvider`, and the IMP-208 stand-in is removed.
-- `apps/api/pyproject.toml`: `google-genai==2.34.0` (was `>=2.34,<3`).
-- `apps/api/tests/contract/test_provider_contract.py`: `gemini_recorded` joins the suite through a fake transport; TC-003, TC-004, TC-005 and the `live` test TC-029.
-- `apps/api/tests/unit/ai/test_factory.py`: the three stand-in assertions now describe the adapter, with a new test for each missing setting.
+- `apps/backend/app/ai/factory.py`: the GEMINI branch builds `GeminiProvider`, and the IMP-208 stand-in is removed.
+- `apps/backend/pyproject.toml`: `google-genai==2.34.0` (was `>=2.34,<3`).
+- `apps/backend/tests/contract/test_provider_contract.py`: `gemini_recorded` joins the suite through a fake transport; TC-003, TC-004, TC-005 and the `live` test TC-029.
+- `apps/backend/tests/unit/ai/test_factory.py`: the three stand-in assertions now describe the adapter, with a new test for each missing setting.
 
 `app/core/config.py` and `app/ai/errors.py` needed no change: the settings and error types already exist. `make live-smoke` already exists and runs `tests/contract -m live`, so the Makefile is unchanged. `make test-contract` excludes the `live` test, and no other test target collects it.
 
@@ -32,7 +32,7 @@ The spike (part `spike-recordings`) found no fact that contradicts this part, so
 | `make lint` | `All checks passed!` (ruff); `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 87 source files` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` (via `make check`, `TEST_DATABASE_URL` = the §4.7 default on `pgvector/pgvector:pg16`) | unit `446 passed, 1 warning`; contract `64 passed, 1 deselected, 1 warning`; api `232 passed, 1 warning`; authz `28 passed`; web `Tests  80 passed (80)` |
 | `make check` | exit 0 |
 

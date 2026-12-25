@@ -7,10 +7,10 @@
 
 ## Changes
 
-- Both deploy workflows resolve optional `<ENV>_WEB_APP_DIR` to `apps/web` when unset or empty.
-  The selected directory supplies the build context and Dockerfile. Only `apps/demo-web` gets
+- Both deploy workflows resolve optional `<ENV>_WEB_APP_DIR` to `apps/frontend-sample` when unset or empty.
+  The selected directory supplies the build context and Dockerfile. Only `apps/frontend` gets
   `API_ORIGIN` from the existing API URL and `NEXT_PUBLIC_API_BASE_URL=/api/v1`.
-- `apps/demo-web/Dockerfile` uses the existing `node:22-slim` base, `npm ci`, `next build`,
+- `apps/frontend/Dockerfile` uses the existing `node:22-slim` base, `npm ci`, `next build`,
   non-root `node`, port 3000 and `next start`. Public values and the API origin are available
   during build and in the image environment. Full dependencies support `next.config.ts` at startup.
   The companion `.dockerignore` matches the existing web exclusions, including environment files.

@@ -31,7 +31,7 @@ only summary lines were extracted into the tracked text file.
 | CI web audit | `11 moderate severity vulnerabilities` |
 | CI installer-only audit | `Found 12 known vulnerabilities in 1 package` |
 
-Validation: spec/tag/helper names checked against `apps/web/e2e/`, workflow commands, implementation
+Validation: spec/tag/helper names checked against `apps/frontend-sample/e2e/`, workflow commands, implementation
 NFR register and downloaded logs. Coverage/tool code is validated in the other owner records.
 No source tests or UI changed in this part. `git diff --check`: exit 0.
 

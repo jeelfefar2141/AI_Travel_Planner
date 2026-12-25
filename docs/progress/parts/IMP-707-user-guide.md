@@ -14,18 +14,18 @@
 
 ## What was done
 
-Card step 3: the user guide covers account creation, the trip wizard, generation (privacy notice, progress, rule-based fallback, daily limit), reading the itinerary, every edit control (time, remove, add, move, drag, lock, replace, regenerate), costs, the labels Estimate, Curated, Unavailable, Traveller input and AI-written, the other trip pages, and known limits including "curated destinations only". It was drafted from the code at f75aa94 (`apps/web/app`, `apps/web/components`, `apps/web/lib`, and the API rules in `apps/api/app/generation/service.py`, `apps/api/app/trips/service.py`, `apps/api/app/places/import_pipeline.py`), from `infra/aws/services/api.staging.json.tmpl` for the staging limits, and from specification §7.8 and §7.9. Every screen text quoted in the guide was copied from the source files. Screenshots are placeholders "Screenshot to be added by Jeel: <screen>" (16 placeholders). No image was generated.
+Card step 3: the user guide covers account creation, the trip wizard, generation (privacy notice, progress, rule-based fallback, daily limit), reading the itinerary, every edit control (time, remove, add, move, drag, lock, replace, regenerate), costs, the labels Estimate, Curated, Unavailable, Traveller input and AI-written, the other trip pages, and known limits including "curated destinations only". It was drafted from the code at f75aa94 (`apps/frontend-sample/app`, `apps/frontend-sample/components`, `apps/frontend-sample/lib`, and the API rules in `apps/backend/app/generation/service.py`, `apps/backend/app/trips/service.py`, `apps/backend/app/places/import_pipeline.py`), from `infrastructure/aws/services/api.staging.json.tmpl` for the staging limits, and from specification §7.8 and §7.9. Every screen text quoted in the guide was copied from the source files. Screenshots are placeholders "Screenshot to be added by Jeel: <screen>" (16 placeholders). No image was generated.
 
 The guide contains no shell command, so card step 5 ("run every command it documents") has nothing to run for this part.
 
 ## Commands run
 
-All run in this worktree at base f75aa94 with no product change, with `PYTHONPATH=/home/user/wt-S7B-docs-guides/apps/api` and the proxy variables unset.
+All run in this worktree at base f75aa94 with no product change, with `PYTHONPATH=/home/user/wt-S7B-docs-guides/apps/backend` and the proxy variables unset.
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
 | `make help` | exit 0 (prints the target list, first line `Targets (specification §4.7):`) |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make lint` | `All checks passed!`; `234 files already formatted`; `All matched files use Prettier code style!` (eslint printed no finding) |
 | `make typecheck` | `Success: no issues found in 123 source files`; `✓ Types generated successfully` (tsc printed no error) |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |

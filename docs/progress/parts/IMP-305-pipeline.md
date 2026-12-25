@@ -11,15 +11,15 @@
 
 ## Changed files
 
-- `apps/api/app/generation/pipeline.py`: `enforce_input_limit`, then `record_settings` with `truncated_count` and the adapter's settings, the provider call, the step 8 hook `output_problem` (IMP-306) and the step 9 hook `recalculate` (IMP-308). Only what `recalculate` returns is saved.
-- `apps/api/app/generation/retrieval.py`: `ranked_shortlist` runs `retrieve_candidates` and `rank_shortlist` (steps 3 and 4).
-- `apps/api/app/generation/request_builder.py`: `build` takes the ranked shortlist, and `hours_summary` gives the stored hours on the trip's weekdays. This closes two IMP-303 open issues (the first-40-by-name shortlist and the label-only hours).
-- `apps/api/app/generation/records.py`: `truncated_count` joins the allowed settings keys.
-- `apps/api/app/generation/repository.py`: `record_settings`. `apps/api/app/places/repository.py`: `destination_by_id`, for the ranking area.
-- `apps/api/app/ai/providers/base.py`: the docstring lists `app.ai.limits` among the modules that code outside `app/ai/` may use.
+- `apps/backend/app/generation/pipeline.py`: `enforce_input_limit`, then `record_settings` with `truncated_count` and the adapter's settings, the provider call, the step 8 hook `output_problem` (IMP-306) and the step 9 hook `recalculate` (IMP-308). Only what `recalculate` returns is saved.
+- `apps/backend/app/generation/retrieval.py`: `ranked_shortlist` runs `retrieve_candidates` and `rank_shortlist` (steps 3 and 4).
+- `apps/backend/app/generation/request_builder.py`: `build` takes the ranked shortlist, and `hours_summary` gives the stored hours on the trip's weekdays. This closes two IMP-303 open issues (the first-40-by-name shortlist and the label-only hours).
+- `apps/backend/app/generation/records.py`: `truncated_count` joins the allowed settings keys.
+- `apps/backend/app/generation/repository.py`: `record_settings`. `apps/backend/app/places/repository.py`: `destination_by_id`, for the ranking area.
+- `apps/backend/app/ai/providers/base.py`: the docstring lists `app.ai.limits` among the modules that code outside `app/ai/` may use.
 - Tests: `tests/unit/generation/test_pipeline.py` (created); `tests/api/test_generations.py`, `tests/unit/generation/test_request_builder.py` (modified). `test_the_request_holds_only_trip_data_and_shortlisted_places` now checks the ranked shortlist instead of the first 40 by name.
 
-`apps/api/app/itinerary/service.py` needs no change: `save_generated_plan` and `repository.complete` already run in one transaction with the replace, the version, `plan_revision + 1` and `plan_stale` false, and the tests below now prove it. The completeness check of step 1 also already answers 422 before the row exists (TC-115, in `generation/service.py`).
+`apps/backend/app/itinerary/service.py` needs no change: `save_generated_plan` and `repository.complete` already run in one transaction with the replace, the version, `plan_revision + 1` and `plan_stale` false, and the tests below now prove it. The completeness check of step 1 also already answers 422 before the row exists (TC-115, in `generation/service.py`).
 
 ## Commands and results
 

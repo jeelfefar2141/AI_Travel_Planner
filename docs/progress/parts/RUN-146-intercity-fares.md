@@ -11,20 +11,20 @@ The budget had no way to count getting to the destination: the transport line wa
 
 ## What changed
 
-- `apps/api/app/livedata/providers/yaanmitra.py`: the adapter. `find_place` (`/places`) and `route` (`/routes/{from}/{to}?date&passengers`).
+- `apps/backend/app/livedata/providers/yaanmitra.py`: the adapter. `find_place` (`/places`) and `route` (`/routes/{from}/{to}?date&passengers`).
   - Calls are spaced 2 s apart by the existing `Throttle` (30 requests a minute allowed); a 429 or 503 is never retried and its `Retry-After` defers every later call.
   - A timeout, a connection error, 502 or 504 is retried twice with a 1 s, then 2 s backoff.
   - Answers are kept per process (routes 15 minutes, Yaanmitra's own window; places a day); identical questions at the same time share one request; a failure is never kept.
   - Fixed base URL, path segments validated (`^[a-z0-9][a-z0-9-]{0,79}$`), query encoded by httpx, 1 MB body limit, https-only links. An option missing a required field (price, label, times, duration) is dropped, never filled in. Errors name the HTTP status only, never the body.
-- `apps/api/migrations/sql/0011_intercity_fare.sql` (+ down, + Alembic revision): five nullable `budget_settings` columns for the chosen fare (origin, INR amount for the group one way, label, summary, read time); all null or all set.
-- `apps/api/app/budget/engine.py`: `CostInputs.intercity` is added to day 1 and to the transport line, which is then labelled `estimate` (a listed fare is not a confirmed price). With a budget in another currency the fare is not added (no conversion, as for place prices).
-- `apps/api/app/budget/{schemas,service,router}.py`:
+- `apps/backend/migrations/sql/0011_intercity_fare.sql` (+ down, + Alembic revision): five nullable `budget_settings` columns for the chosen fare (origin, INR amount for the group one way, label, summary, read time); all null or all set.
+- `apps/backend/app/budget/engine.py`: `CostInputs.intercity` is added to day 1 and to the transport line, which is then labelled `estimate` (a listed fare is not a confirmed price). With a budget in another currency the fare is not added (no conversion, as for place prices).
+- `apps/backend/app/budget/{schemas,service,router}.py`:
   - API-80 `GET /trips/{id}/transport?origin=&date=`: every mode with each option's price, label, source, read time and link; whether the answer is a stored snapshot or a live search, when Yaanmitra read it and when this server received it; the attribution line; the chosen fare.
   - API-81 `PUT /trips/{id}/transport/choice` (`origin`, `date`, `option_id`): reads the fare again from Yaanmitra (or the kept answer), never from the request, and stores it.
   - API-82 `DELETE /trips/{id}/transport/choice`: stops counting it.
   - API-80 and API-81 use the per-user `expensive_request` limit. Yaanmitra unavailable or busy is 503 `SERVICE_UNAVAILABLE` (with `Retry-After` when given) and no provider detail; the costs routes keep working.
-- `apps/demo-web/components/transport.tsx`, costs page: the "Getting there" card. Loading, empty, error-with-retry and missing-city states; Listed fare / Estimate badges; stored or live, read and received times; "Check on <site>" only when a link was given; "Use this fare" and "Remove"; Yaanmitra's attribution. The browser calls only our API.
-- `apps/demo-web/app/privacy/page.tsx`: Yaanmitra listed among outside services.
+- `apps/frontend/components/transport.tsx`, costs page: the "Getting there" card. Loading, empty, error-with-retry and missing-city states; Listed fare / Estimate badges; stored or live, read and received times; "Check on <site>" only when a link was given; "Use this fare" and "Remove"; Yaanmitra's attribution. The browser calls only our API.
+- `apps/frontend/app/privacy/page.tsx`: Yaanmitra listed among outside services.
 - Contracts and web types regenerated; contract list, authorization matrix and `/health/ready` head (0011) updated.
 - `.env.example`: `YAANMITRA_TIMEOUT_S=70` (no key exists, none is added).
 
@@ -33,8 +33,8 @@ The budget had no way to count getting to the destination: the transport line wa
 - `pytest tests/unit -m 'not live'` (WSL mirror): `22 failed, 2184 passed, 3 deselected`. The 22 are `tests/unit/evaluation/*` and fail because the mirror has no `.git` ("run record lacks git_commit"); none touches this change.
 - `pytest tests/unit/livedata/test_yaanmitra.py -m 'not live'`: `22 passed, 1 deselected`
 - `pytest tests/contract -m 'not live'`: `126 passed, 2 deselected`
-- `pytest tests/authz -m 'not live'`: `101 passed, 14 skipped`
-- `pytest tests/api` (PostgreSQL 18 + pgvector), at the branch head: `1 failed, 726 passed`. The one was `test_me.py::test_a_valid_token_for_a_deleted_account_is_401`, caused by the local `apps/api/.env` copied in for the live check; without it `pytest tests/api/test_me.py`: `31 passed`.
+- `pytest tests/authorization -m 'not live'`: `101 passed, 14 skipped`
+- `pytest tests/api` (PostgreSQL 18 + pgvector), at the branch head: `1 failed, 726 passed`. The one was `test_me.py::test_a_valid_token_for_a_deleted_account_is_401`, caused by the local `apps/backend/.env` copied in for the live check; without it `pytest tests/api/test_me.py`: `31 passed`.
 - `ruff check app tests`: `All checks passed!`; `ruff format --check app tests`: `289 files already formatted`
 - `mypy app`: `Success: no issues found in 144 source files`
 - `lint-imports --config .importlinter`: `Contracts: 8 kept, 0 broken.`

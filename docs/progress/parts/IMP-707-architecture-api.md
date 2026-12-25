@@ -35,15 +35,15 @@ Acceptance criteria of the card (quoted):
 
 ## Commands run
 
-All in this run, Linux container, proxy variables unset, `PYTHONPATH=/home/user/wt-S7B-docs-core/apps/api`.
+All in this run, Linux container, proxy variables unset, `PYTHONPATH=/home/user/wt-S7B-docs-core/apps/backend`.
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` (exit 0) |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` (exit 0) |
 | `make imports` | `Contracts: 6 kept, 0 broken.` (exit 0) |
 | `make lint` | `All checks passed!` … `All matched files use Prettier code style!` (exit 0) |
 | `make typecheck` | `Success: no issues found in 123 source files` (exit 0) |
-| `cd apps/api && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
+| `cd apps/backend && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
 | `python3` read of `contracts/openapi.v1.json` (operations, schemas, security scheme) | 36 operations, 80 component schemas, OpenAPI `3.1.0`, scheme `HTTPBearer` |
 
 ## Not run
@@ -61,7 +61,7 @@ All in this run, Linux container, proxy variables unset, `PYTHONPATH=/home/user/
 | --- | --- | --- |
 | Each required document exists in docs/ with owner and version (US-145 AC1), for `docs/architecture.md` and `docs/api.md` | verified | Header tables: owner Manal Patel, version 1.0 (draft for SG-7), 19 November 2026 |
 | Step 2: architecture and ER diagrams, AWS deployment view and RAG pipeline in `docs/architecture.md` | verified | Sections 2 (deployment), 7 (RAG: corpus, chunking, embeddings, retrieval, grounding, citations) and 10 (ER diagram) |
-| Step 2: `docs/api.md` links `contracts/openapi.v1.json` and the published OpenAPI page (NFR-033) | verified for the links; the page itself not verified | Header and §1 link the contract; §2 names `/docs`, `/redoc`, `/openapi.json` from `apps/api/app/main.py`; the running page was not opened |
+| Step 2: `docs/api.md` links `contracts/openapi.v1.json` and the published OpenAPI page (NFR-033) | verified for the links; the page itself not verified | Header and §1 link the contract; §2 names `/docs`, `/redoc`, `/openapi.json` from `apps/backend/app/main.py`; the running page was not opened |
 | The architecture document matches the deployed system or lists the differences (US-145 AC2) | verified for the repository state; not verified against the running deployment | §11 lists 13 differences from repository sources; staging was not inspected (off between windows, IMD-137; no AWS call in this run) |
 | make openapi-check is green, so docs/api.md points to a current contract | verified | `make openapi-check` exit 0 in this run (result line above) |
 | A member outside the platform squad completed README setup (time recorded) and a clean deployment answered /health (US-146 AC2, CHK-18) | not verified | HUMAN step 6 of the card; not part of this part |

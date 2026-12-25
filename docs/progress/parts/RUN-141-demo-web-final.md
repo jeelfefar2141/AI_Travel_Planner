@@ -18,13 +18,13 @@ No backend, contract, migration, environment-variable or secret change. The `nex
 
 | Owner | Files | Change |
 | --- | --- | --- |
-| Manasvi Rathore | `apps/demo-web/components/auth.tsx` | A: Google sign-in replaces the magic link |
-| Manasvi Rathore | `apps/demo-web/app/page.tsx`, `apps/demo-web/components/map.tsx` (the `cooperativeGestures` option and the selected marker drawn on top) | Bug 1: landing preview map |
-| Manasvi Rathore | `apps/demo-web/app/(app)/trips/new/page.tsx`, `apps/demo-web/components/anycity.tsx` | Bug 2: one Where field (IMD-233) |
-| Manasvi Rathore | `apps/demo-web/app/(app)/dashboard/page.tsx` | A: Google account names in the greeting, through the bug 3 helper |
-| Krrish Kamani | `apps/demo-web/lib/initials.ts` (new), `apps/demo-web/components/ui.tsx`, `apps/demo-web/app/(app)/profile/page.tsx` | Bug 3: initials |
-| Krrish Kamani | `apps/demo-web/app/(app)/trips/[tripId]/itinerary/page.tsx`, `apps/demo-web/components/map.tsx` (the `MapHandle.focus` API) | Bugs 4 and 5 |
-| Krrish Kamani | `apps/demo-web/tests/**`, `apps/demo-web/e2e/**` | All test changes |
+| Manasvi Rathore | `apps/frontend/components/auth.tsx` | A: Google sign-in replaces the magic link |
+| Manasvi Rathore | `apps/frontend/app/page.tsx`, `apps/frontend/components/map.tsx` (the `cooperativeGestures` option and the selected marker drawn on top) | Bug 1: landing preview map |
+| Manasvi Rathore | `apps/frontend/app/(app)/trips/new/page.tsx`, `apps/frontend/components/anycity.tsx` | Bug 2: one Where field (IMD-233) |
+| Manasvi Rathore | `apps/frontend/app/(app)/dashboard/page.tsx` | A: Google account names in the greeting, through the bug 3 helper |
+| Krrish Kamani | `apps/frontend/lib/initials.ts` (new), `apps/frontend/components/ui.tsx`, `apps/frontend/app/(app)/profile/page.tsx` | Bug 3: initials |
+| Krrish Kamani | `apps/frontend/app/(app)/trips/[tripId]/itinerary/page.tsx`, `apps/frontend/components/map.tsx` (the `MapHandle.focus` API) | Bugs 4 and 5 |
+| Krrish Kamani | `apps/frontend/tests/**`, `apps/frontend/e2e/**` | All test changes |
 | Het Lathiya | `docs/spec/DECISION_REGISTER.md` | IMD-232 and IMD-233 rows only |
 | chaudhari kirtan sandipbhai | `docs/guides/deployment.md` | New §11 "Google sign-in provider" |
 | Nidhi Chauhan | `docs/progress/parts/RUN-141-demo-web-final.md` | This record |
@@ -137,7 +137,7 @@ No backend, contract, migration, environment-variable or secret change. The `nex
 
 ## Commands and results
 
-From `apps/demo-web` unless shown.
+From `apps/frontend` unless shown.
 
 | Command | Result line |
 | --- | --- |
@@ -205,7 +205,7 @@ None beyond IMD-232 and IMD-233, which the operator's prompt specified and Het r
 - **Root cause:** the footer's Privacy, Terms and Support were buttons that opened small in-page dialogs. There was no URL, so Google's OAuth consent screen had nothing to link to.
 
 **Changes (Manasvi):**
-- New public pages `/privacy/`, `/terms/` and `/support/`, in `apps/demo-web/app/{privacy,terms,support}/page.tsx`. They share a layout in `components/legal.tsx`: logo header with Sign in and Get started, then the content and the footer.
+- New public pages `/privacy/`, `/terms/` and `/support/`, in `apps/frontend/app/{privacy,terms,support}/page.tsx`. They share a layout in `components/legal.tsx`: logo header with Sign in and Get started, then the content and the footer.
 - The pages are static server components, so they need no sign-in and no API call.
 - **Content, from the repository only:**
   - What is stored: account email and sign-in through Supabase Auth, including the email and name that Google sends; the profile; trips, itineraries and versions in the project database.
@@ -223,7 +223,7 @@ None beyond IMD-232 and IMD-233, which the operator's prompt specified and Het r
 - `tests/unit/marketing-auth.test.tsx`: the agreement line sits under the Google button on both pages.
 - `e2e/smoke.spec.ts`: "Privacy, Terms and Support are public pages linked from the footer and sign-in" checks a 200 response, the heading, the contact link and axe on each page, then follows the footer link and the sign-in link.
 
-**Commands (from `apps/demo-web`):**
+**Commands (from `apps/frontend`):**
 
 | Command | Result line |
 | --- | --- |

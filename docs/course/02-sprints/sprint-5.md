@@ -48,7 +48,7 @@ IMP-515 ("Why this place?") is an extension and was cut by IMD-65 and IMD-186. I
 
 - `make check` and `make e2e` were green.
 - The provider contract suite passed for MOCK and recorded GEMINI (IMP-512).
-- The first Gemini baseline run record exists: `eval/results/20261114T104200Z-gemini/run.json`, dataset `trips` v1.
+- The first Gemini baseline run record exists: `evaluation/results/20261114T104200Z-gemini/run.json`, dataset `trips` v1.
 - No severity 1 defect was known.
 
 Staging was off (IMD-137). The staging journey, `make smoke`, the timeout fallback and the 429 cap on staging were **not verifiable** and moved to the staging window of 18 November 2026.

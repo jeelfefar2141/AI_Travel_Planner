@@ -15,20 +15,20 @@ Built fresh, not cherry-picked. The closed PR #264 (`feat/IMP-405-warnings-panel
 
 ## Changed files
 
-- `apps/web/components/itinerary/WarningsPanel.tsx` (created). A section titled "Plan checks" with the counts in its header ("2 errors · 1 warning · 1 info"; zero counts are left out).
+- `apps/frontend-sample/components/itinerary/WarningsPanel.tsx` (created). A section titled "Plan checks" with the counts in its header ("2 errors · 1 warning · 1 info"; zero counts are left out).
   - Groups: Error, Warning, Info, then by day. Findings with no day (MUST_VISIT_MISSING) come first as "Whole trip", then "Day 1", "Day 2" and so on.
   - Each row shows a severity badge (text, icon and colour from the semantic tokens), the message, then "Suggested fix:" with the fix.
   - A row about an item has a "Go to item" text button. MUST_VISIT_MISSING has no item: its row shows the place name (from the trip's must-visit list) and no button.
   - Empty state: "No issues found" with a check icon.
   - The counts are announced in a polite live region.
   - Below 1280 px a Show/Hide button (`aria-expanded`, `aria-controls`) collapses the list. It starts collapsed when only info rows remain. From 1280 px (`xl`) the list is always shown and the toggle is hidden.
-- `apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx`:
+- `apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx`:
   - Layout: the panel sits above the days below 1280 px, and beside them (320 px column, sticky) from 1280 px.
   - Place names come from API-15's `must_visit_places`.
   - `goToItem` opens the item's day tab (the day tabs are now controlled, because below 768 px the item may sit in a closed tab), then scrolls the card into view and moves focus to it.
-- `apps/web/components/itinerary/ItineraryItemCard.tsx` (focus target only): the card has `id="item-<id>"`, `tabIndex={-1}`, `scroll-mt-24` and the guide's focus-visible ring. `itemCardId` is exported for the page.
-- `apps/web/tests/unit/itinerary/WarningsPanel.test.tsx` (created): nine cases (header counts, group order, cause, badge and fix on every row, Go to item keyboard focus and callback, the must-visit place name with no button, empty, live region, collapsed when only info rows remain, open with errors).
-- `apps/web/tests/unit/itinerary/ItineraryPage.test.tsx`: one case: the page shows the plan checks, and "Go to item" moves focus to the item's card.
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx` (focus target only): the card has `id="item-<id>"`, `tabIndex={-1}`, `scroll-mt-24` and the guide's focus-visible ring. `itemCardId` is exported for the page.
+- `apps/frontend-sample/tests/unit/itinerary/WarningsPanel.test.tsx` (created): nine cases (header counts, group order, cause, badge and fix on every row, Go to item keyboard focus and callback, the must-visit place name with no button, empty, live region, collapsed when only info rows remain, open with errors).
+- `apps/frontend-sample/tests/unit/itinerary/ItineraryPage.test.tsx`: one case: the page shows the plan checks, and "Go to item" moves focus to the item's card.
 
 No browser code computes a finding, a count from data other than the findings array, a time or a price; the panel shows API-24's findings as sent.
 
@@ -42,7 +42,7 @@ No browser code computes a finding, a count from data other than the findings ar
 | `make typecheck` | `Success: no issues found in 116 source files`; `tsc --noEmit` clean |
 | `make test-unit` | `1006 passed, 1 warning` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
 Not run: screenshots at 375 px and 1280 px for the MOCK `flawed` scenario, since no local stack runs here. They are added on staging after deploy.
 

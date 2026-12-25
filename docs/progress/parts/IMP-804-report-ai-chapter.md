@@ -16,7 +16,7 @@
 
 ## Sources used
 
-`eval/reports/final-baseline.md`, `eval/reports/baseline-1.md`, `eval/reports/RUN-079-prompt-v3.md`, the run records `eval/results/20261119T182737Z-mock/`, `20261119T182745Z-mock/`, `20261120T155153Z-rule_based/`, `20261120T165222Z-gemini/`, `20261114T104200Z-gemini/`, `20261116T042246Z-gemini/`, `20261113T114756Z-retrieval-mock/` and `20261119T182831Z-retrieval-mock/`, `docs/test-reports/cost-latency-report.md`, `docs/test-reports/e2e-sprint7.md`, `docs/model-change-log.md`, `docs/architecture.md` §3.3, §6, §7 and §9, `docs/guides/rag-corpus.md`, `docs/stage2/` (README and migration-gate criteria), `docs/progress/parts/IMP-705-whole-task.md`, `docs/progress/parts/IMP-706-whole-task.md`, `docs/spec/IMPLEMENTATION_SPEC.md` §8.3, §8.4, §8.13, `docs/spec/DECISION_REGISTER.md` (IMD-105, IMD-146, IMD-200, IMD-213), `apps/api/app/ai/breaker.py`, `apps/api/app/schemas/ai.py`, `apps/api/app/evaluation/run.py`, and CI runs 45037634091 and 45037634127.
+`evaluation/reports/final-baseline.md`, `evaluation/reports/baseline-1.md`, `evaluation/reports/RUN-079-prompt-v3.md`, the run records `evaluation/results/20261119T182737Z-mock/`, `20261119T182745Z-mock/`, `20261120T155153Z-rule_based/`, `20261120T165222Z-gemini/`, `20261114T104200Z-gemini/`, `20261116T042246Z-gemini/`, `20261113T114756Z-retrieval-mock/` and `20261119T182831Z-retrieval-mock/`, `docs/test-reports/cost-latency-report.md`, `docs/test-reports/e2e-sprint7.md`, `docs/model-change-log.md`, `docs/architecture.md` §3.3, §6, §7 and §9, `docs/guides/rag-corpus.md`, `docs/stage-2/` (README and migration-gate criteria), `docs/progress/parts/IMP-705-whole-task.md`, `docs/progress/parts/IMP-706-whole-task.md`, `docs/spec/IMPLEMENTATION_SPEC.md` §8.3, §8.4, §8.13, `docs/spec/DECISION_REGISTER.md` (IMD-105, IMD-146, IMD-200, IMD-213), `apps/backend/app/ai/breaker.py`, `apps/backend/app/schemas/ai.py`, `apps/backend/app/evaluation/run.py`, and CI runs 45037634091 and 45037634127.
 
 ## Commands run
 
@@ -29,7 +29,7 @@ All read only, 22 November 2026, in the main checkout at `4fe514c`. No evaluatio
 | `python3` latency and token statistics (nearest-rank p95) | GEMINI: `1775 7471.565217391304 19999 6608 12699`; `3739.478260869565 86008 992.9565217391304 22838`; MOCK `0 0.36 1` and `0 0.33 1`; rule-based `0 0.76 2` |
 | `python3` comparison of the two MOCK `run.json` files | `True ['ended_at', 'run_id', 'started_at']` (metrics equal; only those fields differ) |
 | `python3` read of the two retrieval `run.json` files | IMP-318: grounding 0.7571, citations 68; final: grounding 0.6392, citations 47; recall@6 0.7083, vector 0.6667, lexical 0.7083, validity 1.0, 12 vector-mode queries in both |
-| `grep -n "FAILURES_TO_OPEN" apps/api/app/ai/breaker.py`; `grep -n "MAX_SOURCE_IDS" apps/api/app/schemas/ai.py` | `FAILURES_TO_OPEN: Final = 5`; `MAX_SOURCE_IDS = 3` (read to describe the rules; under the strict source rule their values are not stated in the report) |
+| `grep -n "FAILURES_TO_OPEN" apps/backend/app/ai/breaker.py`; `grep -n "MAX_SOURCE_IDS" apps/backend/app/schemas/ai.py` | `FAILURES_TO_OPEN: Final = 5`; `MAX_SOURCE_IDS = 3` (read to describe the rules; under the strict source rule their values are not stated in the report) |
 | `gh run view 45037634127 --log` (provider-failure steps) | `1 passed (6.9s)`; `1 passed (7.4s)` |
 
 ## Not run
@@ -58,10 +58,10 @@ All read only, 22 November 2026, in the main checkout at `4fe514c`. No evaluatio
 
 ## Open issues
 
-- Follow-up of the coordinator in RUN-087: the strict source rule (only `eval/results/`, `eval/reports/`, `docs/test-reports/` and CI run links) was applied after the first draft; six rows were removed from the AI claims and the chapter reworded (finding-code count, repair-call maximum, breaker thresholds, SAMPLE guide count, citation cap).
+- Follow-up of the coordinator in RUN-087: the strict source rule (only `evaluation/results/`, `evaluation/reports/`, `docs/test-reports/` and CI run links) was applied after the first draft; six rows were removed from the AI claims and the chapter reworded (finding-code count, repair-call maximum, breaker thresholds, SAMPLE guide count, citation cap).
 
 - The MOCK retrieval grounding rate fell from 0.7571 (`20261113T114756Z-retrieval-mock`) to 0.6392 (`20261119T182831Z-retrieval-mock`) and citations saved from 68 to 47. The records show two differences (commit; `embedded=189` against `embedded=227`); the cause has not been investigated.
-- `docs/stage2/migration-gate-criteria.md` "Current reference values" still shows the final Gemini run as "not measured: no key in the run environment"; it should cite `20261120T165222Z-gemini` (23 of 45 completed) (owner Manya, IMP-706).
+- `docs/stage-2/migration-gate-criteria.md` "Current reference values" still shows the final Gemini run as "not measured: no key in the run environment"; it should cite `20261120T165222Z-gemini` (23 of 45 completed) (owner Manya, IMP-706).
 - Blueprint criteria E1 to E7 of the Stage 2 gate are still to be confirmed (Manya).
 - No Gemini retrieval record exists; the one attempt ended HTTP 503 and was not re-run.
 

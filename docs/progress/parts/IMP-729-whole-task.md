@@ -9,24 +9,24 @@
 
 ## Changed files
 
-- `apps/web/components/labels/TierBadge.tsx` (created):
+- `apps/frontend-sample/components/labels/TierBadge.tsx` (created):
   - `TierBadge`: "Live data" with the §9.1 hint, or "Curated", in words and an icon, not colour only. It renders nothing with the switch OFF, for the SAMPLE destination (which keeps its own label) or while the tier is unknown.
   - `useDestinationTier`: reads API-79 through the any-city client, only with `any_city_mode` ON.
-- `apps/web/components/labels/LiveAttribution.tsx` (created): the "Data sources" footer.
+- `apps/frontend-sample/components/labels/LiveAttribution.tsx` (created): the "Data sources" footer.
   - Each API-79 attribution text is shown verbatim, with an https-only source link (`noopener noreferrer`) and, for CC BY-SA sources, the licence link `https://creativecommons.org/licenses/by-sa/4.0/`.
   - It shows for live destinations only.
-- `apps/web/components/labels/liveTier.ts` (created): the `LiveTierProvider` context and `useLiveTier`. They default to false, which keeps curated wording.
-- `apps/web/components/labels/SourceBadge.tsx`: an "OpenStreetMap" source label. `live` turns `unavailable` into "Price unknown" or "Hours unknown".
-- `apps/web/components/places/PlaceCard.tsx`, `PlaceDetailDrawer.tsx` and `components/itinerary/ItineraryItemCard.tsx`: the unknown chips and the OpenStreetMap source on live places only. Curated places keep "Unavailable". The `flex-wrap` on the item hours row applies to the live tier only.
-- `apps/web/components/itinerary/WarningsPanel.tsx`: on the live tier, `HOURS_UNVERIFIED` rows are grouped into one line, "Opening hours unknown for N stops", which stays at severity info.
-- `apps/web/components/costs/CostBreakdown.tsx`: on a live plan, "Known costs only: N stops have no price" (N = the API-33 `incomplete_items`, the items behind `COST_INCOMPLETE`). The budget status carries "covers known costs only".
+- `apps/frontend-sample/components/labels/liveTier.ts` (created): the `LiveTierProvider` context and `useLiveTier`. They default to false, which keeps curated wording.
+- `apps/frontend-sample/components/labels/SourceBadge.tsx`: an "OpenStreetMap" source label. `live` turns `unavailable` into "Price unknown" or "Hours unknown".
+- `apps/frontend-sample/components/places/PlaceCard.tsx`, `PlaceDetailDrawer.tsx` and `components/itinerary/ItineraryItemCard.tsx`: the unknown chips and the OpenStreetMap source on live places only. Curated places keep "Unavailable". The `flex-wrap` on the item hours row applies to the live tier only.
+- `apps/frontend-sample/components/itinerary/WarningsPanel.tsx`: on the live tier, `HOURS_UNVERIFIED` rows are grouped into one line, "Opening hours unknown for N stops", which stays at severity info.
+- `apps/frontend-sample/components/costs/CostBreakdown.tsx`: on a live plan, "Known costs only: N stops have no price" (N = the API-33 `incomplete_items`, the items behind `COST_INCOMPLETE`). The budget status carries "covers known costs only".
 - The explore, itinerary and costs pages (`app/(app)/trips/[tripId]/…/page.tsx`): `TierBadge` in the header, `LiveAttribution` at the foot, and the page wrapped in `LiveTierProvider`. The large raw diffs are re-indentation: `git diff -w` gives 9 to 19 changed lines per page.
-- `apps/web/components/trips/PreferenceForm.tsx` and the single `TripWizard.tsx` prop line (`destinationId={trip?.destination_id}`): on a live destination with step-free required, "Few live places have step-free information; your list may be short". The step-free control lives in `PreferenceForm.tsx`, not `TripDetailsStep.tsx`, so this part does not touch `TripDetailsStep.tsx`.
-- `apps/web/app/(public)/page.tsx`: the rendered text is the same as before with the switch OFF. With it ON, it reads "Plans are drafts built from curated or live open data."
+- `apps/frontend-sample/components/trips/PreferenceForm.tsx` and the single `TripWizard.tsx` prop line (`destinationId={trip?.destination_id}`): on a live destination with step-free required, "Few live places have step-free information; your list may be short". The step-free control lives in `PreferenceForm.tsx`, not `TripDetailsStep.tsx`, so this part does not touch `TripDetailsStep.tsx`.
+- `apps/frontend-sample/app/(public)/page.tsx`: the rendered text is the same as before with the switch OFF. With it ON, it reads "Plans are drafts built from curated or live open data."
 - Tests (created):
-  - `apps/web/tests/unit/labels/TierBadge.test.tsx`: 21 tests (badge, chips, OpenStreetMap badge, grouped hours, step-free warning, explore page);
-  - `apps/web/tests/unit/labels/LiveAttribution.test.tsx`: 10 tests (texts, safe links, keyboard order, axe, landing copy);
-  - `apps/web/tests/unit/costs/CostBreakdown.live.test.tsx`: 7 tests (known-costs note, budget note, curated unchanged, costs page).
+  - `apps/frontend-sample/tests/unit/labels/TierBadge.test.tsx`: 21 tests (badge, chips, OpenStreetMap badge, grouped hours, step-free warning, explore page);
+  - `apps/frontend-sample/tests/unit/labels/LiveAttribution.test.tsx`: 10 tests (texts, safe links, keyboard order, axe, landing copy);
+  - `apps/frontend-sample/tests/unit/costs/CostBreakdown.live.test.tsx`: 7 tests (known-costs note, budget note, curated unchanged, costs page).
 
 No API, contract, `schema.d.ts` or `any-city-schema.d.ts` change. No existing test changed.
 
@@ -36,7 +36,7 @@ No API, contract, `schema.d.ts` or `any-city-schema.d.ts` change. No existing te
 | --- | --- |
 | `make test-web ARGS='TierBadge LiveAttribution CostBreakdown TripDetailsStep'` | Test Files  5 passed (5) · Tests  42 passed (42) |
 | `make test-web` | Test Files  50 passed (50) · Tests  364 passed (364) |
-| `npx tsc --noEmit -p .` (apps/web) | no output (exit 0) |
+| `npx tsc --noEmit -p .` (apps/frontend-sample) | no output (exit 0) |
 | `npx eslint` on the changed and new files | no output (exit 0) |
 | `npx prettier --check` on the changed and new files | All matched files use Prettier code style! |
 

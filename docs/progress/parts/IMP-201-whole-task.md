@@ -15,14 +15,14 @@
 
 ## Changed files
 
-- **Step 1: `apps/api/app/core/health.py` (modified).** API-02 `GET /health/ready`:
+- **Step 1: `apps/backend/app/core/health.py` (modified).** API-02 `GET /health/ready`:
   - The database check opens a fresh connection (NullPool) with a 2 s timeout, runs `select 1`, then reads `alembic_version`.
   - The applied revision is compared with `MIGRATION_HEAD` (`"0007"`).
   - The provider status comes from the active provider's `health_check()`, through `app.ai.factory.get_model_provider` (IMP-208). It is cached on the app for 60 s.
   - The database down answers 503 with the same `ReadinessOut` body: `not_ready`, `database: down`, `migration: behind`.
   - A provider that is not `ok`, or a database behind the head, answers 200 `degraded` (PD-12, FR-044 AC2).
   - A failed check logs only the exception class name, never the URL or host.
-- **Steps 2 and 3: `apps/api/app/core/logging.py` (created).**
+- **Steps 2 and 3: `apps/backend/app/core/logging.py` (created).**
   - `JsonFormatter` writes one JSON object per line: timestamp, level, logger, message and request_id, plus user_hash, method, route, status and latency_ms when present, and the exception text when there is one.
   - `RedactionFilter`, on the handler, so it covers every logger:
     - redacts Authorization and Bearer values;
@@ -30,12 +30,12 @@
     - replaces e-mail addresses with `[redacted]`, also in tracebacks;
     - drops the fields `prompt`, `system_text`, `user_text` and `notes`.
   - `configure_logging(LOG_LEVEL)` installs the handler once on the root logger and routes uvicorn's loggers through it. It switches uvicorn's own access log off, because that log prints the raw path and query string.
-- **Step 4: `apps/api/app/core/request_id.py` (modified).**
+- **Step 4: `apps/backend/app/core/request_id.py` (modified).**
   - The middleware times every request and writes one `app.access` line: request_id, method, route template (the full `/api/v1/...` template from FastAPI's route contexts, never the raw path), status, latency_ms and user_hash.
   - `user_hash(user_id)` is the first 12 hex characters of the SHA-256 of the ID. It is filled from `request.state.user_id` when that is set.
   - The error envelope already carries `request_id` (IMP-103), unchanged.
-- **`apps/api/app/main.py` (modified, 2 lines).** The `app.main:app` entry point (uvicorn, `make api`, the image) calls `configure_logging(settings.log_level)`. `create_app` does not, so tests that build apps do not reconfigure logging.
-- **Step 5: `apps/api/tests/api/test_health.py` (modified).** Readiness tests:
+- **`apps/backend/app/main.py` (modified, 2 lines).** The `app.main:app` entry point (uvicorn, `make api`, the image) calls `configure_logging(settings.log_level)`. `create_app` does not, so tests that build apps do not reconfigure logging.
+- **Step 5: `apps/backend/tests/api/test_health.py` (modified).** Readiness tests:
   - 200 `ready` with the migrated test database;
   - TC-289: 503 `not_ready` with `database: down` on a closed port, and no password or host in the body;
   - 200 `degraded` with the provider down (GEMINI before IMP-301);
@@ -43,7 +43,7 @@
   - the provider check is called once in three requests (cache);
   - TC-342: a client X-Request-ID is echoed on readiness;
   - `MIGRATION_HEAD` equals the head of `migrations/versions`.
-- **Step 5: `apps/api/tests/unit/core/test_logging.py` (created).**
+- **Step 5: `apps/backend/tests/unit/core/test_logging.py` (created).**
   - TC-292: one access line per request with request_id and latency_ms.
   - The route template, not the path.
   - user_hash.
@@ -51,15 +51,15 @@
   - The filter on messages, extras and tracebacks.
   - `redact_text` cases.
   - The LOG_LEVEL threshold, and the handler replaced rather than duplicated.
-- **Outside the card's Files list (see PD-IMP-201-2): `apps/api/tests/authz/test_route_inventory.py` (4 lines).** The public-route rule is kept: 200, or 501 only with `NOT_IMPLEMENTED`. The one addition is that `/health/ready` may answer the §6 API-02 503 when the test app has no database, and only with `checks.database == "down"`.
-- **Outside the card's Files list (see PD-IMP-201-2): `apps/api/tests/contract/test_openapi_contract.py`.** `test_declared_route_answers_501_with_the_envelope` used API-02 as its example of an IMD-37 stub. It now uses API-33 (`GET /trips/{id}/costs`, a stub until IMP-308), with the token dependency overridden.
+- **Outside the card's Files list (see PD-IMP-201-2): `apps/backend/tests/authorization/test_route_inventory.py` (4 lines).** The public-route rule is kept: 200, or 501 only with `NOT_IMPLEMENTED`. The one addition is that `/health/ready` may answer the §6 API-02 503 when the test app has no database, and only with `checks.database == "down"`.
+- **Outside the card's Files list (see PD-IMP-201-2): `apps/backend/tests/contract/test_openapi_contract.py`.** `test_declared_route_answers_501_with_the_envelope` used API-02 as its example of an IMD-37 stub. It now uses API-33 (`GET /trips/{id}/costs`, a stub until IMP-308), with the token dependency overridden.
 - This record (created).
 
 Unchanged:
 - `contracts/openapi.v1.json` and the web types (`make openapi-check` passes);
 - the §6.3 envelope, `X-Request-ID` and `LOG_LEVEL`;
 - `core/config.py` and the auth module;
-- migrations, `infra/aws/`, the workflows and the Dockerfile.
+- migrations, `infrastructure/aws/`, the workflows and the Dockerfile.
 
 ## Sample access line
 
@@ -87,7 +87,7 @@ The card's completion evidence asks for this line in `docs/progress/sprint-2.md`
 | `make lint` | `All checks passed!`, `129 files already formatted`, `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 79 source files` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` | unit `385 passed, 1 warning in 9.28s`; contract `35 passed, 1 warning in 0.98s`; api `209 passed, 1 warning in 49.97s`; authz `9 passed in 1.97s`; web `Tests  54 passed (54)` |
 | `make check` | exit 0, with the lines above |
 | `make db-down` | run at the end |

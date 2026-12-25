@@ -10,8 +10,8 @@
 
 ## Changed files
 
-- `apps/web/components/trips/TripDetailsStep.tsx`: with the switch `any_city_mode` ON, when the resumed draft's `destination_id` is not in the API-06 list, the step reads it with the existing `useDestinationDetail` (API-79). Once that answer arrives, the step adds it to the select as "{name} (Live data)", selects it, and takes its currency from the answer (IMD-128). The hook gets an empty id (so it stays disabled) when the switch is OFF, when the draft has no destination, while API-06 is loading, or when the id is in the API-06 list. While API-79 is loading or after it fails, the select behaves as before. The select's label ("Destination") is unchanged. No API, contract or `queries.ts` change.
-- `apps/web/tests/unit/trips/TripDetailsStep.live-draft.test.tsx` (create, 4 tests): ON + live draft (selected entry, "Live data" text, accessible name, currency, exactly one API-79 request, axe); ON + API-79 failure (unchanged, no crash); ON + curated draft (unchanged, no API-79 request); OFF + unknown id (unchanged, no any-city request, axe).
+- `apps/frontend-sample/components/trips/TripDetailsStep.tsx`: with the switch `any_city_mode` ON, when the resumed draft's `destination_id` is not in the API-06 list, the step reads it with the existing `useDestinationDetail` (API-79). Once that answer arrives, the step adds it to the select as "{name} (Live data)", selects it, and takes its currency from the answer (IMD-128). The hook gets an empty id (so it stays disabled) when the switch is OFF, when the draft has no destination, while API-06 is loading, or when the id is in the API-06 list. While API-79 is loading or after it fails, the select behaves as before. The select's label ("Destination") is unchanged. No API, contract or `queries.ts` change.
+- `apps/frontend-sample/tests/unit/trips/TripDetailsStep.live-draft.test.tsx` (create, 4 tests): ON + live draft (selected entry, "Live data" text, accessible name, currency, exactly one API-79 request, axe); ON + API-79 failure (unchanged, no crash); ON + curated draft (unchanged, no API-79 request); OFF + unknown id (unchanged, no any-city request, axe).
 - `docs/progress/parts/IMP-728-draft-destination.md` (this record).
 
 ## Commands
@@ -20,7 +20,7 @@
 | --- | --- |
 | `make test-web ARGS='TripDetailsStep'` | `Test Files  1 passed (1)` · `Tests  4 passed (4)` |
 | `make test-web` | `Test Files  47 passed (47)` · `Tests  329 passed (329)` |
-| `cd apps/web && npx tsc --noEmit -p .` | no output, exit 0 |
+| `cd apps/frontend-sample && npx tsc --noEmit -p .` | no output, exit 0 |
 | `npx eslint` on the two files | no findings, exit 0 |
 | `npx prettier --check` on the two files | `All matched files use Prettier code style!` |
 

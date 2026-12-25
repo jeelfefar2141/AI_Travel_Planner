@@ -11,10 +11,10 @@
 
 ## Changed files
 
-- `apps/api/app/ai/prompts/templates/itinerary_generate/v1/system.txt`, `user.txt`, `meta.json` (created, steps 1 and 2). The wording sources are recorded under "Template wording" below.
+- `apps/backend/app/ai/prompts/templates/itinerary_generate/v1/system.txt`, `user.txt`, `meta.json` (created, steps 1 and 2). The wording sources are recorded under "Template wording" below.
   - `user.txt` has one placeholder, `${request_json}`, which receives the gr-1 request as JSON between the lines `<request_json>` and `</request_json>`.
   - `meta.json` uses the §8.5 fields: `template_id`, `version`, `created_on`, `input_schema_version` "gr-1", `output_schema_version` "io-1", `description`, `change_note` and `approved_by`. See PD-IMP-111-1.
-- `apps/api/app/ai/prompts/__init__.py`, `apps/api/app/ai/prompts/registry.py` (created, steps 3 and 5):
+- `apps/backend/app/ai/prompts/__init__.py`, `apps/backend/app/ai/prompts/registry.py` (created, steps 3 and 5):
   - `load(template_id, version=None)` returns a `PromptTemplate`; the version defaults to `PROMPT_TEMPLATE_VERSION`, read through the existing `Settings`.
   - An unknown id or version raises `PromptTemplateNotFound`, whose message names both values; they are also kept as attributes. It keeps the card's name, with a one-line `noqa: N818` reason.
   - `PromptTemplate` has `template_id`, `version` (step 5: the values for `prompt_template_id` and `prompt_version`), `system_text`, `user_text`, `repair_text` (None until `repair.txt` exists), `meta`, and `sha256` (the digest of every file of the version), plus:
@@ -31,9 +31,9 @@
     - `meta.json` is invalid or names another directory;
     - `user.txt` lacks `${request_json}`.
   - Templates are looked up among the directories found on disk; no path is built from the arguments.
-- `apps/api/pyproject.toml` (modified, Het's file; only the `[tool.setuptools.package-data]` lines). **Reason:** without these lines a non-editable install, such as the one the IMP-112 Dockerfile performs, leaves out the `.txt` and `.json` templates. This was checked by building a wheel from a scratch copy: with the lines, the wheel lists `app/ai/prompts/templates/itinerary_generate/v1/{meta.json,system.txt,user.txt}`; without them, only `__init__.py` and `registry.py`.
-- `apps/api/tests/fixtures/prompt_hashes.json` (created, step 4): the sha256 of each of the three v1 files.
-- `apps/api/tests/unit/ai/test_registry.py` (created; TC-026, TC-169, TC-170): 23 tests. Every test name contains "prompt", so `-k prompt` (the card) and `-k registry` (§8.19) select the same 23.
+- `apps/backend/pyproject.toml` (modified, Het's file; only the `[tool.setuptools.package-data]` lines). **Reason:** without these lines a non-editable install, such as the one the IMP-112 Dockerfile performs, leaves out the `.txt` and `.json` templates. This was checked by building a wheel from a scratch copy: with the lines, the wheel lists `app/ai/prompts/templates/itinerary_generate/v1/{meta.json,system.txt,user.txt}`; without them, only `__init__.py` and `registry.py`.
+- `apps/backend/tests/fixtures/prompt_hashes.json` (created, step 4): the sha256 of each of the three v1 files.
+- `apps/backend/tests/unit/ai/test_registry.py` (created; TC-026, TC-169, TC-170): 23 tests. Every test name contains "prompt", so `-k prompt` (the card) and `-k registry` (§8.19) select the same 23.
   - Lookup: the default version, an unknown version, an unknown id, and no path built from the arguments.
   - Hash list: checked against the files on disk and against the registry's own digests.
   - Generation record: the template id and version match the migration 0004 columns.
@@ -70,7 +70,7 @@ No conflict was found between §8.5, §8.18, §8.1 and the card on what the prom
 | `git rev-parse --short origin/main` | `d05ca5d` |
 | `make test-unit ARGS='-k prompt'` | `================ 23 passed, 178 deselected, 1 warning in 0.29s =================` (all in `tests/unit/ai/test_registry.py`) |
 | `.venv/bin/pytest tests/unit -k registry -q` (the §8.19 filter) | `23 passed, 178 deselected, 1 warning in 0.21s` |
-| Scratch copy of `apps/api` outside the repository, unedited (`PYTHONPATH=<copy> pytest tests/unit -k prompt`, registry imported from the copy) | `23 passed, 178 deselected, 1 warning in 0.50s` |
+| Scratch copy of `apps/backend` outside the repository, unedited (`PYTHONPATH=<copy> pytest tests/unit -k prompt`, registry imported from the copy) | `23 passed, 178 deselected, 1 warning in 0.50s` |
 | Same copy, `v1/system.txt` edited in place ("short and factual" to "brief and factual") | `2 failed, 21 passed, 178 deselected, 1 warning in 0.37s` (`test_prompt_tc_170_template_files_match_the_committed_hash_list`, `test_prompt_registry_hashes_are_the_committed_hashes`) |
 | Same copy, v1 restored and the change made as `v2/` with its own lines in the hash list | `23 passed, 178 deselected, 1 warning in 0.14s` |
 | `pip wheel --no-deps` of a scratch copy, with and without the package-data lines | with: the three template files are listed; without: none (see `pyproject.toml` above) |

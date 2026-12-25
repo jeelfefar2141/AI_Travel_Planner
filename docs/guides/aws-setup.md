@@ -3,7 +3,7 @@
 - **Card:** IMP-217 · AWS staging foundation (US-002, US-004, US-163; FR-123; NFR-005, NFR-013, NFR-015, NFR-035, NFR-049)
 - **For:** Kirtan, the owner of the AWS account. Nobody else runs these steps or holds these credentials.
 - **Design:** [Amendment A1 §4](../spec/AMENDMENT_A1_AWS_RAG.md); decisions IMD-99 to IMD-104.
-- **Scripts:** [infra/aws/](../../infra/aws/README.md).
+- **Scripts:** [infrastructure/aws/](../../infrastructure/aws/README.md).
 
 Run every command from the repository root on an up-to-date `main`, in your own terminal or AWS CloudShell. Docker is needed for steps 7 and 9, and CloudShell may not have enough disk for the web build, so use your own terminal for those.
 
@@ -35,7 +35,7 @@ aws sts get-caller-identity --query Account --output text
 ## 2. Fill in env.sh
 
 ```sh
-cp infra/aws/env.sh.example infra/aws/env.sh
+cp infrastructure/aws/env.sh.example infrastructure/aws/env.sh
 ```
 
 Replace every `<placeholder>`. The file is untracked and holds no secret. Leave the blank values at the end alone: you set the two image tags in steps 7 and 9, and `06_services.sh` records the rest.
@@ -43,19 +43,19 @@ Replace every `<placeholder>`. The file is untracked and holds no secret. Leave 
 Then add the JWKS URL, which the API template needs. `06_services.sh` stops with `needs SUPABASE_JWKS_URL` without it.
 
 ```sh
-echo 'export SUPABASE_JWKS_URL="$STAGING_SUPABASE_URL/auth/v1/.well-known/jwks.json"' >> infra/aws/env.sh
+echo 'export SUPABASE_JWKS_URL="$STAGING_SUPABASE_URL/auth/v1/.well-known/jwks.json"' >> infrastructure/aws/env.sh
 ```
 
 ## 3. Budget
 
 ```sh
-infra/aws/01_budget.sh
+infrastructure/aws/01_budget.sh
 ```
 
 **Record for TC-435 (NFR-049):**
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 aws budgets describe-notifications-for-budget --account-id "$AWS_ACCOUNT_ID" --budget-name "$BUDGET_NAME" \
   --query 'Notifications[].[Threshold,ThresholdType,NotificationType]' --output table
 ```
@@ -67,7 +67,7 @@ It must show 25 and 50 as `ABSOLUTE_VALUE`. Add a screenshot of the budget page 
 Choose the master password first and keep it in the team password manager. RDS refuses `/`, `@`, `"` and spaces in it.
 
 ```sh
-infra/aws/02_rds.sh
+infrastructure/aws/02_rds.sh
 ```
 
 The script asks for the password twice at a hidden prompt, then waits until the instance is available, which takes several minutes. The instance has no inbound rule yet; step 8 adds it.
@@ -75,13 +75,13 @@ The script asks for the password twice at a hidden prompt, then waits until the 
 ## 5. Registry and parameters
 
 ```sh
-infra/aws/03_ecr.sh
-infra/aws/04_ssm.sh
+infrastructure/aws/03_ecr.sh
+infrastructure/aws/04_ssm.sh
 ```
 
 `04_ssm.sh` asks at hidden prompts for the RDS master password, `GEMINI_API_KEY` and `ORS_API_KEY`. It builds `DATABASE_URL` itself, in the form `postgresql+psycopg://<user>:<password>@<rds-endpoint>:5432/travel_staging?sslmode=require`, with the password percent-encoded. Get the Gemini key from Het and the OpenRouteService key from Junaid through the password manager. An empty value stops the script, and all three parameters must exist before step 8: a task cannot start with a missing parameter.
 
-To replace values later, run `infra/aws/04_ssm.sh --overwrite`, then redeploy, because tasks read parameters when they start.
+To replace values later, run `infrastructure/aws/04_ssm.sh --overwrite`, then redeploy, because tasks read parameters when they start.
 
 **SG-3 staging values.** `api.staging.json.tmpl` sets these non-secret values: `AI_PROVIDER=GEMINI`, `GEMINI_MODEL_ID=gemini-3.5-flash-lite`, `GEMINI_EMBEDDING_MODEL_ID=gemini-embedding-2`, `PROMPT_TEMPLATE_VERSION=v2` and `SEED_DIRS=data/places/ahmedabad`, a path relative to the image's working directory `/srv/api`. `/group12/staging/GEMINI_API_KEY` must exist before the first deploy: with `AI_PROVIDER=GEMINI` the API refuses to start in staging without a key. A service created before these values were in the template picks them up at its next deploy, and the release task uses them one deploy later ([deployment.md](deployment.md) section 6), so run a second deploy to seed Ahmedabad and embed it with Gemini.
 
@@ -90,7 +90,7 @@ To replace values later, run `infra/aws/04_ssm.sh --overwrite`, then redeploy, b
 ## 6. Roles
 
 ```sh
-infra/aws/05_iam.sh
+infrastructure/aws/05_iam.sh
 ```
 
 Run it after `04_ssm.sh`: the first SecureString creates the `aws/ssm` key that the execution role is allowed to use.
@@ -124,22 +124,22 @@ The output must show `aud` equal to `sts.amazonaws.com` and exactly these three 
 The deploy workflow automates this after the set-up. The first image is built by hand from the repository root, and `/health` then reports that tag as its version.
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 registry="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
 tag="$(git rev-parse --short origin/main)"
 aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
-docker build --platform linux/amd64 -f apps/api/Dockerfile --build-arg BUILD_VERSION="$tag" \
+docker build --platform linux/amd64 -f apps/backend/Dockerfile --build-arg BUILD_VERSION="$tag" \
   -t "$registry/$ECR_API_REPO:$tag" .
 docker push "$registry/$ECR_API_REPO:$tag"
 echo "$tag"
 ```
 
-Set `API_IMAGE_TAG` in `infra/aws/env.sh` to that tag.
+Set `API_IMAGE_TAG` in `infrastructure/aws/env.sh` to that tag.
 
 ## 8. API service
 
 ```sh
-infra/aws/06_services.sh api
+infrastructure/aws/06_services.sh api
 ```
 
 The script creates the log group with 7-day retention and the service, waits until it is stable, records `API_TASKS_SECURITY_GROUP`, `AWS_SUBNET_IDS`, `STAGING_API_SERVICE_ARN` and `STAGING_API_URL` in `env.sh`, and allows the group on `group12-rds` TCP 5432.
@@ -152,16 +152,16 @@ The script creates the log group with 7-day retention and the service, waits unt
 Check the API (TC-288). `/health/ready` reports the database as down or behind until the first release task of IMP-218 migrates it; that is expected.
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 curl -sS -o /dev/null -w '%{http_code}\n' "$STAGING_API_URL/health"
 ```
 
 ## 9. First web image, by hand
 
-The web image needs the API URL at build time. `apps/web/.dockerignore` keeps env files out of the build context.
+The web image needs the API URL at build time. `apps/frontend-sample/.dockerignore` keeps env files out of the build context.
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 registry="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
 tag="$(git rev-parse --short origin/main)"
 docker build --platform linux/amd64 \
@@ -170,17 +170,17 @@ docker build --platform linux/amd64 \
   --build-arg NEXT_PUBLIC_API_BASE_URL="$STAGING_API_URL/api/v1" \
   --build-arg NEXT_PUBLIC_FEATURES_DISABLED="$STAGING_FEATURES_DISABLED" \
   --build-arg BUILD_VERSION="$tag" \
-  -t "$registry/$ECR_WEB_REPO:$tag" apps/web
+  -t "$registry/$ECR_WEB_REPO:$tag" apps/frontend-sample
 docker push "$registry/$ECR_WEB_REPO:$tag"
 echo "$tag"
 ```
 
-Set `WEB_IMAGE_TAG` in `infra/aws/env.sh` to that tag.
+Set `WEB_IMAGE_TAG` in `infrastructure/aws/env.sh` to that tag.
 
 ## 10. Web service and allowed origin
 
 ```sh
-infra/aws/06_services.sh web
+infrastructure/aws/06_services.sh web
 ```
 
 The script creates the web service, records `STAGING_WEB_SERVICE_ARN` and `STAGING_WEB_ORIGIN`, then updates the API service with its full rendered configuration so that `ALLOWED_ORIGINS` is the web URL.
@@ -213,7 +213,7 @@ Set these as **Actions variables, not secrets**, in `het-lathiya/Group12`. None 
 The eight `PRODUCTION_*` equivalents are set in IMP-801. For example:
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 for name in AWS_REGION AWS_ACCOUNT_ID ECR_API_REPO ECR_WEB_REPO ECS_EXECUTION_ROLE_ARN ECS_INFRASTRUCTURE_ROLE_ARN \
   AWS_SUBNET_IDS API_TASKS_SECURITY_GROUP STAGING_API_SERVICE_ARN STAGING_API_URL STAGING_WEB_SERVICE_ARN \
   STAGING_WEB_ORIGIN STAGING_SUPABASE_URL STAGING_SUPABASE_ANON_KEY; do
@@ -230,7 +230,7 @@ Record the output in a comment on the IMP-217 pull request or send it to the ope
 **TC-288, US-002:**
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 curl -sS "$STAGING_API_URL/health"
 curl -sS -o /dev/null -w '%{http_code}\n' "$STAGING_WEB_ORIGIN/"
 make smoke URL="$STAGING_API_URL" ARGS="--web-origin $STAGING_WEB_ORIGIN"
@@ -303,7 +303,7 @@ aws rds stop-db-instance --db-instance-identifier "$RDS_INSTANCE_ID"
 **Delete the services.** Express Mode then removes the load balancer once no service uses it. Scaling to zero is not reliable here, because the services have a minimum of one task.
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 aws ecs delete-express-gateway-service --service-arn "$STAGING_WEB_SERVICE_ARN"
 aws ecs delete-express-gateway-service --service-arn "$STAGING_API_SERVICE_ARN"
 ```

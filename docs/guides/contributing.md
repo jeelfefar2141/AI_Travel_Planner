@@ -73,7 +73,7 @@ Branch protection on `main` is saved but not enforced on this plan (PD-K), so Gi
 
 Further rules:
 
-- One approval from the named reviewer's own account. CODEOWNERS (`.github/CODEOWNERS`) requests Kirtan for `contracts/`, `apps/api/migrations/` and `apps/api/app/schemas/`, and Nidhi for `apps/api/app/ai/`.
+- One approval from the named reviewer's own account. CODEOWNERS (`.github/CODEOWNERS`) requests Kirtan for `contracts/`, `apps/backend/migrations/` and `apps/backend/app/schemas/`, and Nidhi for `apps/backend/app/ai/`.
 - Merge with **Rebase and merge** only (IMD-63); merge commits and squash merging are disabled. Rebasing keeps each commit's author, so every merged part stays credited to its owner. On `main`, GitHub records its own committer, which is expected.
 - Kirtan, as integration lead, merges in dependency order, keeps `main` green and resolves migration heads and contract conflicts. A red `main` stops merges until it is fixed.
 

@@ -8,10 +8,10 @@
 
 ## Files changed
 
-- apps/web/components/versions/PrintLayout.tsx (created): renders API-35 only: trip header, one section per day (time range, place, hours SourceBadge, cost with SourceBadge or Unavailable, travel line with its source label, AI-written badge on AI themes and notes, day estimate), trip total with Estimate labels, a separate Unresolved warnings section and the closing statement "Prices and hours are estimates unless marked Curated." In print only the summary is visible (a print stylesheet scoped to `[data-print-root]`, so the shared shell is not edited) and every day after the first starts a page (`print:break-before-page`).
-- apps/web/app/(app)/trips/[tripId]/summary/page.tsx (created): Print button calls `window.print()` (no server-side PDF); EmptyState with a link to generate when API-35 answers 404; loading and error states.
-- apps/web/lib/api/queries.ts (appended block `// IMP-609 summary`): `useSummary` (key `['summary', tripId]`, which edits, trip updates and restores already invalidate).
-- apps/web/tests/unit/versions/PrintLayout.test.tsx (created).
+- apps/frontend-sample/components/versions/PrintLayout.tsx (created): renders API-35 only: trip header, one section per day (time range, place, hours SourceBadge, cost with SourceBadge or Unavailable, travel line with its source label, AI-written badge on AI themes and notes, day estimate), trip total with Estimate labels, a separate Unresolved warnings section and the closing statement "Prices and hours are estimates unless marked Curated." In print only the summary is visible (a print stylesheet scoped to `[data-print-root]`, so the shared shell is not edited) and every day after the first starts a page (`print:break-before-page`).
+- apps/frontend-sample/app/(app)/trips/[tripId]/summary/page.tsx (created): Print button calls `window.print()` (no server-side PDF); EmptyState with a link to generate when API-35 answers 404; loading and error states.
+- apps/frontend-sample/lib/api/queries.ts (appended block `// IMP-609 summary`): `useSummary` (key `['summary', tripId]`, which edits, trip updates and restores already invalidate).
+- apps/frontend-sample/tests/unit/versions/PrintLayout.test.tsx (created).
 - No generated types were missing: `TripSummaryOut` and API-35 are in schema.d.ts.
 
 ## Commands and results
@@ -37,4 +37,4 @@
 
 ## Integration wiring (RUN-075, same owner)
 
-- `apps/web/components/shell/AppShell.tsx`: "Summary" trip tab to `/trips/<tripId>/summary`; `tests/unit/shell/AppShell.test.tsx` checks the link.
+- `apps/frontend-sample/components/shell/AppShell.tsx`: "Summary" trip tab to `/trips/<tripId>/summary`; `tests/unit/shell/AppShell.test.tsx` checks the link.

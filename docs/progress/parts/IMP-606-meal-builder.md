@@ -10,17 +10,17 @@
 
 ## Changed files
 
-- `apps/api/app/generation/request_builder.py`: `limits.meal_slots` comes from `presets.meal_slots(pace, enabled=…)` (lunch for balanced and busy, none for relaxed or with the switch off); `RequestSettings.meal_slots_enabled` carries the switch; `build` reads `is_enabled(settings, "meal_slots")` once and passes the same count to `retrieval.ranked_shortlist`. The constant `MEAL_SLOTS` is removed.
-- `apps/api/app/generation/fallback_planner.py`: the lunch window comes from `presets.MEAL_WINDOWS`; a lunch is planned only when the request has a lunch slot; a day that runs through the lunch window without a meal gets the theme suffix " · No food place found nearby" (within the 80-character theme; a day-level message, never an item note, so `note_origin` stays as it was). With no lunch slot a must-visit food place is an ordinary activity.
-- `apps/api/app/validation/output_check.py`: `check_output(..., food_ids=...)` drops a `meal` item whose place is not a food place, with an UNKNOWN_PLACE finding ("A meal must be a food place from the shortlist.") counted in `invalid_ids`: the existing invalid-reference rule, so step 10 counts it as a deterministic repair. `without_meals` turns meal items into activities.
-- `apps/api/app/generation/pipeline.py`: `assess` passes the shortlist's food place IDs to `check_output`, and applies `without_meals` when the request has no meal slot (switch off or relaxed pace), so no meal item is saved then.
-- `apps/api/app/evaluation/run.py`: the retrieval evaluation's shortlist uses `presets.meal_slots(prefs.pace)` instead of the removed constant.
+- `apps/backend/app/generation/request_builder.py`: `limits.meal_slots` comes from `presets.meal_slots(pace, enabled=…)` (lunch for balanced and busy, none for relaxed or with the switch off); `RequestSettings.meal_slots_enabled` carries the switch; `build` reads `is_enabled(settings, "meal_slots")` once and passes the same count to `retrieval.ranked_shortlist`. The constant `MEAL_SLOTS` is removed.
+- `apps/backend/app/generation/fallback_planner.py`: the lunch window comes from `presets.MEAL_WINDOWS`; a lunch is planned only when the request has a lunch slot; a day that runs through the lunch window without a meal gets the theme suffix " · No food place found nearby" (within the 80-character theme; a day-level message, never an item note, so `note_origin` stays as it was). With no lunch slot a must-visit food place is an ordinary activity.
+- `apps/backend/app/validation/output_check.py`: `check_output(..., food_ids=...)` drops a `meal` item whose place is not a food place, with an UNKNOWN_PLACE finding ("A meal must be a food place from the shortlist.") counted in `invalid_ids`: the existing invalid-reference rule, so step 10 counts it as a deterministic repair. `without_meals` turns meal items into activities.
+- `apps/backend/app/generation/pipeline.py`: `assess` passes the shortlist's food place IDs to `check_output`, and applies `without_meals` when the request has no meal slot (switch off or relaxed pace), so no meal item is saved then.
+- `apps/backend/app/evaluation/run.py`: the retrieval evaluation's shortlist uses `presets.meal_slots(prefs.pace)` instead of the removed constant.
 - `data/fixtures/sampleton/sample_itineraries/two_day_walking.json`, `five_day_local_transport.json`: regenerated with `scripts/build_sample_itineraries.py` (never by hand); three days now carry the no-food note in their theme.
-- Tests: `apps/api/tests/unit/generation/test_meal_slots.py` (fallback lunch from a food place inside the window; no food place → day note; switch off → no meal and no note; meal on a non-food place → UNKNOWN_PLACE; `without_meals`), `apps/api/tests/unit/generation/test_request_builder.py` (pace test expects lunch only above six active hours; switch off requests no meal slot), `apps/api/tests/api/test_generations.py` (TC-243 on the SAMPLE trip, a model plan's meals are food places, TC-372 for both modes), and the removed constant replaced in `tests/api/test_rag_retrieval.py` and `tests/unit/ai/test_mock_provider.py`.
+- Tests: `apps/backend/tests/unit/generation/test_meal_slots.py` (fallback lunch from a food place inside the window; no food place → day note; switch off → no meal and no note; meal on a non-food place → UNKNOWN_PLACE; `without_meals`), `apps/backend/tests/unit/generation/test_request_builder.py` (pace test expects lunch only above six active hours; switch off requests no meal slot), `apps/backend/tests/api/test_generations.py` (TC-243 on the SAMPLE trip, a model plan's meals are food places, TC-372 for both modes), and the removed constant replaced in `tests/api/test_rag_retrieval.py` and `tests/unit/ai/test_mock_provider.py`.
 
 ## Commands
 
-Run from the worktree root with `PYTHONPATH=$PWD/apps/api`. API and authorization tests used a throwaway local PostgreSQL 16 with pgvector (`travel_test_g` on 127.0.0.1:55432), not a shared database.
+Run from the worktree root with `PYTHONPATH=$PWD/apps/backend`. API and authorization tests used a throwaway local PostgreSQL 16 with pgvector (`travel_test_g` on 127.0.0.1:55432), not a shared database.
 
 - `make test-unit ARGS='-q -k meal'` → `30 passed, 1131 deselected, 1 warning in 1.10s`
 - `make test-unit ARGS='-q'` → `1160 passed, 1 warning in 16.59s`
@@ -31,8 +31,8 @@ Run from the worktree root with `PYTHONPATH=$PWD/apps/api`. API and authorizatio
 - `make lint` → `All checks passed!`, `229 files already formatted`, ESLint `✖ 1 problem (0 errors, 1 warning)` (existing, another file), `All matched files use Prettier code style!`
 - `make typecheck` (mypy) → `Success: no issues found in 122 source files`
 - `make imports` → `Contracts: 6 kept, 0 broken.`
-- `make openapi-check` → `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`
-- `apps/api/.venv/bin/python scripts/build_sample_itineraries.py --check` → exit 0
+- `make openapi-check` → `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`
+- `apps/backend/.venv/bin/python scripts/build_sample_itineraries.py --check` → exit 0
 
 Not run: `make e2e` (no Docker on this machine).
 

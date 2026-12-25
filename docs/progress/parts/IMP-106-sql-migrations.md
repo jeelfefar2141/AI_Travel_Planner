@@ -11,13 +11,13 @@
 
 ## Changed files
 
-- `apps/api/migrations/sql/test_auth_stub.sql`, `0001_helpers.sql`, `0002_reference_data.sql`, `0003_accounts_trips.sql`, `0004_ai_and_plan.sql`, `0005_mvp_security.sql`, `0006_updated_at_triggers.sql` (created, step 1): copied with `cp` from `docs/spec/sql/`.
-- `apps/api/migrations/sql/down/0001_helpers.down.sql` … `0006_updated_at_triggers.down.sql` (created, step 1): copied with `cp` from `docs/spec/sql/down/`.
-- `apps/api/alembic.ini` (created, step 2): `script_location = %(here)s/migrations`, `prepend_sys_path = %(here)s`, no `sqlalchemy.url`, `file_template = %%(rev)s_%%(slug)s`, standard logging sections.
-- `apps/api/migrations/env.py` (created, step 2): synchronous engine (`create_engine`, `NullPool`) with the psycopg driver. The URL is `DATABASE_URL` read through `app.core.config.get_settings()` and is never printed; a plain `postgresql://` URL is switched to `postgresql+psycopg`. There is no target metadata and no autogenerate. A caller that already holds a connection (the test fixture of the orm-drift-fixture part) passes it as `config.attributes["connection"]`. Offline mode (`--sql`) is supported.
-- `apps/api/migrations/script.py.mako` (created, step 2): the template for `alembic revision --rev-id 000N -m "<name>"` (§5.5). New revisions execute their SQL file in the same way as 0001 to 0006.
-- `apps/api/migrations/versions/0001_helpers.py` … `0006_updated_at_triggers.py` (created, step 2): `revision = "000N"`, `down_revision = "000(N-1)"` (None for 0001). `upgrade()` runs `op.execute(<sql/000N_name.sql text>)` and `downgrade()` runs `op.execute(<sql/down/000N_name.down.sql text>)`.
-- `Makefile` (modified, Kirtan's file, step 7): `db-migrate` now runs `cd apps/api && .venv/bin/alembic upgrade head` without the "not yet implemented (IMP-106)" guard, because `alembic.ini` exists. A two-line comment says that plain PostgreSQL needs the stub first. `db-reset` now names IMP-107 in its pending message, because the §5.7 reset ends with `make seed`. No target was renamed or added.
+- `apps/backend/migrations/sql/test_auth_stub.sql`, `0001_helpers.sql`, `0002_reference_data.sql`, `0003_accounts_trips.sql`, `0004_ai_and_plan.sql`, `0005_mvp_security.sql`, `0006_updated_at_triggers.sql` (created, step 1): copied with `cp` from `docs/spec/sql/`.
+- `apps/backend/migrations/sql/down/0001_helpers.down.sql` … `0006_updated_at_triggers.down.sql` (created, step 1): copied with `cp` from `docs/spec/sql/down/`.
+- `apps/backend/alembic.ini` (created, step 2): `script_location = %(here)s/migrations`, `prepend_sys_path = %(here)s`, no `sqlalchemy.url`, `file_template = %%(rev)s_%%(slug)s`, standard logging sections.
+- `apps/backend/migrations/env.py` (created, step 2): synchronous engine (`create_engine`, `NullPool`) with the psycopg driver. The URL is `DATABASE_URL` read through `app.core.config.get_settings()` and is never printed; a plain `postgresql://` URL is switched to `postgresql+psycopg`. There is no target metadata and no autogenerate. A caller that already holds a connection (the test fixture of the orm-drift-fixture part) passes it as `config.attributes["connection"]`. Offline mode (`--sql`) is supported.
+- `apps/backend/migrations/script.py.mako` (created, step 2): the template for `alembic revision --rev-id 000N -m "<name>"` (§5.5). New revisions execute their SQL file in the same way as 0001 to 0006.
+- `apps/backend/migrations/versions/0001_helpers.py` … `0006_updated_at_triggers.py` (created, step 2): `revision = "000N"`, `down_revision = "000(N-1)"` (None for 0001). `upgrade()` runs `op.execute(<sql/000N_name.sql text>)` and `downgrade()` runs `op.execute(<sql/down/000N_name.down.sql text>)`.
+- `Makefile` (modified, Kirtan's file, step 7): `db-migrate` now runs `cd apps/backend && .venv/bin/alembic upgrade head` without the "not yet implemented (IMP-106)" guard, because `alembic.ini` exists. A two-line comment says that plain PostgreSQL needs the stub first. `db-reset` now names IMP-107 in its pending message, because the §5.7 reset ends with `make seed`. No target was renamed or added.
 - `.github/workflows/ci.yml` (modified, Kirtan's file, step 7, `api` job only): after `make setup`, the job applies `test_auth_stub.sql` with `psql -v ON_ERROR_STOP=1` to the blank `postgres:16` service, then runs `make db-migrate`. A new step checks that `alembic heads` prints exactly one line (§5.5 "CI fails on more"). Another runs `alembic downgrade base && alembic upgrade head` (the §5.5 CI round trip). `make test-api` and `make test-authz` follow. No job was renamed or added. **Reason:** the card's step 7 and the §4 CI row of the api job. Until now the job ran `make db-migrate` as a no-op.
 - This record (created).
 
@@ -47,20 +47,20 @@ f28abf2da3b51d39048b12db281a8d30cf4387951771f8a403eb6ee8f5a3bb23  down/0006_upda
 
 ## Commands run
 
-Local, non-secret URLs only, passed on the command line. `apps/api/.env` does not exist and was neither read nor written. Tools: Alembic 1.20.1, SQLAlchemy 2.1.6, psycopg 3.3.6, Docker 29.9.2.
+Local, non-secret URLs only, passed on the command line. `apps/backend/.env` does not exist and was neither read nor written. Tools: Alembic 1.20.1, SQLAlchemy 2.1.6, psycopg 3.3.6, Docker 29.9.2.
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
 | `make db-up` | ` Container group12-db-1 Healthy ` |
-| `docker compose exec -T db psql -U postgres -d travel_test -v ON_ERROR_STOP=1 -f - < apps/api/migrations/sql/test_auth_stub.sql` (no `psql` on the host) | `COMMIT` |
+| `docker compose exec -T db psql -U postgres -d travel_test -v ON_ERROR_STOP=1 -f - < apps/backend/migrations/sql/test_auth_stub.sql` (no `psql` on the host) | `COMMIT` |
 | `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/travel_test make db-migrate` (compose db, PostgreSQL 16) | `INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, 0006 updated_at triggers; revokes the helper functions and alembic_version from browser roles (Appendix A.7).` |
 | `psql` checks after upgrade (compose db): tables in public except `alembic_version`; `trg_%_updated_at` triggers; tables with RLS; public policies; `alembic_version`; grants to anon/authenticated | `15`, `9`, `15`, `16`, `0006`, `0` |
-| `cd apps/api && alembic heads` | `0006 (head)` |
+| `cd apps/backend && alembic heads` | `0006 (head)` |
 | `alembic downgrade base` (compose db) | `INFO  [alembic.runtime.migration] Running downgrade 0001 -> , 0001 helpers: the updated_at trigger functions (Appendix A.2).`; afterwards `1` table left in public (`alembic_version`) |
 | `alembic upgrade head` (compose db) | `INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, 0006 updated_at triggers; revokes the helper functions and alembic_version from browser roles (Appendix A.7).` |
 | `alembic current` | `0006 (head)` |
 | `alembic history` | `<base> -> 0001, 0001 helpers: the updated_at trigger functions (Appendix A.2).` (first line printed last; six linear lines, 0001 to 0006) |
-| CI api job steps replayed on a fresh compose db (`make db-down`, `make db-up`, stub, `make db-migrate`, then the "one head" and "round trip" step texts extracted from `ci.yml` with PyYAML and run with `bash -e` in `apps/api`) | `heads step exit 0`; `round trip exit 0` |
+| CI api job steps replayed on a fresh compose db (`make db-down`, `make db-up`, stub, `make db-migrate`, then the "one head" and "round trip" step texts extracted from `ci.yml` with PyYAML and run with `bash -e` in `apps/backend`) | `heads step exit 0`; `round trip exit 0` |
 | `make stack-up` | `Starting database from backup...`, exit 0 (PostgreSQL 17.11; `auth.users` present; 0 public tables before) |
 | `DATABASE_URL=postgresql+psycopg://postgres:postgres@127.0.0.1:54322/postgres make db-migrate` (Supabase local stack) | `INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, 0006 updated_at triggers; revokes the helper functions and alembic_version from browser roles (Appendix A.7).`, exit 0 |
 | `alembic heads` / `alembic downgrade base` / `alembic upgrade head` / `alembic current` (Supabase local stack) | `0006 (head)` / exit 0 / exit 0 / `0006 (head)` |

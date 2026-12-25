@@ -11,42 +11,42 @@
 
 ## Changed files
 
-- `apps/api/app/auth/tokens.py` (created, step 1): `TokenVerifier.verify(token) -> TokenClaims(user_id, email)`.
+- `apps/backend/app/auth/tokens.py` (created, step 1): `TokenVerifier.verify(token) -> TokenClaims(user_id, email)`.
   - With `SUPABASE_JWKS_URL` set, it uses `jwt.PyJWKClient`, one per URL for the process: keys cached, key set cached 10 minutes, 5 s fetch timeout. Accepted algorithms are ES256, RS256 and EdDSA; the blocking fetch runs off the event loop.
   - Otherwise it uses HS256 with `SUPABASE_JWT_SECRET`.
   - Required claims are `exp`, `sub` and `aud`; the audience must be `authenticated` and `sub` must be a UUID.
   - Every failure raises the same `Unauthenticated` with the default message, so the reason is never revealed. Only the failure class is logged, never the token or a claim.
   - A JWKS key set that cannot be fetched gives `ServiceUnavailable` (IMD-04), and so does a missing secret without a JWKS URL (see PD-IMP-108-2).
-- `apps/api/app/auth/deps.py` (created, step 2):
+- `apps/backend/app/auth/deps.py` (created, step 2):
   - `verified_claims` reads `Authorization: Bearer` (`HTTPBearer(auto_error=False)`, so a missing header gets our 401 envelope).
   - `db_session` gives one `transaction()` per request; tests override it.
   - `current_user` resolves the token first, so no database session opens for an invalid token. It then calls `service.get_or_create_profile` and returns the claims.
   - `CurrentUser` and `DbSession` are the `Annotated` aliases handlers use.
-- `apps/api/app/auth/repository.py` (created): `insert_if_absent` runs `insert … on conflict do nothing` inside a savepoint and returns False when `auth.users` has no such user (foreign-key violation). `get` reads the row. This module is the only writer of `profiles` (MOD-B02, §5.2).
-- `apps/api/app/auth/service.py` (created): `get_or_create_profile`, where a token for an account missing from `auth.users` gives 401, and `get_profile`.
-- `apps/api/app/auth/schemas.py` (created): `Profile` per §6.5 (`id`, `email` from the token, `display_name`, `home_country`, `preferred_currency`, `default_preferences`, `ai_notice_ack_at`). Every field maps to a `profiles` column of migration 0003 except `email`, which §6.5 says comes from the token. No contract conflict.
-- `apps/api/app/auth/router.py` (created, step 6): API-03 `GET /api/v1/me` returns the caller's `Profile`.
-- `apps/api/app/main.py` (modified, Manal's file, three lines and a comment): the `/api/v1` router is created with `dependencies=[Depends(current_user)]` and includes the auth router. **Reason:** card step 3, so every route a later card mounts under `/api/v1` is protected by default. `/health` and the docs stay outside it. Nothing in `app/core/` changed.
-- `apps/api/tests/fixtures/auth.py` (created, step 4):
+- `apps/backend/app/auth/repository.py` (created): `insert_if_absent` runs `insert … on conflict do nothing` inside a savepoint and returns False when `auth.users` has no such user (foreign-key violation). `get` reads the row. This module is the only writer of `profiles` (MOD-B02, §5.2).
+- `apps/backend/app/auth/service.py` (created): `get_or_create_profile`, where a token for an account missing from `auth.users` gives 401, and `get_profile`.
+- `apps/backend/app/auth/schemas.py` (created): `Profile` per §6.5 (`id`, `email` from the token, `display_name`, `home_country`, `preferred_currency`, `default_preferences`, `ai_notice_ack_at`). Every field maps to a `profiles` column of migration 0003 except `email`, which §6.5 says comes from the token. No contract conflict.
+- `apps/backend/app/auth/router.py` (created, step 6): API-03 `GET /api/v1/me` returns the caller's `Profile`.
+- `apps/backend/app/main.py` (modified, Manal's file, three lines and a comment): the `/api/v1` router is created with `dependencies=[Depends(current_user)]` and includes the auth router. **Reason:** card step 3, so every route a later card mounts under `/api/v1` is protected by default. `/health` and the docs stay outside it. Nothing in `app/core/` changed.
+- `apps/backend/tests/fixtures/auth.py` (created, step 4):
   - `make_token(user_id, expired=, wrong_aud=, secret=, email=, omit=, algorithm=)` mints HS256 tokens.
   - `TEST_JWT_SECRET` is derived at import from a fixed test phrase, so no secret-like literal is in the repository and no real key is used.
   - `auth_test_settings()`, `bearer()` and `client_for()` are helpers.
   - The fixtures are `api_app` and `api_client` (the real app, with `db_session` overridden to the rolled-back test session) and `auth_user` (inserts the `auth.users` row).
-- `apps/api/tests/conftest.py` (modified, Het's own file): one import line registers the auth fixtures. The socket guard is unchanged.
-- `apps/api/tests/unit/auth/test_tokens.py` (created; TC-057, TC-347; no database, no network):
+- `apps/backend/tests/conftest.py` (modified, Het's own file): one import line registers the auth fixtures. The socket guard is unchanged.
+- `apps/backend/tests/unit/auth/test_tokens.py` (created; TC-057, TC-347; no database, no network):
   - a valid token gives `sub` and `email`;
   - 11 bad tokens give the same `Unauthenticated` message: expired, tampered signature, another secret, wrong audience, no `aud`, no `exp`, no `sub`, `sub` not a UUID, `alg: none`, garbage, empty;
   - no secret gives 503;
   - the JWKS path with a locally generated RSA key and a fake key source: a valid RS256 token; an HS256 token or wrong audience rejected; an unknown key 401; an unreachable key set 503; `verifier_for` picks JWKS when the URL is set;
   - six header cases each return the 401 envelope without reaching the database.
-- `apps/api/tests/authz/test_route_inventory.py` (created; TC-344, TC-059, TC-058, TC-348):
+- `apps/backend/tests/authorization/test_route_inventory.py` (created; TC-344, TC-059, TC-058, TC-348):
   - It walks every effective route with `fastapi.routing.iter_route_contexts`; FastAPI 0.162 keeps included routers unflattened in `app.routes`.
   - Every route outside the public allow-list must return 401 `UNAUTHENTICATED` with no token, an expired one, a wrong-audience one and a tampered one, without reaching the database.
   - Public routes answer without a token.
   - The two FastAPI documentation companions are checked separately (PD-IMP-108-1) and are absent in production.
   - TC-348 (static): every request body model of the app forbids extra fields and declares no `user_id`.
   - TC-058: a probe route behind the same router-level `CurrentUser` rejects `{"title", "user_id": <other>}` with 422 `VALIDATION_ERROR` and `details` field `user_id`, and its handler sees the token's user (TC-057).
-- `apps/api/tests/api/test_me.py` (created; TC-057, IMD-14):
+- `apps/backend/tests/api/test_me.py` (created; TC-057, IMD-14):
   - the first call creates exactly one `profiles` row, and the second creates none;
   - the response has exactly the Profile fields, with `id` equal to the token's `sub` and `email` from the token;
   - two users each get their own profile;
@@ -56,12 +56,12 @@
 
 ## Checks that the tests can fail (scratch copy outside the repository)
 
-`apps/api` was copied to a scratch folder, and the copy was imported via `PYTHONPATH`; `app.main.__file__` pointed into the copy. The repository was not changed.
+`apps/backend` was copied to a scratch folder, and the copy was imported via `PYTHONPATH`; `app.main.__file__` pointed into the copy. The repository was not changed.
 
 | Planted change | Result |
 | --- | --- |
-| `@app.get("/api/v1/planted-unprotected")` added outside the protected router | `pytest tests/authz -k inventory`: `4 failed, 4 passed`, each failure `GET /api/v1/planted-unprotected -> 200` (TC-344, acceptance 4) |
-| A POST route under `/api/v1` whose body model `LooseIn` does not forbid extra fields | `pytest tests/authz -k "tc_348 or tc_344"`: `1 failed, 4 passed`, `/api/v1/planted-loose-body: LooseIn` (TC-348). TC-344 still passes, because the route is protected. |
+| `@app.get("/api/v1/planted-unprotected")` added outside the protected router | `pytest tests/authorization -k inventory`: `4 failed, 4 passed`, each failure `GET /api/v1/planted-unprotected -> 200` (TC-344, acceptance 4) |
+| A POST route under `/api/v1` whose body model `LooseIn` does not forbid extra fields | `pytest tests/authorization -k "tc_348 or tc_344"`: `1 failed, 4 passed`, `/api/v1/planted-loose-body: LooseIn` (TC-348). TC-344 still passes, because the route is protected. |
 
 ## Commands run
 
@@ -110,5 +110,5 @@ None.
 - **Web:** AuthGuard can now load `['me']` from API-03; IMP-109 left this open, and IMP-601 owns it.
 - **`default_preferences`** is returned as a JSON object, `{}` for a new profile. Its keys and types are defined and validated with API-04 (IMP-601), together with the `PreferencesIn` vocabularies.
 - **Profile check on every request:** each authenticated request runs one `insert … on conflict do nothing` on `profiles`, in a savepoint of the request's transaction. There is no in-process "seen" cache, so a profile removed by the account-deletion procedure (NFR-022) is recreated on the next call rather than hidden by a stale cache.
-- **Access classes:** §3.4 rule 1 also names `tests/authz/test_ownership.py`, an access-class table over the OpenAPI routes with two-user tests. That belongs to the cards that add owned routes (IMP-215). The inventory here covers the token half for every route now.
+- **Access classes:** §3.4 rule 1 also names `tests/authorization/test_ownership.py`, an access-class table over the OpenAPI routes with two-user tests. That belongs to the cards that add owned routes (IMP-215). The inventory here covers the token half for every route now.
 - **Token for a deleted account:** a validly signed token whose user is missing from `auth.users` gets 401 (`test_a_valid_token_for_a_deleted_account_is_401`), never a 500 from the foreign key.

@@ -16,7 +16,7 @@ NFR-030); this workflow adds no threshold or branch-protection change.
 Validation:
 
 - `actionlint .github/workflows/course-reports.yml`: exit 0, no findings.
-- `npm run test --prefix apps/web -- tests/unit/lib/format.test.ts --coverage --coverage.include=lib/format.ts --coverage.reporter=text --coverage.reportsDirectory=/tmp/run-099-coverage-provider`:
+- `npm run test --prefix apps/frontend-sample -- tests/unit/lib/format.test.ts --coverage --coverage.include=lib/format.ts --coverage.reporter=text --coverage.reportsDirectory=/tmp/run-099-coverage-provider`:
   `Test Files  1 passed (1)`; `Tests  2 passed (2)`. This verifies the provider only;
   package coverage comes from the CI artifacts in the course coverage summary.
 - `make lint`: exit 0; `All checks passed!`; `All matched files use Prettier code style!`.

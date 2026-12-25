@@ -19,12 +19,12 @@
 
 ## Changed files
 
-- `apps/api/app/livedata/providers/osm.py`, `wiki.py`, `base.py`, `fake.py` (the fakes give the SAMPLE pages their settlement's coordinates)
-- `apps/api/app/rag/live_guides.py` (`sections_inside` only)
-- `apps/api/app/places/live_jobs.py`, `live_import.py`
-- `apps/api/tests/unit/livedata/test_live_import_hardening.py` (created, marked `any_city`)
-- `apps/api/tests/api/test_live_import_jobs.py` (tests added)
-- `apps/api/tests/api/test_live_guides_index.py`, `test_injection.py`: their synthetic guide sections gain Liveton's coordinates; no assertion changed
+- `apps/backend/app/livedata/providers/osm.py`, `wiki.py`, `base.py`, `fake.py` (the fakes give the SAMPLE pages their settlement's coordinates)
+- `apps/backend/app/rag/live_guides.py` (`sections_inside` only)
+- `apps/backend/app/places/live_jobs.py`, `live_import.py`
+- `apps/backend/tests/unit/livedata/test_live_import_hardening.py` (created, marked `any_city`)
+- `apps/backend/tests/api/test_live_import_jobs.py` (tests added)
+- `apps/backend/tests/api/test_live_guides_index.py`, `test_injection.py`: their synthetic guide sections gain Liveton's coordinates; no assertion changed
 - `docs/progress/parts/IMP-725-live-import-hardening.md` (this record)
 
 ## Commands
@@ -67,7 +67,7 @@ none
   - `test_mediawiki_error_object_is_a_failure_after_one_attempt` (maxlag and two other codes; nothing of the body logged);
   - `test_mediawiki_error_object_beside_pages_is_still_a_failure`;
   - `test_live_guides_maxlag_refusal_keeps_the_import_without_guides` (through the real client; the import completes without guides, IMD-218).
-- Changed files: `apps/api/tests/unit/livedata/test_live_import_hardening.py`, `apps/api/tests/api/test_live_guides_index.py`, this record.
+- Changed files: `apps/backend/tests/unit/livedata/test_live_import_hardening.py`, `apps/backend/tests/api/test_live_guides_index.py`, this record.
 - Command: `.venv/bin/pytest tests/unit/livedata tests/api/test_live_guides_index.py -q`: `607 passed in 4.07s`.
 - Acceptance: a maxlag or other error object is never read as "no sections": **verified**; a refusal keeps the import: **verified**.
 - Open issue: a refusal from the second source still drops the sections already read from the first (audit G16).

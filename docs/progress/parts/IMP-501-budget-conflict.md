@@ -8,8 +8,8 @@
 
 ## Files changed
 
-- apps/api/app/validation/rules.py: BF-11 findings from the pure engine, COST_INCOMPLETE at trip level and ESTIMATE_USED per estimated item.
-- apps/api/tests/unit/validation/test_day_length_budget.py: 89/90/100/101 percent, absent/zero budget, incomplete and estimate labels, repair never drops items for budget findings (even with error severity).
+- apps/backend/app/validation/rules.py: BF-11 findings from the pure engine, COST_INCOMPLETE at trip level and ESTIMATE_USED per estimated item.
+- apps/backend/tests/unit/validation/test_day_length_budget.py: 89/90/100/101 percent, absent/zero budget, incomplete and estimate labels, repair never drops items for budget findings (even with error severity).
 - Minimal integration files outside the listed scope: itinerary/service.py shares CostInputs between existing totals and validation; generation/pipeline.py loads that same input frame; tests/fixtures/pipeline.py provides the database-free input stub; test_rules_references.py expands the exact registration assertion.
 - app/budget/engine.py already defines BUDGET_NEAR_PCT = 90 and BF-11; reused unchanged. validator.py already dispatches the shared rules tuple.
 

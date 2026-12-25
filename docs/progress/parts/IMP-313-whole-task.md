@@ -11,12 +11,12 @@
 
 ## Changed files
 
-- `apps/api/app/rag/` (created): `constants.py` (A1 §6.13), `documents.py`, `guides.py` and `chunker.py` (pure), `repository.py`, `service.py` (`index`), `index.py` (CLI).
-- `apps/api/app/places/service.py`, `repository.py`: `ensure_data_source`, `DataSourceConflictError`, `data_source_terms` and `active_places_with_source_date`.
-- `apps/api/app/ai/providers/base.py`, `mock.py`, `gemini.py`, `finetuned.py`, `tests/fixtures/ai.py`: `embedding_model_id` (PD-IMP-313-1).
+- `apps/backend/app/rag/` (created): `constants.py` (A1 §6.13), `documents.py`, `guides.py` and `chunker.py` (pure), `repository.py`, `service.py` (`index`), `index.py` (CLI).
+- `apps/backend/app/places/service.py`, `repository.py`: `ensure_data_source`, `DataSourceConflictError`, `data_source_terms` and `active_places_with_source_date`.
+- `apps/backend/app/ai/providers/base.py`, `mock.py`, `gemini.py`, `finetuned.py`, `tests/fixtures/ai.py`: `embedding_model_id` (PD-IMP-313-1).
 - `data/fixtures/sampleton/guides/`: the three synthetic SAMPLE guides.
 - `docs/guides/rag-corpus.md` (created), for curators.
-- `Makefile`: `rag-index`. `apps/api/scripts/release.sh`: the index step is unconditional. `apps/api/.importlinter`: the pure modules, and a service-order contract for A1 §8.2.
+- `Makefile`: `rag-index`. `apps/backend/scripts/release.sh`: the index step is unconditional. `apps/backend/.importlinter`: the pure modules, and a service-order contract for A1 §8.2.
 - Tests: `tests/unit/rag/test_chunker.py`, `test_guides.py`, `test_documents.py`, `tests/api/test_rag_index.py` (created).
 
 ## Evidence: `make rag-index`
@@ -63,7 +63,7 @@ None.
 
 - **PD-IMP-313-1: `embedding_model_id` on `ModelProvider`.** A1 §6.6 step 4 re-embeds chunks of another model, so the index must know the active model before any call, and §6.5 gives no way to ask. A read-only `embedding_model_id` is added to the interface and the three adapters. It is not on `ModelMetadata`, so readiness and OpenAPI are unchanged. §6.5 should list it.
 - **PD-IMP-313-2: a gate error without `--strict`.** §6.6 sets exit 1 only with `--strict`. Without it, the failing guide is skipped and the rest are indexed with exit 0. A guide indexed earlier that now fails is no longer in the corpus, so it goes inactive.
-- **PD-IMP-313-3: finding the data folder.** The wheel installs `app` away from `data/`, so `Path(__file__)` cannot find it. `service.data_root` looks in the working directory and its parents, which covers `/srv/api` in the image and `apps/api` under `make`. No environment variable is added.
+- **PD-IMP-313-3: finding the data folder.** The wheel installs `app` away from `data/`, so `Path(__file__)` cannot find it. `service.data_root` looks in the working directory and its parents, which covers `/srv/api` in the image and `apps/backend` under `make`. No environment variable is added.
 - **PD-IMP-313-4: service-order contract.** Card step 10 names only the pure modules. A contract for the A1 §8.2 service order is added too, so the rule is enforced.
 
 ## Open issues

@@ -9,24 +9,24 @@
 
 ## Changed files
 
-- `apps/api/app/rag/live_guides.py` (created, pure):
+- `apps/backend/app/rag/live_guides.py` (created, pure):
   - sections become guide documents (`build_guides`), split at paragraph boundaries into documents of at most 6,000 characters;
   - Sleep, Buy, Eat, Drink, Connect and Go next are skipped;
   - paragraphs flagged by the content checks of `app/rag/guides.py` are dropped and counted, and sections under 300 characters after that are skipped;
   - synthetic front matter per §6.5;
   - source-prefixed titles (`Wikivoyage: …`, `Wikipedia: …`, `OpenStreetMap: …`);
   - the 400-chunk per-destination cap (`cap_guides`).
-- `apps/api/app/rag/service.py`: new public functions:
+- `apps/backend/app/rag/service.py`: new public functions:
   - `fetch_live_guides(provider, destination)`: best effort, outside any transaction;
   - `index_live_destination(session, destination, guide_sections, *, retrieved_on, now)`: writes place and guide documents in ONE load, applies both caps and runs one `deactivate_missing` over the joint key set;
   - `embed_destinations(destination_ids, *, provider, sessions)`;
   - a `LiveIndexReport` dataclass;
   - the `index()` docstring now states that it covers curated destinations only.
-- `apps/api/app/rag/repository.py`:
+- `apps/backend/app/rag/repository.py`:
   - added `count_active_chunks`, `expired_live_destinations` (oldest expiry first) and `deactivate_destination_documents`;
   - `deactivate_missing`'s docstring now states its one-destination scope.
-- `apps/api/scripts/release.sh`: a comment and the step line "release: RAG index (curated destinations)". The index already lists curated destinations only, through API-06's `active_destinations` filter.
-- `apps/api/app/places/live_jobs.py`, the call site, which goes beyond the one line the prompt allowed. Every change:
+- `apps/backend/scripts/release.sh`: a comment and the step line "release: RAG index (curated destinations)". The index already lists curated destinations only, through API-06's `active_destinations` filter.
+- `apps/backend/app/places/live_jobs.py`, the call site, which goes beyond the one line the prompt allowed. Every change:
   1. The module docstring describes the one live index write.
   2. Removed the imports `ProviderError`, `get_provider` and `app.rag.documents as corpus`; added `GuideSourceProvider`.
   3. `run_import`: `live = providers or get_providers()`, and `_import(..., places=live.places, guides=live.guides, ...)`.
@@ -36,12 +36,12 @@
   7. The completion log line adds the counts `guides`, `dropped_paragraphs` and `guides_capped`.
   8. Deleted the helper functions `index_live_place_documents` (it used the private `rag_service._write` and `_Loaded`) and `_index_live_guides` (the placeholder).
   9. `_embed` calls the public `rag_service.embed_destinations` instead of the private `rag_service._embed`.
-- `apps/api/tests/api/test_live_import_jobs.py`: the 3 assertions from the RUN-090 era, updated with the operator's approval in RUN-091 because live imports now also write guide documents:
+- `apps/backend/tests/api/test_live_import_jobs.py`: the 3 assertions from the RUN-090 era, updated with the operator's approval in RUN-091 because live imports now also write guide documents:
   1. `test_tc_474_ok_import_completes_with_labelled_places`: the document query now filters `RagDocument.kind == "place"` before `len(documents) == LIVETON_USABLE`;
   2. the same test: `assert {d.kind for d in documents} == {"place"}` is removed (the kind filter replaces it);
   3. `test_tc_474_embedding_failure_leaves_the_import_completed`: the unembedded-chunk count filters `RagDocument.kind == "place"` before `== LIVETON_USABLE`.
-- `apps/api/tests/unit/rag/test_live_guides.py` (created): 16 tests.
-- `apps/api/tests/api/test_live_guides_index.py` (created): 9 tests.
+- `apps/backend/tests/unit/rag/test_live_guides.py` (created): 16 tests.
+- `apps/backend/tests/api/test_live_guides_index.py` (created): 9 tests.
 
 ## Attribution (A2 §9.3)
 

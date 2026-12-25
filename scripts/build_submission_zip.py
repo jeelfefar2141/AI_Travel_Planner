@@ -23,7 +23,7 @@ AUDIT_EXAMPLES = {
     "docs/progress/parts/IMP-514-gemini-baseline.md",
     "docs/progress/parts/IMP-705-whole-task.md",
     "docs/progress/parts/IMP-732-gemini-v4-result.md",
-    "eval/reports/final-baseline.md",
+    "evaluation/reports/final-baseline.md",
 }
 
 
@@ -200,8 +200,8 @@ def build(args):
         shutil.copytree(source / "docs/spec", stage / "docs/spec")
         coverage_inputs = []
         for kind, explicit, candidate in [
-            ("api", args.coverage_api_dir, ROOT / "apps/api/course-coverage/html"),
-            ("web", args.coverage_web_dir, ROOT / "apps/web/course-coverage/report"),
+            ("api", args.coverage_api_dir, ROOT / "apps/backend/course-coverage/html"),
+            ("web", args.coverage_web_dir, ROOT / "apps/frontend-sample/course-coverage/report"),
         ]:
             selected = explicit if explicit else candidate if candidate.is_dir() else None
             if selected is not None:

@@ -38,14 +38,14 @@ retrieval metrics are reported without relabelling them as those generation-suit
 Result lines:
 
 ```text
-evaluation 20261129T055846Z-mock: 45 attempts, written to ../../eval/results/run111-trips-v1-v5
-evaluation 20261129T055847Z-mock: 24 attempts, written to ../../eval/results/run111-trips-live-v1-v2
-evaluation 20261129T055848Z-mock: 24 attempts, written to ../../eval/results/run111-trips-live-v1-v5
-evaluation 20261129T060020Z-retrieval-mock: 12 queries, written to eval/results/run111-retrieval-v1-v2
-evaluation 20261129T060021Z-retrieval-mock: 12 queries, written to eval/results/run111-retrieval-v1-v5
+evaluation 20261129T055846Z-mock: 45 attempts, written to ../../evaluation/results/run111-trips-v1-v5
+evaluation 20261129T055847Z-mock: 24 attempts, written to ../../evaluation/results/run111-trips-live-v1-v2
+evaluation 20261129T055848Z-mock: 24 attempts, written to ../../evaluation/results/run111-trips-live-v1-v5
+evaluation 20261129T060020Z-retrieval-mock: 12 queries, written to evaluation/results/run111-retrieval-v1-v2
+evaluation 20261129T060021Z-retrieval-mock: 12 queries, written to evaluation/results/run111-retrieval-v1-v5
 ```
 
-Generation commands: `make eval PROVIDER=MOCK DATASET=<dataset> ARGS='--prompt-version <v2|v5> --out ../../eval/results/<record>'`.
+Generation commands: `make eval PROVIDER=MOCK DATASET=<dataset> ARGS='--prompt-version <v2|v5> --out ../../evaluation/results/<record>'`.
 The retrieval CLI rejects `--prompt-version`; an operator script invoked the unchanged
 `main_retrieval` with `GROUNDED_PROMPT=('itinerary_generate', version)` patched in memory for
 that process only, for v2 then v5. Each record pins the actual version and hashes. No harness,
@@ -123,7 +123,7 @@ IDs are retained, never prompt bodies, model text, tokens or account credentials
 **FAIL** — do not activate v5; v2 stays active.
 Total vendor generation calls: **0/3**. No model generation
 attempt was re-run or excluded. The machine record is
-`eval/results/run111-live-v5/run.json`; MOCK records and score files are under `eval/results/run111-*`.
+`evaluation/results/run111-live-v5/run.json`; MOCK records and score files are under `evaluation/results/run111-*`.
 The evaluation worktree and local MOCK raw outputs are retained for re-checking until merge.
 
 Final throwaway account globally signed out (204)
@@ -139,7 +139,7 @@ mypy: 140 source files, no issues; `make imports`: 8 kept / 0 broken;
 ## RUN-111b live gate, 30 November 2026 (Pushkar only)
 
 Owner: Manya Rana. Evaluated commit: `44ea00b188e9611b7e4f718b40a998fac60559c2` (main; v5 present,
-not yet active). **PASS.** The machine record is `eval/results/run111b-live-v5/run.json`.
+not yet active). **PASS.** The machine record is `evaluation/results/run111b-live-v5/run.json`.
 
 Setup: blank compose `db` with the auth stub at Alembic **0009 (head)**; local Supabase Auth for a
 throwaway account; API `AI_PROVIDER=GEMINI`, `LIVE_DATA_PROVIDER=LIVE`, any-city ON, and

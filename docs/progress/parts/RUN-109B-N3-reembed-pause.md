@@ -50,7 +50,7 @@ Verification:
 - `ruff check .`: `All checks passed!`; `ruff format --check .`: `283 files already formatted`.
 - `mypy app`: `Success: no issues found in 140 source files`.
 - `make imports`: `Contracts: 8 kept, 0 broken.`
-- `make openapi-check`: `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date`.
+- `make openapi-check`: `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date`.
 
 No real provider calls. The only production change outside rag/ai is the re-embed round's
 logging guard. RUN-109A's OSM provider and import timestamps were untouched.

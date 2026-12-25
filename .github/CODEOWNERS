@@ -5,6 +5,6 @@
 # decides (proposed decision in docs/progress/parts/IMP-102-whole-task.md).
 
 /contracts/               @kirtan-S111
-/apps/api/migrations/     @kirtan-S111
-/apps/api/app/schemas/    @kirtan-S111
-/apps/api/app/ai/         @Nidhi9864
+/apps/backend/migrations/     @kirtan-S111
+/apps/backend/app/schemas/    @kirtan-S111
+/apps/backend/app/ai/         @Nidhi9864

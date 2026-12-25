@@ -39,15 +39,15 @@ The blueprint is not in the repository, so the SRS is assembled from the specifi
 
 ## Commands run
 
-All in this run, Linux container, proxy variables unset, `PYTHONPATH=/home/user/wt-S7B-docs-core/apps/api`.
+All in this run, Linux container, proxy variables unset, `PYTHONPATH=/home/user/wt-S7B-docs-core/apps/backend`.
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
-| `diff apps/api/migrations/sql/0007_rag_store.sql docs/spec/sql/0007_rag_store.sql` and `diff -q` for 0001 to 0006 | no output (identical) |
-| `cd apps/api && .venv/bin/alembic heads` | `0007 (head)` |
-| `cd apps/api && .venv/bin/alembic history` | `0006 -> 0007 (head), 0007 RAG store: pgvector, rag_documents and rag_chunks, item citations and retrieval record (A1 §5.3).` (last of seven lines; first `<base> -> 0001, 0001 helpers: the updated_at trigger functions (Appendix A.2).`) |
-| `cd apps/api && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` (exit 0) |
+| `diff apps/backend/migrations/sql/0007_rag_store.sql docs/spec/sql/0007_rag_store.sql` and `diff -q` for 0001 to 0006 | no output (identical) |
+| `cd apps/backend && .venv/bin/alembic heads` | `0007 (head)` |
+| `cd apps/backend && .venv/bin/alembic history` | `0006 -> 0007 (head), 0007 RAG store: pgvector, rag_documents and rag_chunks, item citations and retrieval record (A1 §5.3).` (last of seven lines; first `<base> -> 0001, 0001 helpers: the updated_at trigger functions (Appendix A.2).`) |
+| `cd apps/backend && .venv/bin/python -m app.rag.index --help` | `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` (exit 0) |
 | `make imports` | `Contracts: 6 kept, 0 broken.` (exit 0) |
 | `make lint` | `All checks passed!` … `All matched files use Prettier code style!` (exit 0) |
 | `make typecheck` | `Success: no issues found in 123 source files` (exit 0) |
@@ -70,7 +70,7 @@ Lead's counts of this run (base `f75aa94`, compose test database), quoted as giv
 | --- | --- | --- |
 | Each required document exists in docs/ with owner and version (US-145 AC1), for `docs/srs.md` | verified | Header table of `docs/srs.md`: owner Malhar Mer, version 1.0 (draft for SG-7), 19 November 2026. The other documents of the card belong to other parts |
 | Step 1: SRS assembled from §2; every difference between documented and built behaviour listed (US-145 AC2) | verified for the repository state; not verified against the deployed system | Section 11 lists 18 differences, each traced to a decision-register entry, gate record, deferred list or file at `f75aa94`. Staging was not reachable in this run (IMD-137), so behaviour on the deployed system is not compared |
-| Data model matches migrations 0001 to 0007 in the repository | verified | Column tables generated from the SQL of `apps/api/migrations/sql/`, retention default and the four 0007 columns added by hand and checked against the SQL; 17 tables match the 17 `__tablename__` entries in `apps/api/app/db/models/`; `alembic heads` prints `0007 (head)` |
+| Data model matches migrations 0001 to 0007 in the repository | verified | Column tables generated from the SQL of `apps/backend/migrations/sql/`, retention default and the four 0007 columns added by hand and checked against the SQL; 17 tables match the 17 `__tablename__` entries in `apps/backend/app/db/models/`; `alembic heads` prints `0007 (head)` |
 | Step 5: every documented command run locally first, else "not verified" | verified | Section 12 of `docs/srs.md` lists the commands run and those marked not verified |
 | The architecture document matches the deployed system or lists the differences (US-145 AC2) | not verified (other part) | Part architecture-api (Manal) |
 | A member outside the platform squad completed README setup (time recorded) and a clean deployment answered /health (US-146 AC2, CHK-18) | not verified | HUMAN step 6; needs a member and a clean AWS account |

@@ -10,8 +10,8 @@
 
 ## Changed files
 
-- `apps/web/components/trips/TripDetailsStep.tsx`: the destination option of a city chosen through the search now reads "{name} (Live data)", the same form as the resumed-draft option and the TierBadge. One line changed.
-- `apps/web/tests/unit/trips/CitySearch.test.tsx` (written in RUN-090): the one option-name assertion now expects "Udaipur (Live data)". `TripDetailsStep.live-draft.test.tsx` already checks the resumed-draft option "Udaipur (Live data)", so both options are covered.
+- `apps/frontend-sample/components/trips/TripDetailsStep.tsx`: the destination option of a city chosen through the search now reads "{name} (Live data)", the same form as the resumed-draft option and the TierBadge. One line changed.
+- `apps/frontend-sample/tests/unit/trips/CitySearch.test.tsx` (written in RUN-090): the one option-name assertion now expects "Udaipur (Live data)". `TripDetailsStep.live-draft.test.tsx` already checks the resumed-draft option "Udaipur (Live data)", so both options are covered.
 
 The A2 §9.1 field label "Any city (live data)" and the hint text stay as the amendment writes them. With the switch OFF, the form is unchanged: the option only exists for a live destination.
 

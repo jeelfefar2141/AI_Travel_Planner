@@ -5,7 +5,7 @@
 - Status: MERGED-READY
 - Base commit: ce2c63d
 - Files changed: docs/spec/DECISION_REGISTER.md; docs/spec/IMPLEMENTATION_SPEC.md; this record.
-- Commands: preflight `git status --porcelain --untracked-files=no` → empty output; `(cd apps/api && .venv/bin/alembic heads)` → `0007 (head)`.
+- Commands: preflight `git status --porcelain --untracked-files=no` → empty output; `(cd apps/backend && .venv/bin/alembic heads)` → `0007 (head)`.
 - Acceptance verified by document comparison: IMD-188 to IMD-192 carry the requested decisions, source, owners and 15 November 2026 date. Only the API-16 query parameter names in §6.6.3 are amended, with the IMD-190 annotation.
 - Implementation of Batch C decisions, prompt activation and a recorded evaluation run are outside this batch.
 - Blockers: none.
@@ -16,5 +16,5 @@
 
 - `make check` → `make check exit: 0`.
 - `make openapi` regenerated the declared contracts with no tracked difference; the conditional contracts-only commit is unnecessary.
-- `make openapi-check` → `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`.
+- `make openapi-check` → `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`.
 - The decision rows and the API-16 names remain the only specification changes. Batch C implementations, prompt activation and a recorded evaluation are still deferred.

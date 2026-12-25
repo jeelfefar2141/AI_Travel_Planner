@@ -4,7 +4,7 @@
 - Owner: Krrish Kamani (2 points)
 - Status: MERGED-READY for review; local gate passed, TC-376 browser execution awaits CI.
 - Base commit: ce2c63d
-- Files changed: apps/web/components/itinerary/DayColumn.tsx, apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx, apps/web/lib/api/queries.ts (block // IMP-607), apps/web/components/generation/GenerationProgress.tsx, apps/web/tests/unit/itinerary/DayColumn.test.tsx, apps/web/tests/unit/itinerary/Regeneration.test.tsx, apps/web/e2e/itinerary-edit.spec.ts, .github/workflows/e2e.yml; this record.
+- Files changed: apps/frontend-sample/components/itinerary/DayColumn.tsx, apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx, apps/frontend-sample/lib/api/queries.ts (block // IMP-607), apps/frontend-sample/components/generation/GenerationProgress.tsx, apps/frontend-sample/tests/unit/itinerary/DayColumn.test.tsx, apps/frontend-sample/tests/unit/itinerary/Regeneration.test.tsx, apps/frontend-sample/e2e/itinerary-edit.spec.ts, .github/workflows/e2e.yml; this record.
 - Commands: `make openapi` → `openapi: wrote openapi.v1.json`; no tracked contract changes because API-30/31 already declare the final shapes. Final make result lines are recorded below.
 - Acceptance: verified by component tests for the controls and hooks. Tests cover keyboard day control, full-plan confirmation/cancellation, request revision/scope, disabled controls, progress and completion, invalidation of itinerary/costs/warnings/versions, and feature switch hiding. TC-376 regenerates a day and the whole plan, restoring each pre-regeneration version through Versions, at all configured browser widths.
 - UI uses existing Button, ConfirmDialog, GenerationProgress, FallbackNotice, PrivacyNotice and ErrorState; no dependency added. Loading, focus, labels and touch targets follow docs/guides/ui-design.md.
@@ -39,8 +39,8 @@
 
 **Tests**
 
-- apps/api/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
-- apps/web/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
+- apps/backend/tests/api/test_generations.py — TC-213, TC-214, TC-215, TC-216, TC-313 — `make test-api ARGS='-k regenerate'`
+- apps/frontend-sample/e2e/itinerary-edit.spec.ts — TC-376 — `make e2e ARGS='itinerary-edit'`
 
 
 ## Single integration fix
@@ -62,10 +62,10 @@ Database: disposable PostgreSQL 16.15 with pgvector 0.6.0 on loopback port 55476
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test` (all five suites) | `======================= 1185 passed, 1 warning in 19.39s =======================`; `================= 91 passed, 2 deselected, 1 warning in 20.98s =================`; `================== 564 passed, 1 warning in 195.46s (0:03:15) ==================`; `============================= 71 passed in 44.04s ==============================`; `      Tests  283 passed (283)` |
 | `make test-api ARGS='-k regenerate'` | `================ 21 passed, 543 deselected, 1 warning in 16.64s ================` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` | `make check exit: 0`; all constituent checks passed. The final `make test` above also includes the subsequently added day-theme provenance regression. |
 | `make e2e ARGS='itinerary-edit --list'` | `Total: 4 tests in 1 file` |
-| `(cd apps/api && .venv/bin/alembic heads)` | `0007 (head)` |
+| `(cd apps/backend && .venv/bin/alembic heads)` | `0007 (head)` |
 
 Not run locally: `make e2e ARGS='itinerary-edit'` requires the local authentication stack, and Docker is unavailable in this WSL distro. Discovery is verified; TC-376 browser execution is not yet verified. The branch's one E2E dispatch includes this file. No live provider or recorded evaluation run was used.
 
@@ -77,7 +77,7 @@ Not run locally: `make e2e ARGS='itinerary-edit'` requires the local authenticat
 - Colour source: components/ui/sonner.tsx maps --normal-text to --popover-foreground and --normal-bg to --popover. globals.css resolves these to **#1c1917 on #ffffff**, measured in Chromium from the actual tokens and installed Sonner CSS: **17.4883:1**. Providers renders the default Toaster; the toast has only cn-toast and no muted or opacity class override. Sonner's title inherits its colour.
 - CI sampled **#8d8b8a on #fcfcfc = 3.3054:1**, below the unchanged 4.5:1 requirement. The installed Sonner CSS transitions transform/opacity over 400 ms. A read-only 360 px reproduction observed data-mounted=true while opacity was still 0 and two CSSTransitions were running; after settling, opacity was 1 with no running animations and the high-contrast token colours remained. This identifies the transient blend rather than a token-colour defect; Krrish owns the spec/helper fix.
 - Change: TC-376 now waits for its specific restore toast to have data-mounted=true before navigating back. The shared e2e/axe.ts helper waits for mounted toast elements and for document.getAnimations() to contain no running animation before analysis. Every caller uses this same scan entry point, so the animation barrier belongs there. Existing critical/serious assertions, colour-contrast enablement, targets and all four viewport projects remain intact.
-- Files changed: apps/web/e2e/itinerary-edit.spec.ts; apps/web/e2e/axe.ts; this record. Production toast/token files are unchanged.
+- Files changed: apps/frontend-sample/e2e/itinerary-edit.spec.ts; apps/frontend-sample/e2e/axe.ts; this record. Production toast/token files are unchanged.
 
 | Command | Exact result lines |
 | --- | --- |

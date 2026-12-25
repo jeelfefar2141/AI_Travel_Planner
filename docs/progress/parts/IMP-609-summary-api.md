@@ -8,21 +8,21 @@
 
 ## Files changed
 
-- apps/api/app/itinerary/service.py: `trip_summary` (API-35): a read-only projection of the current plan: the trip, the days exactly as API-24 builds them (times, travel with its source, costs with labels, places with `hours_label`, `theme_origin`/`note_origin` for the AI-written badge), the stored findings of the current revision as `unresolved_findings`, the costs and `generated_at`. 404 NOT_FOUND for an empty plan or a foreign trip.
-- apps/api/app/itinerary/router.py: API-35 replaces its 501 stub; `costs` is API-33's answer from `budget.service.get_costs`, passed into the projection (itinerary.service cannot import budget.service: that module imports itinerary.service). No calculation in the router.
-- apps/api/tests/api/test_itinerary.py: TC-254, TC-255, 404 cases.
-- apps/api/tests/authz/route_matrix.py (appended block `# IMP-609 summary`): API-35 row.
-- apps/api/app/itinerary/schemas.py: unchanged; `TripSummaryOut` already had the §6.6.5 shape.
+- apps/backend/app/itinerary/service.py: `trip_summary` (API-35): a read-only projection of the current plan: the trip, the days exactly as API-24 builds them (times, travel with its source, costs with labels, places with `hours_label`, `theme_origin`/`note_origin` for the AI-written badge), the stored findings of the current revision as `unresolved_findings`, the costs and `generated_at`. 404 NOT_FOUND for an empty plan or a foreign trip.
+- apps/backend/app/itinerary/router.py: API-35 replaces its 501 stub; `costs` is API-33's answer from `budget.service.get_costs`, passed into the projection (itinerary.service cannot import budget.service: that module imports itinerary.service). No calculation in the router.
+- apps/backend/tests/api/test_itinerary.py: TC-254, TC-255, 404 cases.
+- apps/backend/tests/authorization/route_matrix.py (appended block `# IMP-609 summary`): API-35 row.
+- apps/backend/app/itinerary/schemas.py: unchanged; `TripSummaryOut` already had the §6.6.5 shape.
 
 ## Commands and results
 
-Database: a throwaway local PostgreSQL 16.2 + pgvector on 127.0.0.1:55432 (database travel_test_i); every API command ran with PYTHONPATH=<worktree>/apps/api.
+Database: a throwaway local PostgreSQL 16.2 + pgvector on 127.0.0.1:55432 (database travel_test_i); every API command ran with PYTHONPATH=<worktree>/apps/backend.
 
 - `make test-api ARGS='-k summary -q -p no:warnings'`: `5 passed, 482 deselected in 3.89s`
 - `make test-api ARGS='tests/api/test_itinerary.py -q -p no:warnings'` (runs the whole tests/api folder): `487 passed in 178.97s (0:02:58)`
 - `make test-authz ARGS='-q -p no:warnings'`: `55 passed in 30.02s`
 - API `ruff check .`: `All checks passed!`; `ruff format --check .`: `230 files already formatted`; `mypy app`: `Success: no issues found in 123 source files`; `lint-imports`: `Contracts: 6 kept, 0 broken.`
-- `make openapi-check`: `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`
+- `make openapi-check`: `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`
 - Not run: `make e2e` (no Docker).
 
 ## Acceptance

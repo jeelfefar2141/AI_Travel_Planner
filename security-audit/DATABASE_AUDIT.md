@@ -1,6 +1,6 @@
 # Database audit
 
-Audit date: 3 December 2026. Method: review of `apps/api/migrations/sql/0001`–`0010`, the ORM models, the repositories, `infra/aws/02_rds.sh` and `infra/aws/04_ssm.sh`; the CI suites run against a real migrated PostgreSQL 16 with pgvector. **The production database was not touched**: no connection, no query, no destructive test (audit rule). The RDS instance's live settings were not read (no AWS access).
+Audit date: 3 December 2026. Method: review of `apps/backend/migrations/sql/0001`–`0010`, the ORM models, the repositories, `infrastructure/aws/02_rds.sh` and `infrastructure/aws/04_ssm.sh`; the CI suites run against a real migrated PostgreSQL 16 with pgvector. **The production database was not touched**: no connection, no query, no destructive test (audit rule). The RDS instance's live settings were not read (no AWS access).
 
 ## Schema and integrity
 
@@ -21,8 +21,8 @@ Audit date: 3 December 2026. Method: review of `apps/api/migrations/sql/0001`–
 | Row-level security enabled on every MVP table | `0005_mvp_security.sql:24-38` (15 tables), `0007_rag_store.sql` | Pass |
 | Owner policies on owned tables; read-only policies on reference tables | `0005_mvp_security.sql:41-69` | Pass |
 | Browser roles cannot write reference data | `0005_mvp_security.sql:73` revokes from `anon` and `authenticated` | Pass |
-| RLS policies behave as written | `tests/authz/test_rls.py` sets `request.jwt.claim.sub` and checks reads as another user return nothing | Pass (CI) |
-| **The API's own queries are limited by RLS** | The production `DATABASE_URL` is built with the RDS **master user** (`infra/aws/04_ssm.sh:56-66`), and the API never switches role (`SET ROLE` search: none). The master user owns the tables, so RLS does not apply to API traffic; ownership is enforced only by the repositories' `user_id` filters | **Fail: SEC-15 (Medium)** |
+| RLS policies behave as written | `tests/authorization/test_rls.py` sets `request.jwt.claim.sub` and checks reads as another user return nothing | Pass (CI) |
+| **The API's own queries are limited by RLS** | The production `DATABASE_URL` is built with the RDS **master user** (`infrastructure/aws/04_ssm.sh:56-66`), and the API never switches role (`SET ROLE` search: none). The master user owns the tables, so RLS does not apply to API traffic; ownership is enforced only by the repositories' `user_id` filters | **Fail: SEC-15 (Medium)** |
 
 RLS still matters on the local Supabase stack, where the browser roles exist. On RDS nothing but the API connects, so the repository filters (tested by `test_ownership.py`) are the real control and the RLS layer is not a second line in production.
 

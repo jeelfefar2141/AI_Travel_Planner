@@ -9,10 +9,10 @@
 
 ## Changed files
 
-- `apps/web/components/generation/FallbackNotice.tsx`: the notice text is now exactly "Built by rules because the AI service was unavailable or its answer failed checks" (§7.8).
-- `apps/web/tests/unit/generation/FallbackNotice.test.tsx`, `apps/web/tests/unit/itinerary/ItineraryPage.test.tsx`: the same string in their assertions. `grep -rn "failed checks" apps/web` (without `node_modules` and `.next`) now finds only the new wording, in these three files.
-- `apps/web/tests/unit/generation/PrivacyNotice.test.tsx` (addendum): two changes, see "Flaky tests".
-- `apps/web/tests/unit/trips/TripWizard.test.tsx` (addendum): TC-068 gets its own 15 s limit with the reason in a comment, see "Flaky tests".
+- `apps/frontend-sample/components/generation/FallbackNotice.tsx`: the notice text is now exactly "Built by rules because the AI service was unavailable or its answer failed checks" (§7.8).
+- `apps/frontend-sample/tests/unit/generation/FallbackNotice.test.tsx`, `apps/frontend-sample/tests/unit/itinerary/ItineraryPage.test.tsx`: the same string in their assertions. `grep -rn "failed checks" apps/frontend-sample` (without `node_modules` and `.next`) now finds only the new wording, in these three files.
+- `apps/frontend-sample/tests/unit/generation/PrivacyNotice.test.tsx` (addendum): two changes, see "Flaky tests".
+- `apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx` (addendum): TC-068 gets its own 15 s limit with the reason in a comment, see "Flaky tests".
 - `docs/progress/parts/RUN-059-fallback-wording.md`: this record.
 
 The TC-384 checklist in `IMP-412-whole-task.md` is not touched (Krrish's own review).
@@ -57,7 +57,7 @@ Before these changes, in a first loop of 5 runs (only the wording change applied
 | `npx vitest run tests/unit/generation/PrivacyNotice.test.tsx` | `Tests  8 passed (8)` |
 | `npx vitest run tests/unit/trips/TripWizard.test.tsx` | `Tests  14 passed (14)` |
 | `make test-web` × 10 (final code) | 4 of 10 passed (table above) |
-| `npx prettier --check components tests` (apps/web) | clean |
+| `npx prettier --check components tests` (apps/frontend-sample) | clean |
 
 ## Acceptance
 

@@ -33,8 +33,8 @@ No code, migration, contract or fixture changed.
 
 A scratch script, kept outside the repository, parsed the column tables of `data/places/README.md` and compared them with three things:
 
-- the `create table` blocks of `apps/api/migrations/sql/0002_reference_data.sql` and `0003_accounts_trips.sql`;
-- `SOURCE_COLUMNS`, `PLACE_COLUMNS` and `HOURS_COLUMNS` and the `destination.json` keys read in `apps/api/app/places/seed.py`;
+- the `create table` blocks of `apps/backend/migrations/sql/0002_reference_data.sql` and `0003_accounts_trips.sql`;
+- `SOURCE_COLUMNS`, `PLACE_COLUMNS` and `HOURS_COLUMNS` and the `destination.json` keys read in `apps/backend/app/places/seed.py`;
 - the sampleton CSV headers.
 
 | Check | Result |
@@ -61,7 +61,7 @@ A scratch script, kept outside the repository, parsed the column tables of `data
 | `make check` | `   Duration  3.93s (environment 63%, tests 16%, setup 12%, import 7%, transform 2%)` (api unit `201 passed`, contract `11 passed`, api `64 passed`, authz `9 passed`, web `48 passed`, imports `Contracts: 3 kept, 0 broken.`) |
 | `make db-down` | ` Network group12_default Removed ` |
 
-Prettier (`make lint`) checks `apps/web` only, so the new Markdown files are not linted by any make target.
+Prettier (`make lint`) checks `apps/frontend-sample` only, so the new Markdown files are not linted by any make target.
 
 ## Acceptance criteria
 

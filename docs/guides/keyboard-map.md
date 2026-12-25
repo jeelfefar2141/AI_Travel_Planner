@@ -59,6 +59,6 @@ The page heading, then the totals and the cost rows in reading order. Every amou
 
 ## Checks
 
-- `apps/web/e2e/journey.spec.ts`: the journey uses Enter on focused controls, checks the skip link, moves an item to another day by keyboard at every project width (360 px with day tabs), and runs axe on each core page. Serious or critical findings fail the test (TC-279, TC-374, TC-383).
-- `apps/web/tests/unit/itinerary/DayColumn.test.tsx`: focus after a removal and after a move to another day, and the move announcement (TC-280).
+- `apps/frontend-sample/e2e/journey.spec.ts`: the journey uses Enter on focused controls, checks the skip link, moves an item to another day by keyboard at every project width (360 px with day tabs), and runs axe on each core page. Serious or critical findings fail the test (TC-279, TC-374, TC-383).
+- `apps/frontend-sample/tests/unit/itinerary/DayColumn.test.tsx`: focus after a removal and after a move to another day, and the move announcement (TC-280).
 - The manual screen-reader pass (TC-382) is part of IMP-703.

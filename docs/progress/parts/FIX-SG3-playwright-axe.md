@@ -11,13 +11,13 @@
 
 ## Changed files
 
-- `apps/web/e2e/axe.ts` (created): `checkA11y(page)` runs axe on the current page with `@axe-core/playwright`.
+- `apps/frontend-sample/e2e/axe.ts` (created): `checkA11y(page)` runs axe on the current page with `@axe-core/playwright`.
   - A "critical" violation fails the test (NFR-025).
   - "Serious" violations are printed in the test output and added as an `axe-serious` test annotation.
   - It uses the same axe-core rule set as `tests/axe.ts`, with the layout rules on, because a browser has a layout.
-- `apps/web/tests/axe.ts`: the rules that need a layout (`color-contrast`) are now the shared constant `LAYOUT_RULES`. The unit helper still turns them off for jsdom, so its behaviour is unchanged.
-- `apps/web/e2e/smoke.spec.ts`, `auth.spec.ts`, `trip-create.spec.ts`, `journey.spec.ts`: one `checkA11y` per page. The pages are `/`, `/dashboard` and `/sign-in` (smoke), `/sign-up` (auth), `/trips/new` and `/trips/{id}/generate` (trip-create), and `/trips/{id}/itinerary` (journey). Each check is added after the page is shown. No journey step was changed (IMP-414 extends them).
-- `apps/web/package.json`, `apps/web/package-lock.json`: **adds the devDependency `@axe-core/playwright` `^4.14.0`** (lockfile updated). It was not a dependency before. Version 4.14.0 was released on 15 October 2026, its only dependency is `axe-core ~4.14.0` (already used, `^4.14.0`), and its peer is `playwright-core`. It is needed because the run prompt asks for this package when it is missing.
+- `apps/frontend-sample/tests/axe.ts`: the rules that need a layout (`color-contrast`) are now the shared constant `LAYOUT_RULES`. The unit helper still turns them off for jsdom, so its behaviour is unchanged.
+- `apps/frontend-sample/e2e/smoke.spec.ts`, `auth.spec.ts`, `trip-create.spec.ts`, `journey.spec.ts`: one `checkA11y` per page. The pages are `/`, `/dashboard` and `/sign-in` (smoke), `/sign-up` (auth), `/trips/new` and `/trips/{id}/generate` (trip-create), and `/trips/{id}/itinerary` (journey). Each check is added after the page is shown. No journey step was changed (IMP-414 extends them).
+- `apps/frontend-sample/package.json`, `apps/frontend-sample/package-lock.json`: **adds the devDependency `@axe-core/playwright` `^4.14.0`** (lockfile updated). It was not a dependency before. Version 4.14.0 was released on 15 October 2026, its only dependency is `axe-core ~4.14.0` (already used, `^4.14.0`), and its peer is `playwright-core`. It is needed because the run prompt asks for this package when it is missing.
 - `docs/progress/parts/FIX-SG3-playwright-axe.md`: this record.
 
 ## Commands

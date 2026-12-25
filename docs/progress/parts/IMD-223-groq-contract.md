@@ -7,20 +7,20 @@
 
 ## Changes
 
-- `apps/api/tests/contract/conftest.py`: `groq_recorded` joins the same parameterized adapter suite
+- `apps/backend/tests/contract/conftest.py`: `groq_recorded` joins the same parameterized adapter suite
   as `gemini_recorded`, MOCK and the double. Success and seven shared errors pass through the real
   Groq adapter over recorded HTTP answers or a transport timeout, with fake time and no sockets.
-- `apps/api/tests/contract/test_provider_contract.py`: GROQ is a recognized name, and the generation
+- `apps/backend/tests/contract/test_provider_contract.py`: GROQ is a recognized name, and the generation
   import-isolation check includes the Groq adapter.
-- `apps/api/tests/fixtures/provider_recordings/groq/`: seven synthetic format recordings and README.
+- `apps/backend/tests/fixtures/provider_recordings/groq/`: seven synthetic format recordings and README.
   These are not live account captures; they hold no key, prompt body or personal data.
-- `apps/api/tests/contract/test_groq_prompt_compatibility.py`: v1–v4 use exactly the registry's
+- `apps/backend/tests/contract/test_groq_prompt_compatibility.py`: v1–v4 use exactly the registry's
   existing system/user content and original output model. Strict conversion requires every property,
   closes objects and removes defaults without altering the canonical schema; numeric, length,
   count and HH:MM constraints remain. Nullable optional summary stays nullable. Best-effort and
   JSON object response modes are covered too.
 - `docs/guides/adding-a-provider.md`: describes the new registry entry and compatibility coverage.
-- `eval/results/run-108-mock/run.json`: actual MOCK evaluation manifest from this working tree,
+- `evaluation/results/run-108-mock/run.json`: actual MOCK evaluation manifest from this working tree,
   based on the base commit above; trips/v1 and prompt v1, 15/15 schema-valid, usable, valid place IDs
   and no duplicates, no provider failures. No published prompt or AI schema changed.
 
@@ -31,7 +31,7 @@
 | Combined targeted pytest command in Nidhi's part record, including `tests/contract -m 'not live'` | `1062 passed, 2 deselected, 1 warning in 84.26s (0:01:24)` |
 | `make eval PROVIDER=MOCK DATASET=trips/v1 ARGS='--repeats 1 --out /tmp/group12-r108-mock-eval'` | `evaluation 20261128T162029Z-mock: 15 attempts, written to /tmp/group12-r108-mock-eval` |
 | `make imports` | `Contracts: 8 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date` |
 
 ## Live probe
 
@@ -66,12 +66,12 @@ attempted (one injected failure) before the existing chain called Groq. The key 
 
 Result: the chain Gemini unavailable → Groq → one repair → labelled rule-based plan works live.
 Groq's answer did not pass io-2 validation for this request. Machine record:
-`eval/results/run111b-live-v5/run.json` (`groq_probe`).
+`evaluation/results/run111b-live-v5/run.json` (`groq_probe`).
 
 ## RUN-117B — strict wire and repair follow-up, 30 November 2026
 
 - Owner: Nidhi Chauhan. Base: `70e88ba`. Branch: `fix/groq-schema`. **0 points.**
-- Production changes are confined to `apps/api/app/ai/providers/groq.py`; io-1, io-2,
+- Production changes are confined to `apps/backend/app/ai/providers/groq.py`; io-1, io-2,
   versioned prompts, API contracts, provider order and the pipeline's one-repair count are unchanged.
 
 ### Captured failure and limits of the diagnosis
@@ -156,7 +156,7 @@ post-final-fix live result is claimed.
 | `ruff check .` / `ruff format --check .` (API) | `All checks passed!`; `285 files already formatted` |
 | `mypy app` | `Success: no issues found in 140 source files` |
 | `make imports` | `Contracts: 8 kept, 0 broken.` |
-| `make openapi-check` | `contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date` |
+| `make openapi-check` | `contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date` |
 
 The warning is the existing Starlette/httpx TestClient deprecation. Normal input/output
 validation, value limits, provider errors and one pipeline repair remain covered; no Docker

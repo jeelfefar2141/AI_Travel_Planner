@@ -11,16 +11,16 @@
 
 ## Changed files
 
-- `apps/api/app/schemas/ai.py`: `EmbeddingResult`, `EmbeddingPurpose` and the limits 768, 32 and 2,000.
-- `apps/api/app/ai/providers/base.py`: `embed_texts` on the protocol; `check_embed_input` and `l2_normalised`, shared by the adapters.
-- `apps/api/app/ai/providers/gemini.py`: `embed_texts`, `_call_embed_vendor` (the only embedding vendor call), the §8.4 retries and `_models_api_code`.
-- `apps/api/app/ai/providers/mock.py`: `hashed_embedding` (`mock-embed-v1`, A1 §6.5) and the `embed_error` argument.
-- `apps/api/app/ai/providers/finetuned.py`: the stub refuses.
-- `apps/api/app/ai/factory.py`: the Gemini cache key also holds the embedding model and `GEMINI_MAX_RETRIES`, which the adapter now reads.
-- `apps/api/app/core/config.py`, `.env.example`: `GEMINI_EMBEDDING_MODEL_ID` and its start-up check.
-- Tests: `tests/unit/ai/test_mock_embeddings.py`, `tests/unit/ai/test_gemini_embeddings.py` (created); `tests/contract/test_provider_contract.py`, `tests/unit/core/test_config.py`, `tests/fixtures/ai.py` (modified). `tests/api/test_health.py` and `tests/authz/test_route_inventory.py` set the new variable on their production settings.
+- `apps/backend/app/schemas/ai.py`: `EmbeddingResult`, `EmbeddingPurpose` and the limits 768, 32 and 2,000.
+- `apps/backend/app/ai/providers/base.py`: `embed_texts` on the protocol; `check_embed_input` and `l2_normalised`, shared by the adapters.
+- `apps/backend/app/ai/providers/gemini.py`: `embed_texts`, `_call_embed_vendor` (the only embedding vendor call), the §8.4 retries and `_models_api_code`.
+- `apps/backend/app/ai/providers/mock.py`: `hashed_embedding` (`mock-embed-v1`, A1 §6.5) and the `embed_error` argument.
+- `apps/backend/app/ai/providers/finetuned.py`: the stub refuses.
+- `apps/backend/app/ai/factory.py`: the Gemini cache key also holds the embedding model and `GEMINI_MAX_RETRIES`, which the adapter now reads.
+- `apps/backend/app/core/config.py`, `.env.example`: `GEMINI_EMBEDDING_MODEL_ID` and its start-up check.
+- Tests: `tests/unit/ai/test_mock_embeddings.py`, `tests/unit/ai/test_gemini_embeddings.py` (created); `tests/contract/test_provider_contract.py`, `tests/unit/core/test_config.py`, `tests/fixtures/ai.py` (modified). `tests/api/test_health.py` and `tests/authorization/test_route_inventory.py` set the new variable on their production settings.
 
-`infra/aws/services/api.staging.json.tmpl` already sets `GEMINI_EMBEDDING_MODEL_ID`, so it is unchanged.
+`infrastructure/aws/services/api.staging.json.tmpl` already sets `GEMINI_EMBEDDING_MODEL_ID`, so it is unchanged.
 
 ## Commands and results
 

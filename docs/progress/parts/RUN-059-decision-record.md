@@ -32,7 +32,7 @@ None of IMD-137 to IMD-158 was already in the register (`grep` for each ID and f
 | both | IMP-407 step 5 | "schedule.recalculate (IMP-308)" → "the FR-060 times rule in itinerary/edits.py (not schedule.recalculate, which would form an import cycle and undo a retime, IMD-153)" | IMD-153 |
 | both | IMP-411 step 3 | "curated carries checked_on date" → "curated prices carry no date and curated hours carry checked_on (IMD-130, IMD-149)" | IMD-149 |
 | both | IMP-413 step 3 | numbered §21.4 metrics → the three counts the spec defines (§8.11 steps 1 and 3, §8.12), numbered metrics not computed in v1 (IMD-144) | IMD-144 |
-| both | IMP-504, new step 7 | turn on removal undo (`EDIT_UNDO_ENABLED` true in `apps/web/lib/api/queries.ts`) (IMD-157) | IMD-157 |
+| both | IMP-504, new step 7 | turn on removal undo (`EDIT_UNDO_ENABLED` true in `apps/frontend-sample/lib/api/queries.ts`) (IMD-157) | IMD-157 |
 | both | IMP-506, new step 7 | replace the interim 501 for `is_locked`, including the §6 example (IMD-158) | IMD-158 |
 | AMENDMENT_A1_AWS_RAG.md | §4.4 Deploy role trust | three subjects → six (the three named and the three immutable `repo:het-lathiya@185104529/Group12@1436091116:…`), audience `sts.amazonaws.com` | IMD-138 |
 | AMENDMENT_A1_AWS_RAG.md | §4.5, before "The container never migrates" | new "Express Mode notes" paragraph: task definition from `deployments[?status=='PRIMARY']`, families `default-group12-<service>-<env>`, `--cli-input-json` from a file, not `file:///dev/stdin` | prompt (A1 §4.5 notes, FIX-IMP-218) |

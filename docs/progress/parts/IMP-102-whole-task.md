@@ -26,7 +26,7 @@ No `.gitleaks.toml` was added: gitleaks found nothing in `docs/spec` or anywhere
 
 ## What the files contain
 
-**ci.yml.** Triggers: `pull_request` (types opened, synchronize, reopened, edited, so a body edit re-runs the attribution check) and `push` to `main`. `permissions: contents: read, pull-requests: read`; no secret other than the default `GITHUB_TOKEN`; workflow env `AI_PROVIDER=MOCK`, `APP_ENV=test`. Python 3.12 through `actions/setup-python@v7` (pip cache keyed on `apps/api/pyproject.toml`), Node from `.nvmrc` through `actions/setup-node@v7` (npm cache keyed on `apps/web/package-lock.json`); every job that needs the toolchains installs with `make setup`.
+**ci.yml.** Triggers: `pull_request` (types opened, synchronize, reopened, edited, so a body edit re-runs the attribution check) and `push` to `main`. `permissions: contents: read, pull-requests: read`; no secret other than the default `GITHUB_TOKEN`; workflow env `AI_PROVIDER=MOCK`, `APP_ENV=test`. Python 3.12 through `actions/setup-python@v7` (pip cache keyed on `apps/backend/pyproject.toml`), Node from `.nvmrc` through `actions/setup-node@v7` (npm cache keyed on `apps/frontend-sample/package-lock.json`); every job that needs the toolchains installs with `make setup`.
 
 | Job | Trigger | Steps |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ No `.gitleaks.toml` was added: gitleaks found nothing in `docs/spec` or anywhere
 | `unit` | PR and push to main | `make test-unit`, `make test-contract`, `make test-web` |
 | `guards` | PR and push to main | gitleaks 8.30.1 (release archive, sha256 pinned in the workflow and checked); PR: `gitleaks git --log-opts="--no-merges <base.sha>..<head.sha>"` from the payload; push to main: the full history |
 | `attribution` | PR only | `bash scripts/check_attribution.sh` with `TEAM_EMAILS: ${{ vars.TEAM_EMAILS }}`, checkout with `fetch-depth: 0` |
-| `audit` | PR and push to main | pip-audit of the installed API dependencies (any finding fails); pip-audit of the venv's own installer, report only; `npm audit --audit-level=critical` in `apps/web` |
+| `audit` | PR and push to main | pip-audit of the installed API dependencies (any finding fails); pip-audit of the venv's own installer, report only; `npm audit --audit-level=critical` in `apps/frontend-sample` |
 | `api` | PR and push to main | service `postgres:16` (database `travel_test`, health check `pg_isready`); `TEST_DATABASE_URL` and `DATABASE_URL` set to the §4.7 default `postgresql+psycopg://postgres:postgres@localhost:5432/travel_test`; `make db-migrate`, `make test-api`, `make test-authz` |
 
 **.githooks/commit-msg** (POSIX sh). Removes the project rules (docs/guides/project-rules.md) and the local tool settings folder in any case, then rejects, case-insensitively, a line that starts with `co-authored-by:` (leading spaces allowed; rule `co-authored-by`) or one of the two forbidden tool words of card step 4 as a whole word (rule `tool-word`; word edges as perl `\b`, so `claude_code` and `claudette` are not whole-word matches). It prints `commit-msg: rule <name> failed: ...` and exits 1.
@@ -43,7 +43,7 @@ No `.gitleaks.toml` was added: gitleaks found nothing in `docs/spec` or anywhere
 
 **Pull-request template.** Linked IMP task, part and requirement IDs; what changed; tests run with commands and result lines; screenshots; contract and migration checkboxes; part owner, reviewer, part record, prerequisites; checklist. No tool, AI-use or generated-by text; the template passes the hook (exit 0).
 
-**CODEOWNERS.** `/contracts/`, `/apps/api/migrations/`, `/apps/api/app/schemas/` → `@kirtan-S111`; `/apps/api/app/ai/` → `@Nidhi9864`. Kirtan only on the first three: see PD-G.
+**CODEOWNERS.** `/contracts/`, `/apps/backend/migrations/`, `/apps/backend/app/schemas/` → `@kirtan-S111`; `/apps/backend/app/ai/` → `@Nidhi9864`. Kirtan only on the first three: see PD-G.
 
 **contributing.md.** Branch naming, Conventional Commits with the task ID, owner identity with the `-c` pair, one author, the hook and its rules, the two before-push checks of the project rules (docs/guides/project-rules.md) §12, pull-request title, assignee and reviewer, the template, API part before screen part, one migration per pull request, the six required checks, Rebase and merge only (IMD-63), the part record per pull request (IMD-62), when a part counts as done.
 
@@ -61,9 +61,9 @@ No `.gitleaks.toml` was added: gitleaks found nothing in `docs/spec` or anywhere
 | `gh variable list` | `TEAM_EMAILS` exists: 10 comma-separated emails, Kirtan's among them (values not printed) |
 | gitleaks 8.30.1 (docker image) `gitleaks git --redact` over the full history, before the changes | `23 commits scanned.` `no leaks found` |
 | gitleaks over `origin/main..HEAD` (`--log-opts="--no-merges <base>..HEAD"`) and over the full history, after the commits | `no leaks found` (both) |
-| `apps/api/.venv/bin/pip-audit` (whole venv) | `Found 12 known vulnerabilities in 1 package` — all in `pip 24.0` (the venv's installer), see open issues |
+| `apps/backend/.venv/bin/pip-audit` (whole venv) | `Found 12 known vulnerabilities in 1 package` — all in `pip 24.0` (the venv's installer), see open issues |
 | `pip freeze --exclude-editable` → `pip-audit --requirement <file> --no-deps --disable-pip` (the CI audit step) | `No known vulnerabilities found` |
-| `npm audit --audit-level=critical` (apps/web) | exit 0 (the 16 moderate dev-only findings of RUN-001 do not fail it) |
+| `npm audit --audit-level=critical` (apps/frontend-sample) | exit 0 (the 16 moderate dev-only findings of RUN-001 do not fail it) |
 | `actionlint .github/workflows/ci.yml` (rhysd/actionlint 1.7.12, docker) | no output, exit 0 |
 | `shellcheck scripts/check_attribution.sh .githooks/commit-msg` (docker) | no output, exit 0 |
 | Hook through git: `git commit --allow-empty -m "<message with the vendor word>"` after `git config core.hooksPath .githooks` | `commit-msg: rule tool-word failed: ...`, exit 1, no commit created |
@@ -108,7 +108,7 @@ Each failing case also prints the summary `attribution: FAIL 1 problem(s) in 1 c
 
 ### TC-002 (local half)
 
-Scratch copy of `apps/api/app` and `.importlinter` outside the repository, with `from google import genai` planted in `app/itinerary/service.py`; `lint-imports --config .importlinter`:
+Scratch copy of `apps/backend/app` and `.importlinter` outside the repository, with `from google import genai` planted in `app/itinerary/service.py`; `lint-imports --config .importlinter`:
 
 `Contracts: 2 kept, 1 broken.` — broken: `Vendor isolation: google (google.genai) only in app.ai.providers.gemini`, `app.itinerary.service -> google (l.1)`; exit 1.
 
@@ -142,7 +142,7 @@ Preflight: `git fetch origin; git status --porcelain --untracked-files=no` print
 
 The operator reports that the admin saved a classic branch protection rule for `main` with the step 8 settings, and that GitHub shows it as **Not enforced** with the banner "Your rules won't be enforced on this private repository until you move to a GitHub Team or Enterprise organization account". The API cannot read the rule on this plan, so its values are not recorded; no screenshot was supplied. Card step 8 covers this case: the rules are followed by agreement and checked by the planner (working agreement below).
 
-"Require review from Code Owners" is left off: card step 8 does not ask for it, and with Kirtan the only owner of `contracts/`, `apps/api/migrations/` and `apps/api/app/schemas/` it would make Kirtan approve his own contract parts (PD-G).
+"Require review from Code Owners" is left off: card step 8 does not ask for it, and with Kirtan the only owner of `contracts/`, `apps/backend/migrations/` and `apps/backend/app/schemas/` it would make Kirtan approve his own contract parts (PD-G).
 
 ### Working agreement while protection is not enforced
 
@@ -162,7 +162,7 @@ The operator reports that the admin saved a classic branch protection rule for `
 
 ### Throw-away pull request A: TC-343 and TC-002
 
-Branch `test/tc-343-failing-test` from `origin/feat/IMP-102-whole-task`, one commit `f1547f3` by Kirtan (author and committer), adding `apps/api/tests/unit/test_throwaway_failing.py` (`assert 1 + 1 == 3`) and `apps/api/app/trips/throwaway.py` (`from google import genai`, typed so ruff and mypy accept it).
+Branch `test/tc-343-failing-test` from `origin/feat/IMP-102-whole-task`, one commit `f1547f3` by Kirtan (author and committer), adding `apps/backend/tests/unit/test_throwaway_failing.py` (`assert 1 + 1 == 3`) and `apps/backend/app/trips/throwaway.py` (`from google import genai`, typed so ruff and mypy accept it).
 
 Local check before the push: `make lint` exit 0 (`All checks passed!`, `25 files already formatted`); `make typecheck` exit 0 (`Success: no issues found in 14 source files`); `make imports` exit 2 (`Contracts: 2 kept, 1 broken.`); `make test-unit` `1 failed, 20 passed in 0.20s`.
 
@@ -179,7 +179,7 @@ Pull request https://github.com/het-lathiya/Group12/pull/5, "test: TC-343 failin
 
 ### Throw-away pull request B: TC-354
 
-Branch `test/tc-354-fake-secret` from `origin/feat/IMP-102-whole-task`, one commit `fbbde87` by Kirtan, adding `apps/api/tests/fixtures/throwaway_fake_secret.txt` with `throwaway_service_api_key = "<40 random letters and digits>"`, generated with Python `secrets` for this test; it is not a real key of any service. The rule chosen is gitleaks `generic-api-key`, which is not a GitHub partner pattern, so push protection was not involved; the push was accepted.
+Branch `test/tc-354-fake-secret` from `origin/feat/IMP-102-whole-task`, one commit `fbbde87` by Kirtan, adding `apps/backend/tests/fixtures/throwaway_fake_secret.txt` with `throwaway_service_api_key = "<40 random letters and digits>"`, generated with Python `secrets` for this test; it is not a real key of any service. The rule chosen is gitleaks `generic-api-key`, which is not a GitHub partner pattern, so push protection was not involved; the push was accepted.
 
 Local check before the push (gitleaks 8.30.1 docker image): `gitleaks dir <file> --redact -v` → `RuleID: generic-api-key`, `leaks found: 1`; `gitleaks git --log-opts="--no-merges origin/feat/IMP-102-whole-task..HEAD" --redact` → `leaks found: 1`.
 
@@ -276,7 +276,7 @@ None.
 
 ## Proposed decisions
 
-- PD-G (CODEOWNERS second owner): §14.4 and card step 5 ask for "Kirtan plus one other owner" on `contracts/`, `apps/api/migrations/` and `apps/api/app/schemas/`. CODEOWNERS cannot require two approvals from listed owners (any one listed owner satisfies it) and the specification names no second owner, so only Kirtan is listed. Options for the team: name a second owner and require two approvals in branch protection for those paths by agreement, or accept one code-owner approval plus the named reviewer. "Require review from Code Owners" stays off until the team decides, so that Kirtan never has to approve his own contract parts.
+- PD-G (CODEOWNERS second owner): §14.4 and card step 5 ask for "Kirtan plus one other owner" on `contracts/`, `apps/backend/migrations/` and `apps/backend/app/schemas/`. CODEOWNERS cannot require two approvals from listed owners (any one listed owner satisfies it) and the specification names no second owner, so only Kirtan is listed. Options for the team: name a second owner and require two approvals in branch protection for those paths by agreement, or accept one code-owner approval plus the named reviewer. "Require review from Code Owners" stays off until the team decides, so that Kirtan never has to approve his own contract parts.
 - PD-H (pip-audit scope): the blocking audit covers every installed API dependency (runtime and dev) at its installed version, taken from `pip freeze --exclude-editable`; it leaves out the venv's own `pip`, which `python -m venv` copies from the interpreter and which is not a project dependency. The venv's `pip` is audited in a report-only step so the finding stays visible. Making it blocking needs `make setup` to upgrade pip in the venv (for example `python -m venv --upgrade-deps`), a Makefile change outside this part.
 - PD-I (attribution rule wording): the hook and CI script apply card step 4 exactly (a line starting with `co-authored-by:`; the two tool words as whole words). The before-push perl check of the project rules (docs/guides/project-rules.md) §12 is broader (it also flags `co-authored-by` anywhere in a line, and the vendor word inside longer words). Anything that passes the perl check passes the hook, so there is no conflict in practice; the team may align the wording in a decision run.
 - PD-J (`api` job database URL): `make db-migrate` reads `DATABASE_URL` (§4.7), so the job sets both `DATABASE_URL` and `TEST_DATABASE_URL` to the §4.7 test default. No variable name is new.
@@ -292,7 +292,7 @@ None.
 - Branch protection is not enforced (PD-K): GitHub does not block a merge with red checks or without approval; the working agreement and the IMP-199 audit replace it.
 - The board, its issues and the throw-away and attribution pull requests are created from the operator's GitHub account (`het-lathiya`); the commits are authored and committed by Kirtan.
 - Issue numbers start at #7 because #1 to #6 are pull requests (issues and pull requests share numbering).
-- `docs/progress/board-issues.md` and this record are not Prettier-formatted (table padding); `make lint` checks only `apps/web`, and the files were already in this state on the branch before RUN-003b.
+- `docs/progress/board-issues.md` and this record are not Prettier-formatted (table padding); `make lint` checks only `apps/frontend-sample`, and the files were already in this state on the branch before RUN-003b.
 - The board export and the protection status are recorded here; copying them into `docs/progress/sprint-1.md` is left to the gate card, which compiles that file.
 
 ## After this run

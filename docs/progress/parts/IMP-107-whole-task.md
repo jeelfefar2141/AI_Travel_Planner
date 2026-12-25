@@ -16,7 +16,7 @@
   - **Source:** one data source, "SAMPLE fixture (synthetic)", with `source_type` `other`, licence "synthetic test data" and notes `synthetic`.
   - **Places:** 30, `sample-001` to `sample-030`. Every name starts with "Sample" or "Fixture" and ends with "(sample)", so no name is a real business. Addresses, URLs and phone numbers are empty, and descriptions say "Synthetic … place for tests (sample)". All places are `verification_status` `estimated` and inside the bounding box.
 - `data/fixtures/README.md` (updated): what each file holds, and the fixture counts below with the `external_ref` of each special place.
-- `apps/api/app/places/seed.py` (created, step 3): `python -m app.places.seed <dir> [<dir> ...]`.
+- `apps/backend/app/places/seed.py` (created, step 3): `python -m app.places.seed <dir> [<dir> ...]`.
   - **Reading:** every directory is read and type-checked before anything is written. A format error names the file, line and column and exits 1: a missing or unknown column, a bad number, date, `HH:MM` time or boolean, a duplicate `external_ref`, an unknown `source_name`, hours for an unknown place, invalid JSON, or a time zone that is not IANA (`zoneinfo`).
   - **SAMPLE refusal:** a `destination.json` with `is_sample: true` is refused (exit 1) unless `APP_ENV` is `local` or `test` (§5.6).
   - **Writing:** one transaction per directory, in the order data_sources (by `name`), destinations (by `slug`), places (by (`source_id`, `external_ref`)), opening hours (replaced as a set per place).
@@ -25,14 +25,14 @@
   - **Report:** counts read, then inserted, updated and unchanged per table, deactivated places, and opening hours replaced or unchanged.
   - **Database rejection:** a row the database rejects (CHECK or foreign key) exits 1 with the constraint name, and that directory's transaction is rolled back.
   - **Scope:** the quality gate and provenance report (IMP-205) are not built; IMP-205 replaces this loading core behind the same command.
-- `apps/api/app/db/reset.py` (created; **not in the card's file list**): the first step of `make db-reset`.
+- `apps/backend/app/db/reset.py` (created; **not in the card's file list**): the first step of `make db-reset`.
   - It refuses unless `APP_ENV` is `local` or `test` (§4.7) and the `DATABASE_URL` host is `localhost` or `127.0.0.1` (§5.7). It also refuses when `DATABASE_URL` is empty.
   - It drops and recreates schema `public`, restores the default `usage` grant, and applies `test_auth_stub.sql` when schema `auth` is absent (a plain PostgreSQL; §5.7 compose case).
   - **Reason it exists:** these steps need code, which does not belong in a Makefile recipe. It lives in `app/db/`, the database package of IMP-106's orm-drift-fixture part (Jeel), and it never prints the URL.
 - `Makefile` (modified, Kirtan's file, the `seed` and `db-reset` targets only). **Reason:** card step 4, and the run prompt, which assigns `db-reset` to this card (RUN-007 moved its pending message to IMP-107). No target was renamed or added.
   - `seed` now runs `python -m app.places.seed <repo>/data/fixtures/sampleton $(SEED_DIRS)` unconditionally; the "not yet implemented" guard is gone.
   - `db-reset` runs `python -m app.db.reset`, then `make db-migrate` and `make seed`. A refusal stops `make` with exit 2.
-- `apps/api/tests/api/test_seed.py` (created, step 5; TC-110):
+- `apps/backend/tests/api/test_seed.py` (created, step 5; TC-110):
   - loading twice gives identical row counts and an identical snapshot of every Sampleton row (ids and `updated_at` included);
   - 1 sample destination, 1 SAMPLE source, 30 places, each with `(sample)` in the name, the SAMPLE source, `verification_status` and `is_active`;
   - the step 2 counts;
@@ -61,12 +61,12 @@
 
 ## Commands run
 
-Local, non-secret URLs on the command line; `apps/api/.env` was neither read nor written.
+Local, non-secret URLs on the command line; `apps/backend/.env` was neither read nor written.
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
 | `make db-up` (blank) | ` Container group12-db-1 Healthy ` |
-| `docker compose exec -T db psql … -f - < apps/api/migrations/sql/test_auth_stub.sql` | `COMMIT` |
+| `docker compose exec -T db psql … -f - < apps/backend/migrations/sql/test_auth_stub.sql` | `COMMIT` |
 | `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/travel_test make db-migrate` | `INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, 0006 updated_at triggers; revokes the helper functions and alembic_version from browser roles (Appendix A.7).` |
 | `APP_ENV=test DATABASE_URL=… make seed` (first) | see output 1 below; exit 0 |
 | row counts after the first seed | `destinations=1 data_sources=1 places=30 place_opening_hours=189` |

@@ -6,7 +6,7 @@
 !.env.example
 
 # Python
-apps/api/.venv/
+apps/backend/.venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -18,18 +18,18 @@ htmlcov/
 
 # Node and Next.js
 node_modules/
-apps/web/.next/
-apps/web/out/
-apps/web/build/
+apps/frontend-sample/.next/
+apps/frontend-sample/out/
+apps/frontend-sample/build/
 /dist/
-apps/web/next-env.d.ts
+apps/frontend-sample/next-env.d.ts
 *.tsbuildinfo
 coverage/
 
 # Playwright output
-apps/web/test-results/
-apps/web/playwright-report/
-apps/web/blob-report/
+apps/frontend-sample/test-results/
+apps/frontend-sample/playwright-report/
+apps/frontend-sample/blob-report/
 
 # Supabase CLI local state
 supabase/.temp/
@@ -39,12 +39,12 @@ supabase/.branches/
 *.log
 .DS_Store
 
-# AWS set-up values, copied from infra/aws/env.sh.example (IMP-217)
-infra/aws/env.sh
+# AWS set-up values, copied from infrastructure/aws/env.sh.example (IMP-217)
+infrastructure/aws/env.sh
 
 # Optional course coverage and mutation experiments.
-apps/api/course-coverage/
-apps/api/mutants/
-apps/web/course-coverage/
-apps/web/.stryker-tmp/
-apps/web/reports/mutation/
+apps/backend/course-coverage/
+apps/backend/mutants/
+apps/frontend-sample/course-coverage/
+apps/frontend-sample/.stryker-tmp/
+apps/frontend-sample/reports/mutation/

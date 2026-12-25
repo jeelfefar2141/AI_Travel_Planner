@@ -12,22 +12,22 @@
 ## Changed files
 
 - **Step 1: the SQL.** These were copied with `cp` from `docs/spec/sql/` and not retyped. `diff` against each source reported **identical**:
-  - `apps/api/migrations/sql/0007_rag_store.sql` (created);
-  - `apps/api/migrations/sql/down/0007_rag_store.down.sql` (created).
-- **Step 2: `apps/api/migrations/versions/0007_rag_store.py` (created).** It is revision `0007` with down revision `0006`. It runs the two files exactly as 0001 to 0006 do. `alembic heads` shows `0007 (head)`, the only head.
+  - `apps/backend/migrations/sql/0007_rag_store.sql` (created);
+  - `apps/backend/migrations/sql/down/0007_rag_store.down.sql` (created).
+- **Step 2: `apps/backend/migrations/versions/0007_rag_store.py` (created).** It is revision `0007` with down revision `0006`. It runs the two files exactly as 0001 to 0006 do. `alembic heads` shows `0007 (head)`, the only head.
 - **Step 3: ORM models.**
-  - `apps/api/app/db/models/rag.py` (created) holds `RagDocument` and `RagChunk`. `embedding` is typed `pgvector.sqlalchemy.Vector(768)` (`EMBEDDING_DIMENSIONS`).
-  - `apps/api/app/db/models/itinerary.py` (modified): `ItineraryItem.source_chunk_ids` is `ARRAY(UUID)` with server default `'{}'`.
-  - `apps/api/app/db/models/generation.py` (modified): `AiGeneration` gains `retrieval_mode` and `embedding_model_id`. It also gains `retrieval_ms` (integer, nullable), as the run prompt's narrowing asks, because 0007 adds that column.
-  - `apps/api/app/db/models/__init__.py` (modified) registers and exports the two models.
-- **Step 3: `apps/api/pyproject.toml` (modified).** It adds `pgvector>=0.5,<0.6`, which installed 0.5.1 with no dependencies; numpy is optional and not installed. The reason is the `Vector(768)` column type of `rag_chunks.embedding` (IMD-115).
-- **Step 3: `apps/api/tests/api/test_schema_drift.py` (modified).** The table set is now the 15 MVP tables plus `RAG_TABLES` (`rag_documents`, `rag_chunks`), both for the table check and for the parameterised column and key checks. No vector-specific mapping was needed: importing `pgvector.sqlalchemy` registers the `vector` type for reflection, and `VECTOR(768)` compares equal.
+  - `apps/backend/app/db/models/rag.py` (created) holds `RagDocument` and `RagChunk`. `embedding` is typed `pgvector.sqlalchemy.Vector(768)` (`EMBEDDING_DIMENSIONS`).
+  - `apps/backend/app/db/models/itinerary.py` (modified): `ItineraryItem.source_chunk_ids` is `ARRAY(UUID)` with server default `'{}'`.
+  - `apps/backend/app/db/models/generation.py` (modified): `AiGeneration` gains `retrieval_mode` and `embedding_model_id`. It also gains `retrieval_ms` (integer, nullable), as the run prompt's narrowing asks, because 0007 adds that column.
+  - `apps/backend/app/db/models/__init__.py` (modified) registers and exports the two models.
+- **Step 3: `apps/backend/pyproject.toml` (modified).** It adds `pgvector>=0.5,<0.6`, which installed 0.5.1 with no dependencies; numpy is optional and not installed. The reason is the `Vector(768)` column type of `rag_chunks.embedding` (IMD-115).
+- **Step 3: `apps/backend/tests/api/test_schema_drift.py` (modified).** The table set is now the 15 MVP tables plus `RAG_TABLES` (`rag_documents`, `rag_chunks`), both for the table check and for the parameterised column and key checks. No vector-specific mapping was needed: importing `pgvector.sqlalchemy` registers the `vector` type for reflection, and `VECTOR(768)` compares equal.
 - **Step 4: images.** `docker-compose.yml` `db` and the `.github/workflows/ci.yml` `api` job service both changed from `postgres:16` to `pgvector/pgvector:pg16`. The compose header comment was updated to match. There is no other CI change.
-- **Step 6: `apps/api/tests/api/test_rag_store.py` (created; TC-441, TC-442).** It holds 7 tests, using SAMPLE rows over the Sampleton fixture:
+- **Step 6: `apps/backend/tests/api/test_rag_store.py` (created; TC-441, TC-442).** It holds 7 tests, using SAMPLE rows over the Sampleton fixture:
   - **Cosine query:** an exact `order by embedding <=> cast(:q as vector) limit 1` over a place document and a guide document with unit-vector chunks returns the nearest chunk. An unembedded chunk is skipped, and the ORM reads 768 dimensions back.
   - **CHECK rejections** (sqlstate 23514): a place document without `place_id` (and a guide document with one); an embedding without `embedding_model_id`; a 1,201-character chunk (1,200 is accepted); 4 `source_chunk_ids` (3 are accepted, and the default is `[]`).
   - **Browser roles:** `anon` and `authenticated` have none of the 7 table privileges on either table, and RLS is enabled.
-- **`apps/api/tests/authz/test_rls.py` (modified, IMP-106 file, not on the card's Files list).** TC-345 writes one row into every table of the ORM metadata and fails when a table has no row. It now also writes one `rag_documents` row and one `rag_chunks` row, so it proves that browser roles read zero rows from the RAG tables too. Without this change `make test-authz` failed with `AssertionError: rag_chunks has no row to read`. The test is extended, not weakened.
+- **`apps/backend/tests/authorization/test_rls.py` (modified, IMP-106 file, not on the card's Files list).** TC-345 writes one row into every table of the ORM metadata and fails when a table has no row. It now also writes one `rag_documents` row and one `rag_chunks` row, so it proves that browser roles read zero rows from the RAG tables too. Without this change `make test-authz` failed with `AssertionError: rag_chunks has no row to read`. The test is extended, not weakened.
 - This record (created).
 
 Unchanged: the tables of 0001 to 0006, the 0007 SQL text, every API schema, `contracts/`, environment variable names, and `app/rag/` (not created).
@@ -48,9 +48,9 @@ Unchanged: the tables of 0001 to 0006, the 0007 SQL text, every API schema, `con
 
 | Command | Result |
 | --- | --- |
-| `diff docs/spec/sql/0007_rag_store.sql apps/api/migrations/sql/0007_rag_store.sql` | identical (no output) |
-| `diff docs/spec/sql/down/0007_rag_store.down.sql apps/api/migrations/sql/down/0007_rag_store.down.sql` | identical (no output) |
-| `cd apps/api && .venv/bin/alembic heads` | `0007 (head)` |
+| `diff docs/spec/sql/0007_rag_store.sql apps/backend/migrations/sql/0007_rag_store.sql` | identical (no output) |
+| `diff docs/spec/sql/down/0007_rag_store.down.sql apps/backend/migrations/sql/down/0007_rag_store.down.sql` | identical (no output) |
+| `cd apps/backend && .venv/bin/alembic heads` | `0007 (head)` |
 | `make db-down`, `make db-up` | `Container group12-db-1 Healthy`; `docker compose ps`: `db pgvector/pgvector:pg16 Up … (healthy)` |
 | `make db-up && make test-api ARGS='-k rag_store'` | `7 passed, 187 deselected, 1 warning in 1.66s` |
 | `make test-api ARGS='-k drift'` | `35 passed, 152 deselected, 1 warning in 1.47s` |
@@ -59,7 +59,7 @@ Unchanged: the tables of 0001 to 0006, the 0007 SQL text, every API schema, `con
 | `make lint` | `All checks passed!`, `124 files already formatted`, `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 76 source files`; `✓ Types generated successfully` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make test` | unit `374 passed, 1 warning in 8.46s`; contract `35 passed, 1 warning in 0.89s`; api `194 passed, 1 warning in 44.92s`; authz `9 passed in 1.82s`; web `Tests  54 passed (54)` |
 | `make check` | exit 0, with the lines above |
 
@@ -85,7 +85,7 @@ None.
 ## Proposed decisions
 
 - **PD-IMP-311-1 (spec text for the test image):** §4.1 (the `docker-compose.yml` row), the §4.5 environment table and card IMP-105 still say `postgres:16` for the compose `db` and the CI service. IMP-311 and IMD-115 change the image to `pgvector/pgvector:pg16`. Proposed: update those rows.
-- **PD-IMP-311-2 (card Files list):** `tests/authz/test_rls.py` (TC-345) has to write a row into every table of the ORM metadata. Any card that adds a table must therefore also touch it. Proposed: add it to the Files list of table-adding cards, starting with this one.
+- **PD-IMP-311-2 (card Files list):** `tests/authorization/test_rls.py` (TC-345) has to write a row into every table of the ORM metadata. Any card that adds a table must therefore also touch it. Proposed: add it to the Files list of table-adding cards, starting with this one.
 
 ## Open issues
 

@@ -13,15 +13,15 @@ There is no per-day flag. A request's days all share `limits.day_start`/`limits.
 
 ## Changed files
 
-- `apps/api/app/generation/presets.py`: `meal_slots(pace, enabled=…)` returns `["lunch"]` at every pace (relaxed included) and `[]` when the `meal_slots` switch is off (IMD-11); an unknown pace still raises `ValueError`. `LUNCH_MIN_ACTIVE_MIN` (the six-active-hours rule) is removed; it had no other caller.
-- `apps/api/tests/unit/generation/test_meal_slots.py`: every pace gets lunch; unknown pace rejected; a relaxed full day (3 items, 300 active minutes) gets its lunch from a food place inside the window.
-- `apps/api/tests/unit/generation/test_request_builder.py`: the pace test expects `["lunch"]` for every pace.
+- `apps/backend/app/generation/presets.py`: `meal_slots(pace, enabled=…)` returns `["lunch"]` at every pace (relaxed included) and `[]` when the `meal_slots` switch is off (IMD-11); an unknown pace still raises `ValueError`. `LUNCH_MIN_ACTIVE_MIN` (the six-active-hours rule) is removed; it had no other caller.
+- `apps/backend/tests/unit/generation/test_meal_slots.py`: every pace gets lunch; unknown pace rejected; a relaxed full day (3 items, 300 active minutes) gets its lunch from a food place inside the window.
+- `apps/backend/tests/unit/generation/test_request_builder.py`: the pace test expects `["lunch"]` for every pace.
 
 `request_builder.py`, `fallback_planner.py`, `pipeline.py`, `retrieval.py`, `ai/limits.py` and `evaluation/run.py` read `meal_slots`/`limits.meal_slots` and needed no change: none of them assumed relaxed has no lunch. The SAMPLE itineraries are balanced-pace and unchanged (`build_sample_itineraries.py --check` exit 0).
 
 ## Commands
 
-Run from `apps/api` (unit, contract) or the worktree root (`make test-api`). API tests used a throwaway local PostgreSQL 16 with pgvector (`travel_test_m` on 127.0.0.1:55432), not a shared database.
+Run from `apps/backend` (unit, contract) or the worktree root (`make test-api`). API tests used a throwaway local PostgreSQL 16 with pgvector (`travel_test_m` on 127.0.0.1:55432), not a shared database.
 
 - `.venv/bin/python -m pytest tests/unit/generation -q` → `196 passed in 1.35s`
 - `.venv/bin/python -m pytest tests/unit tests/contract -q` → `1278 passed, 2 skipped, 1 warning in 37.81s` (skips: live Gemini smoke without a key)
@@ -47,4 +47,4 @@ none
 
 ## Open issues
 
-- Evaluation runs with relaxed cases (`eval/datasets/trips/v1`) now request a lunch slot again, so their results differ from RUN-075 records.
+- Evaluation runs with relaxed cases (`evaluation/datasets/trips/v1`) now request a lunch slot again, so their results differ from RUN-075 records.

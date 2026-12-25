@@ -4,7 +4,7 @@ Original gap list: RUN-081, 16 November 2026, base `a4c2a0b`. Final local eviden
 
 ## 1. Gap list (written before any spec was changed)
 
-State of `apps/web/e2e/` on `a4c2a0b`, before this run:
+State of `apps/frontend-sample/e2e/` on `a4c2a0b`, before this run:
 
 | Scenario | §13.4 spec file | State before IMP-701 | Covered by, after IMP-701 |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ State of `apps/web/e2e/` on `a4c2a0b`, before this run:
 | TC-376 regenerate, lock, version restore | `itinerary-edit.spec.ts` | Regenerate day and all, restore (IMP-607) | plus the card step 3 sequence |
 | TC-432 extension switches | `extensions.spec.ts` | Missing | `extensions.spec.ts` (created), tag `@ext` |
 
-Fixed waits: none were found (`grep -rn "waitForTimeout\|setTimeout(\|sleep" apps/web/e2e` finds only `test.setTimeout`). The new specs wait on GenerationProgress's terminal states (the itinerary opening after "Plan ready", `PausedAiNotice`, "Regeneration complete.") and on API-23's terminal status with `expect.poll`.
+Fixed waits: none were found (`grep -rn "waitForTimeout\|setTimeout(\|sleep" apps/frontend-sample/e2e` finds only `test.setTimeout`). The new specs wait on GenerationProgress's terminal states (the itinerary opening after "Plan ready", `PausedAiNotice`, "Regeneration complete.") and on API-23's terminal status with `expect.poll`.
 
 ## 2. Failures of the first dispatch and their fixes (RUN-081b, RUN-081c)
 
@@ -92,7 +92,7 @@ All checks passed!
 All matched files use Prettier code style!
 Success: no issues found in 123 source files
 Contracts: 6 kept, 0 broken.
-openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date
+openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date
 ======================= 1210 passed, 1 warning in 19.85s =======================
 ================= 91 passed, 2 deselected, 1 warning in 20.52s =================
 ================== 590 passed, 1 warning in 250.28s (0:04:10) ==================

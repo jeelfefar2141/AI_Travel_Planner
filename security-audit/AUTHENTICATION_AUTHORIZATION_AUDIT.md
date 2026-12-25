@@ -1,6 +1,6 @@
 # Authentication and authorization audit
 
-Audit date: 3 December 2026. Method: code review of `apps/api/app/auth/`, `app/main.py`, the repositories and migrations; the authz test suite; signed-out probes against production. No real account was used.
+Audit date: 3 December 2026. Method: code review of `apps/backend/app/auth/`, `app/main.py`, the repositories and migrations; the authz test suite; signed-out probes against production. No real account was used.
 
 ## Authentication
 
@@ -21,11 +21,11 @@ Audit date: 3 December 2026. Method: code review of `apps/api/app/auth/`, `app/m
 
 | Check | Evidence | Result |
 | --- | --- | --- |
-| Every `/api/v1` route requires a user | `app/main.py:101` puts `Depends(current_user)` on the whole `/api/v1` router; `tests/authz/test_route_inventory.py` fails if a route escapes it; production: 38 of 38 operations → 401 | Pass |
+| Every `/api/v1` route requires a user | `app/main.py:101` puts `Depends(current_user)` on the whole `/api/v1` router; `tests/authorization/test_route_inventory.py` fails if a route escapes it; production: 38 of 38 operations → 401 | Pass |
 | User id comes only from the token | `CurrentUser` dependency (`app/auth/deps.py:65`); request schemas have no owner field | Pass |
-| Other users' resources → 404, never 403 or data | `tests/authz/test_ownership.py` (TC-063, TC-064: user B against every owned route in `route_matrix.py`; TC-346: a version cannot be restored through another trip; TC-348: a body `user_id` is refused on every owned route) | Pass (CI, `91 passed`) |
-| Row-level security as a second layer | `migrations/sql/0005_mvp_security.sql` policies on owned tables; grants revoked from `anon` and `authenticated` on reference tables; `tests/authz/test_rls.py` | Pass (CI) |
-| Any-city routes owned correctly | `tests/authz/test_any_city_routes.py` | Pass (CI) |
+| Other users' resources → 404, never 403 or data | `tests/authorization/test_ownership.py` (TC-063, TC-064: user B against every owned route in `route_matrix.py`; TC-346: a version cannot be restored through another trip; TC-348: a body `user_id` is refused on every owned route) | Pass (CI, `91 passed`) |
+| Row-level security as a second layer | `migrations/sql/0005_mvp_security.sql` policies on owned tables; grants revoked from `anon` and `authenticated` on reference tables; `tests/authorization/test_rls.py` | Pass (CI) |
+| Any-city routes owned correctly | `tests/authorization/test_any_city_routes.py` | Pass (CI) |
 | Admin or privileged roles | None exist; no role claim is trusted | Pass |
 | IDOR with sequential ids | All ids are random UUIDs | Pass |
 

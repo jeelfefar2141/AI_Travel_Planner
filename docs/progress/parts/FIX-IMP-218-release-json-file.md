@@ -25,7 +25,7 @@ There is no `--cli-input-yaml`. The helper is written inline by each workflow (`
 | 3 | `.github/workflows/deploy-production.yml` | helper `update_service` | the same as 1 |
 | 4 | `.github/workflows/deploy-production.yml` | step "Run the release task" | the same as 2 |
 
-`infra/aws/02_rds.sh`, `04_ssm.sh` and `06_services.sh` also contain `/dev/stdin`. They are out of scope (account-owner scripts, A1 §4) and were not changed.
+`infrastructure/aws/02_rds.sh`, `04_ssm.sh` and `06_services.sh` also contain `/dev/stdin`. They are out of scope (account-owner scripts, A1 §4) and were not changed.
 
 ## Changed files
 
@@ -44,7 +44,7 @@ AWS CLI `aws-cli/2.39.5 Python/3.14.8`. Every call ran with `env -u AWS_ACCESS_K
   - `containerDefinitions` with name, image, port mapping, `environment`, `secrets` as SSM parameter ARNs and an `awslogs` `logConfiguration`;
   - the extra fields `taskDefinitionArn`, `revision`, `status`, `requiresAttributes`, `compatibilities`, `registeredAt`, `registeredBy`, and a null `pidMode`.
   - It was run through the workflow's exact allow-list filter.
-- The update-express-gateway-service input was rendered from the real `infra/aws/services/{api,web}.staging.json.tmpl` with dummy values. In b) it was built by the helper extracted verbatim from each workflow and run under `bash -e -o pipefail`, as the step runs.
+- The update-express-gateway-service input was rendered from the real `infrastructure/aws/services/{api,web}.staging.json.tmpl` with dummy values. In b) it was built by the helper extracted verbatim from each workflow and run under `bash -e -o pipefail`, as the step runs.
 
 | Call | a) old form (`file:///dev/stdin`) | b) new form (`file://<file>`) |
 | --- | --- | --- |
@@ -75,4 +75,4 @@ The old form reproduces the CI failure. The new form gets past parameter parsing
 
 - Blockers: none.
 - Proposed decisions: none.
-- Open issue: the `infra/aws/` scripts also use `/dev/stdin` with the AWS CLI. They are for the account owner to check; they were not changed here.
+- Open issue: the `infrastructure/aws/` scripts also use `/dev/stdin` with the AWS CLI. They are for the account owner to check; they were not changed here.

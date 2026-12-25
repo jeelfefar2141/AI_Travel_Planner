@@ -34,8 +34,8 @@ Every commit is authored and committed by the owner named here.
 
 ## 1. Production record and gates
 
-- Sources used, since no evidence file was supplied: `git ls-remote --tags origin`, `gh variable list` (non-secret repository variables), the logs of Deploy staging 46973906089 and Deploy production 46978361621, and `infra/aws/services/api.production.json.tmpl`.
-- Verified: production web and API URLs; `v1.0.0-rc3` on `46b0757`; staging deployed that SHA first; migration `0009 -> 0010` on both; RAG index `errors=0`; smoke `5 passed in 1.77s` (production) and `5 passed in 1.43s` (staging); production switch `!any_city_mode` and web directory `apps/demo-web`; daily caps 10 per user and 200 global (generations), 5 and 50 (live imports).
+- Sources used, since no evidence file was supplied: `git ls-remote --tags origin`, `gh variable list` (non-secret repository variables), the logs of Deploy staging 46973906089 and Deploy production 46978361621, and `infrastructure/aws/services/api.production.json.tmpl`.
+- Verified: production web and API URLs; `v1.0.0-rc3` on `46b0757`; staging deployed that SHA first; migration `0009 -> 0010` on both; RAG index `errors=0`; smoke `5 passed in 1.77s` (production) and `5 passed in 1.43s` (staging); production switch `!any_city_mode` and web directory `apps/frontend`; daily caps 10 per user and 200 global (generations), 5 and 50 (live imports).
 - Not verified: demo-city re-import results; Google sign-in on production (operator input only); final tag `v1.0.0`.
 - Offline evaluation: `python -m app.evaluation.run --dataset trips/v1 --provider MOCK` at `bda83b7`, output in a scratch folder: `evaluation 20261203T070407Z-mock: 45 attempts`; 45/45 usable, 0 errors. No live provider call.
 - SG-7 re-evaluation: row 8 moves to pass; 11 pass, 2 fail, 4 not verifiable. SG-8: 5 pass, 3 fail, 4 not verifiable. Neither gate is closed.

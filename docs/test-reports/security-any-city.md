@@ -14,7 +14,7 @@
 | `make test-api ARGS='-k injection'` | 27 passed, 653 deselected, 1 warning in 7.34s |
 | the same two files with `ANY_CITY_SUITE_ON=1` (TC-490 mode) | 6 passed, 25 deselected in 1.48s |
 
-- **TC-487** (`tests/authz/test_any_city_routes.py`):
+- **TC-487** (`tests/authorization/test_any_city_routes.py`):
   - With the switch ON, the app adds exactly API-76 to API-79 to the pinned switch-OFF app.
   - Each route answers 401 `UNAUTHENTICATED` without a token and with a malformed one.
   - Two users both read a destination one of them resolved (reference data).

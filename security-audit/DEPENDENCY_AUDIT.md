@@ -6,21 +6,21 @@ Audit date: 3 December 2026. Every scan below ran in this audit on `main` at `bd
 
 | Scope | Tool and command | Result |
 | --- | --- | --- |
-| API (Python), locked set from `apps/api/uv.lock` | `pip-audit` on the exported requirements | `No known vulnerabilities found` |
-| Deployed web app `apps/demo-web` | `npm audit` | `found 0 vulnerabilities` |
-| Reference web app `apps/web`, runtime only | `npm audit --omit=dev` | `found 0 vulnerabilities` |
-| Reference web app `apps/web`, all | `npm audit` | `14 moderate severity vulnerabilities` (0 high, 0 critical) |
+| API (Python), locked set from `apps/backend/uv.lock` | `pip-audit` on the exported requirements | `No known vulnerabilities found` |
+| Deployed web app `apps/frontend` | `npm audit` | `found 0 vulnerabilities` |
+| Reference web app `apps/frontend-sample`, runtime only | `npm audit --omit=dev` | `found 0 vulnerabilities` |
+| Reference web app `apps/frontend-sample`, all | `npm audit` | `14 moderate severity vulnerabilities` (0 high, 0 critical) |
 | Secrets in history | gitleaks in the CI `guards` job | 653 commits scanned, no leaks |
-| Python static analysis | Bandit on `apps/api/app` (20 605 lines) | 4 Low, all reviewed (see SEC-14) |
+| Python static analysis | Bandit on `apps/backend/app` (20 605 lines) | 4 Low, all reviewed (see SEC-14) |
 | Multi-language static analysis | Semgrep `p/default` (202 files) | 1 result, false positive (SEC-14) |
 
-## The 14 moderate advisories in `apps/web`
+## The 14 moderate advisories in `apps/frontend-sample`
 
 All sit in development tooling that never ships in the production image (`output: "standalone"` copies only runtime modules):
 
 `@stryker-mutator/core`, `@stryker-mutator/vitest-runner`, `@ts-morph/common`, `ts-morph`, `@typescript-eslint/*` (6 packages), `typescript-eslint`, `minimatch`, `qs`, `shadcn`, `typed-rest-client`.
 
-They come from transitive `minimatch` and `qs` versions. `npm audit fix` without `--force` would change the lock file; that is a dependency change, which the audit rules say needs the owner's approval, so it was not run. **Recommendation:** a separate pull request runs `npm audit fix` in `apps/web`, then the unit, lint and mutation commands, and records the reason (the project rules §2).
+They come from transitive `minimatch` and `qs` versions. `npm audit fix` without `--force` would change the lock file; that is a dependency change, which the audit rules say needs the owner's approval, so it was not run. **Recommendation:** a separate pull request runs `npm audit fix` in `apps/frontend-sample`, then the unit, lint and mutation commands, and records the reason (the project rules §2).
 
 ## Supply-chain controls
 

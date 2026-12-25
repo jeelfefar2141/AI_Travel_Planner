@@ -11,7 +11,7 @@
 
 ## Changed files
 
-- `apps/api/app/itinerary/edits.py` (created): the operations `Move`, `Retime`, `Remove`, `Add`, `Lock` and `Replace` (`EditOperation`), and `apply_edit(session, user_id, trip_id, base_revision, op) -> EditResultOut`. It follows §5.8 in order:
+- `apps/backend/app/itinerary/edits.py` (created): the operations `Move`, `Retime`, `Remove`, `Add`, `Lock` and `Replace` (`EditOperation`), and `apply_edit(session, user_id, trip_id, base_revision, op) -> EditResultOut`. It follows §5.8 in order:
   1. Lock the trip row (`SELECT … FOR UPDATE`, owner only, else 404).
   2. 409 GENERATION_IN_PROGRESS if a generation is queued, running, validating or repairing. This is checked before the revision (IMD-23).
   3. 409 STALE_PLAN on a revision mismatch.
@@ -26,11 +26,11 @@
   12. Return `EditResultOut`.
 
   422 INVALID_EDIT covers: a day not in the plan, a position out of range, an unknown or inactive place (or one of another destination), an item not in the plan, and moving, retiming or replacing a locked item. Soft-rule breaks are saved and returned as findings (PR-06). Kept items keep their note and `source_chunk_ids`. A replaced item drops them, because they described the old place.
-- `apps/api/app/itinerary/service.py`: `plan_out(session, trip, days, rows, generation)` is extracted from `get_itinerary` (API-24's response is unchanged), so the edit response's days and totals are built by the same code and the same budget engine.
-- `apps/api/app/itinerary/repository.py`: `bump_revision` (plan_revision + 1 only; unlike `mark_plan_saved` it leaves `status` and `plan_stale` alone) and `generation_active`. This file is not in the card's list. The two queries belong to the table owner's repository (the project rules (docs/guides/project-rules.md) §4), and itinerary must not import generation, which already imports itinerary (§4 rule 6).
-- `apps/api/app/itinerary/schemas.py`: unchanged. `EditResultOut {plan_revision, changed_days, totals, findings}` was already in contract v1 (§6.5); see the deviation note below.
-- `apps/api/tests/api/test_edits.py` (created): TC-206 (all six operations, each answering recalculated totals and findings equal to API-24's, a new revision and an `edit` version), add follows the previous item and is priced, a move takes the displaced slot and shifts later items, a conflicting retime is saved with OVERLAP (PR-06), kept items keep citations in rows and snapshot, stale 409, active generation 409 even when also stale, seven impossible edits 422, a foreign trip 404, and TC-207/TC-312 (a fault in `validate`, `insert_warnings` or `insert_version` leaves every table as it was, and the plan stays editable).
-- `apps/api/tests/api/test_edit_performance.py` (created): TC-330.
+- `apps/backend/app/itinerary/service.py`: `plan_out(session, trip, days, rows, generation)` is extracted from `get_itinerary` (API-24's response is unchanged), so the edit response's days and totals are built by the same code and the same budget engine.
+- `apps/backend/app/itinerary/repository.py`: `bump_revision` (plan_revision + 1 only; unlike `mark_plan_saved` it leaves `status` and `plan_stale` alone) and `generation_active`. This file is not in the card's list. The two queries belong to the table owner's repository (the project rules (docs/guides/project-rules.md) §4), and itinerary must not import generation, which already imports itinerary (§4 rule 6).
+- `apps/backend/app/itinerary/schemas.py`: unchanged. `EditResultOut {plan_revision, changed_days, totals, findings}` was already in contract v1 (§6.5); see the deviation note below.
+- `apps/backend/tests/api/test_edits.py` (created): TC-206 (all six operations, each answering recalculated totals and findings equal to API-24's, a new revision and an `edit` version), add follows the previous item and is priced, a move takes the displaced slot and shifts later items, a conflicting retime is saved with OVERLAP (PR-06), kept items keep citations in rows and snapshot, stale 409, active generation 409 even when also stale, seven impossible edits 422, a foreign trip 404, and TC-207/TC-312 (a fault in `validate`, `insert_warnings` or `insert_version` leaves every table as it was, and the plan stays editable).
+- `apps/backend/tests/api/test_edit_performance.py` (created): TC-330.
 
 Deviation from the run prompt, as the specification wins: the prompt names the edit response `{plan_revision, day, totals, warnings}`. §6.5 and the existing contract define `EditResultOut {plan_revision, changed_days[], totals, findings[]}`, and this part returns that shape, so no contract change was needed.
 
@@ -57,7 +57,7 @@ PostgreSQL: a throwaway PostgreSQL 16.2 with pgvector on 127.0.0.1:55432 (scratc
 | `make lint` | exit 0 |
 | `make typecheck` | `Success: no issues found in 115 source files` (web `tsc` clean) |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
 ## Acceptance criteria
 

@@ -48,7 +48,7 @@ Not in the repository, and so marked "not verified in repo" wherever it matters:
 | 10 | Source code | The repository itself; the submission ZIP holds it as `source/`, a git archive of the selected ref ([course-submission.md](../guides/course-submission.md)) | not a document | no file under `docs/course/` (RUN-102 clarification) |
 | 11 | Design diagrams (activity and state) | [11-design-diagrams.md](11-design-diagrams.md) | Manal Patel | refreshed in RUN-138 (§7 AI provider chain) |
 | 12 | Not implemented | [12-not-implemented.md](12-not-implemented.md) | Malhar Mer | §9 unmet testing targets and production findings (3 December 2026) |
-| 13 | UI/UX | [13-ui-ux.md](13-ui-ux.md) | Manasvi Rathore | refreshed in RUN-138 (§6 TripBook, `apps/demo-web`) |
+| 13 | UI/UX | [13-ui-ux.md](13-ui-ux.md) | Manasvi Rathore | refreshed in RUN-138 (§6 TripBook, `apps/frontend`) |
 | 14 | Presentation slides | [14-slides/](14-slides/README.md): [Group12-IT314-slides.pptx](14-slides/Group12-IT314-slides.pptx) | Jeel (S1 to S5), Manya (S6 to S10) | not changed in RUN-138 (last updated in RUN-122A) |
 | 15 | Group leader's contribution document | [15-contribution.md](15-contribution.md), [PDF](15-contribution.pdf) | Nidhi | not changed in RUN-138 |
 
@@ -56,7 +56,7 @@ History of the earlier batches:
 
 - Batch A was produced by RUN-098 and batch B by RUN-099 (05 to 09) and RUN-102 (14, 15).
 - RUN-110A added the live results to 06 and 09.
-- RUN-122A added the `apps/demo-web` sections.
+- RUN-122A added the `apps/frontend` sections.
 - RUN-122B refreshed 07 and 09 for the final frontend.
 
 ## Project documents the course documents use

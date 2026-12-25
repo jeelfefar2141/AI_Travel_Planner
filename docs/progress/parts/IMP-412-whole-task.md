@@ -12,24 +12,24 @@
 
 ## Changed files
 
-- `apps/web/lib/api/errors.ts` (created): `ERROR_CATALOGUE` has one entry per §6.3 code plus `NETWORK`, each with a "what happened" and a "what to do next". `describeError` turns any thrown value into catalogue text:
+- `apps/frontend-sample/lib/api/errors.ts` (created): `ERROR_CATALOGUE` has one entry per §6.3 code plus `NETWORK`, each with a "what happened" and a "what to do next". `describeError` turns any thrown value into catalogue text:
   - an `ApiError` is described by its code;
   - a caller's `{message}` keeps its own text;
   - any other value, such as a fetch `TypeError`, is shown as a network error without its message or stack.
 
   JSON or multi-line text is never shown.
 - `docs/guides/error-catalogue.md` (created): the same catalogue and the display rules.
-- `apps/web/components/states/ErrorState.tsx`:
+- `apps/frontend-sample/components/states/ErrorState.tsx`:
   - It shows what happened (the page title or the catalogue), the API's safe message, what to do next, and one action (Retry, or `action` for navigation).
   - When the API sent a request ID, a footer shows "Reference: <request_id>" in small monospace with a Copy button.
   - `RATE_LIMITED` adds "Try again in N s".
   - `inline` drops `role="alert"` for errors inside a page that still shows content.
   - `error` now accepts any value, and `ErrorStateError` is kept for existing callers.
-- `apps/web/components/states/EmptyState.tsx`: adds an icon (neutral inbox by default, `aria-hidden`) above the title, hint and action.
-- `apps/web/components/states/LoadingSkeleton.tsx`: no pulse under `prefers-reduced-motion` (`motion-reduce:animate-none`); the blocks keep the card, row and text shapes.
-- `apps/web/components/trips/TripWizard.tsx`, `apps/web/components/costs/BudgetSettingsForm.tsx` and `apps/web/app/(app)/dashboard/page.tsx` (states only): errors shown inside a page that keeps its content are now `inline`.
-- `apps/web/tests/unit/states/ErrorState.test.tsx`: rewritten for TC-281, Copy, RATE_LIMITED, inline, no stack or JSON, and catalogue coverage. The run listed it as a new file, but it already existed from IMP-104.
-- `apps/web/tests/unit/trips/TripWizard.test.tsx`: the 5xx test expects the inline error and "Reference: req-500".
+- `apps/frontend-sample/components/states/EmptyState.tsx`: adds an icon (neutral inbox by default, `aria-hidden`) above the title, hint and action.
+- `apps/frontend-sample/components/states/LoadingSkeleton.tsx`: no pulse under `prefers-reduced-motion` (`motion-reduce:animate-none`); the blocks keep the card, row and text shapes.
+- `apps/frontend-sample/components/trips/TripWizard.tsx`, `apps/frontend-sample/components/costs/BudgetSettingsForm.tsx` and `apps/frontend-sample/app/(app)/dashboard/page.tsx` (states only): errors shown inside a page that keeps its content are now `inline`.
+- `apps/frontend-sample/tests/unit/states/ErrorState.test.tsx`: rewritten for TC-281, Copy, RATE_LIMITED, inline, no stack or JSON, and catalogue coverage. The run listed it as a new file, but it already existed from IMP-104.
+- `apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx`: the 5xx test expects the inline error and "Reference: req-500".
 - `docs/progress/parts/IMP-412-whole-task.md`: this record.
 
 ## States on the MVP screens (card step 3)

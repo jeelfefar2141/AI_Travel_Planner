@@ -11,14 +11,14 @@
 
 ## Changed files
 
-- `apps/web/components/itinerary/ItemEditor.tsx` (created): an Edit action opens Start time (HH:MM) and Duration (minutes) fields inside the card. react-hook-form with a zod schema that mirrors `ItemPatchIn` (HH:MM, whole minutes 15 to 480). Field errors sit under the field, linked by `aria-describedby`. Save sends only the changed fields to API-26; Cancel sends nothing. Server 422 details map onto the fields; other refusals show the error catalogue's text (IMP-412) in an alert. Remove is a destructive button that opens ConfirmDialog ("Remove <place> from day N?", Cancel / Remove), then calls API-27 with `?plan_revision=N`. The item stays visible and shows "Removing…" until the server answers; then a "Removed <place>" toast (sonner). The card has `aria-busy` while saving, and every edit button waits while any edit of the trip is saving. Focus returns to the card after save or cancel, and moves to the neighbouring card after a removal (the removed card no longer exists). Buttons and inputs are at least 44 px high (`min-h-touch`).
-- `apps/web/components/states/ConfirmDialog.tsx` (created): the shared ConfirmDialog of §7 (`states/*.tsx`), built on `components/ui/dialog.tsx`.
-- `apps/web/lib/api/queries.ts`: `useRetimeItem`, `useRemoveItem` and `useAddItem` on one `useItemEdit` helper. On success the response's changed days, totals, findings and plan_revision replace those in the `["itinerary", tripId, "current"]` cache entry, then `["itinerary", tripId]` and `["costs", tripId]` are invalidated together. No optimistic update and no client-side recalculation. On 409 STALE_PLAN both are refetched (§7.4). `EDIT_UNDO_ENABLED = false` and `editKey(tripId)` (the shared mutation key).
-- `apps/web/components/itinerary/ItineraryItemCard.tsx`: an optional `edit` prop (`tripId`, `planRevision`, `dayNumber`) mounts ItemEditor in the card. Without it the card stays read-only, so the existing card tests are unchanged.
-- `apps/web/components/itinerary/DayColumn.tsx` (not in the part's list): passes an optional `edit` context to each card. This is needed to mount the editor.
-- `apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx` (not in the part's list): passes `tripId` and the current `plan_revision` to DayColumn. This is needed to mount the editor.
-- `apps/web/tests/unit/itinerary/fixtures.ts` (not in the part's list): `planWith`, `ITEM_B` and `TRIP_ID` SAMPLE fixtures, shared with the MoveControls test.
-- `apps/web/tests/unit/itinerary/ItemEditor.test.tsx` (created): 8 cases.
+- `apps/frontend-sample/components/itinerary/ItemEditor.tsx` (created): an Edit action opens Start time (HH:MM) and Duration (minutes) fields inside the card. react-hook-form with a zod schema that mirrors `ItemPatchIn` (HH:MM, whole minutes 15 to 480). Field errors sit under the field, linked by `aria-describedby`. Save sends only the changed fields to API-26; Cancel sends nothing. Server 422 details map onto the fields; other refusals show the error catalogue's text (IMP-412) in an alert. Remove is a destructive button that opens ConfirmDialog ("Remove <place> from day N?", Cancel / Remove), then calls API-27 with `?plan_revision=N`. The item stays visible and shows "Removing…" until the server answers; then a "Removed <place>" toast (sonner). The card has `aria-busy` while saving, and every edit button waits while any edit of the trip is saving. Focus returns to the card after save or cancel, and moves to the neighbouring card after a removal (the removed card no longer exists). Buttons and inputs are at least 44 px high (`min-h-touch`).
+- `apps/frontend-sample/components/states/ConfirmDialog.tsx` (created): the shared ConfirmDialog of §7 (`states/*.tsx`), built on `components/ui/dialog.tsx`.
+- `apps/frontend-sample/lib/api/queries.ts`: `useRetimeItem`, `useRemoveItem` and `useAddItem` on one `useItemEdit` helper. On success the response's changed days, totals, findings and plan_revision replace those in the `["itinerary", tripId, "current"]` cache entry, then `["itinerary", tripId]` and `["costs", tripId]` are invalidated together. No optimistic update and no client-side recalculation. On 409 STALE_PLAN both are refetched (§7.4). `EDIT_UNDO_ENABLED = false` and `editKey(tripId)` (the shared mutation key).
+- `apps/frontend-sample/components/itinerary/ItineraryItemCard.tsx`: an optional `edit` prop (`tripId`, `planRevision`, `dayNumber`) mounts ItemEditor in the card. Without it the card stays read-only, so the existing card tests are unchanged.
+- `apps/frontend-sample/components/itinerary/DayColumn.tsx` (not in the part's list): passes an optional `edit` context to each card. This is needed to mount the editor.
+- `apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx` (not in the part's list): passes `tripId` and the current `plan_revision` to DayColumn. This is needed to mount the editor.
+- `apps/frontend-sample/tests/unit/itinerary/fixtures.ts` (not in the part's list): `planWith`, `ITEM_B` and `TRIP_ID` SAMPLE fixtures, shared with the MoveControls test.
+- `apps/frontend-sample/tests/unit/itinerary/ItemEditor.test.tsx` (created): 8 cases.
 
 ## Commands and results
 
@@ -26,7 +26,7 @@
 | --- | --- |
 | `make test-web ARGS='ItemEditor'` (run as `npx vitest run ItemEditor`) | `Tests  8 passed (8)` |
 | `make test-web` | `Tests  178 passed (178)` |
-| `make lint` | exit 0 (one existing ESLint warning in `apps/web/lib/api/client.ts`, not from this part) |
+| `make lint` | exit 0 (one existing ESLint warning in `apps/frontend-sample/lib/api/client.ts`, not from this part) |
 | `make typecheck` | `Success: no issues found in 116 source files`; web `tsc` clean |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test-unit` | `1006 passed, 1 warning` |
@@ -68,10 +68,10 @@ none
 
 **Fix.**
 
-- `apps/web/lib/api/queries.ts`: `useItemEdit` takes an optional `after(result, variables)`, which runs in the hook-level success path right after the cache write. That path runs even when the caller has unmounted. `useRemoveItem` accepts an `onRemoved` callback in its variables and calls it from there. The cache write is not delayed, and nothing is hidden before the server answers (IMD-157).
-- `apps/web/components/itinerary/ItemEditor.tsx`: the toast and the focus move are passed as `onRemoved`. Before the request, the card records the next card's id, else the previous card's, else the day heading. After the re-render, focus goes to the first of these that exists. The error toast stays a per-call `onError`, because the card stays mounted when a removal fails. Undo stays off (`EDIT_UNDO_ENABLED = false`, IMD-157).
-- `apps/web/components/itinerary/DayColumn.tsx`: the day heading `h2` gets `tabIndex={-1}`, so it can take focus when a removal empties the day.
-- `apps/web/tests/unit/itinerary/ItemEditor.test.tsx`: a new case, "after a removal unmounts the card, says so and moves focus to the next card (FR-061)". It renders the day through `useItinerary`, `MoveDndContext` and `DayColumn`, as the page does. The fake refetch after the edit takes 100 ms, as a network would. The test checks that the card is gone, the toast text is shown, no Undo button exists and the next card has focus. The other eight cases, including retime save and cancel focus, are unchanged.
+- `apps/frontend-sample/lib/api/queries.ts`: `useItemEdit` takes an optional `after(result, variables)`, which runs in the hook-level success path right after the cache write. That path runs even when the caller has unmounted. `useRemoveItem` accepts an `onRemoved` callback in its variables and calls it from there. The cache write is not delayed, and nothing is hidden before the server answers (IMD-157).
+- `apps/frontend-sample/components/itinerary/ItemEditor.tsx`: the toast and the focus move are passed as `onRemoved`. Before the request, the card records the next card's id, else the previous card's, else the day heading. After the re-render, focus goes to the first of these that exists. The error toast stays a per-call `onError`, because the card stays mounted when a removal fails. Undo stays off (`EDIT_UNDO_ENABLED = false`, IMD-157).
+- `apps/frontend-sample/components/itinerary/DayColumn.tsx`: the day heading `h2` gets `tabIndex={-1}`, so it can take focus when a removal empties the day.
+- `apps/frontend-sample/tests/unit/itinerary/ItemEditor.test.tsx`: a new case, "after a removal unmounts the card, says so and moves focus to the next card (FR-061)". It renders the day through `useItinerary`, `MoveDndContext` and `DayColumn`, as the page does. The fake refetch after the edit takes 100 ms, as a network would. The test checks that the card is gone, the toast text is shown, no Undo button exists and the next card has focus. The other eight cases, including retime save and cancel focus, are unchanged.
 
 **Commands**
 

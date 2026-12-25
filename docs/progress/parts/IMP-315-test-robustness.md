@@ -14,14 +14,14 @@
 
 ## Changed files
 
-- `apps/api/tests/api/test_rag_retrieval.py` (modified): the assertion is now `abs(result.place_similarity[must.id] - least) <= 1e-6`, with `least = min(result.place_similarity.values())`. The test's intent is kept: the must-visit place is the least similar one and is still kept in the shortlist, and the step-free filter and the lexical superset checks are unchanged.
+- `apps/backend/tests/api/test_rag_retrieval.py` (modified): the assertion is now `abs(result.place_similarity[must.id] - least) <= 1e-6`, with `least = min(result.place_similarity.values())`. The test's intent is kept: the must-visit place is the least similar one and is still kept in the shortlist, and the step-free filter and the lexical superset checks are unchanged.
 - `docs/progress/parts/IMP-315-test-robustness.md` (created): this record.
 
 ## Commands run
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
-| `pytest "tests/api/test_rag_retrieval.py::test_tc_451_filters_and_must_visit_are_unchanged_by_the_semantic_part" -q` (from `apps/api`, `DATABASE_URL`/`TEST_DATABASE_URL` = compose database `travel_fix`, migrated to 0007 with the auth stub) | `1 passed in 0.82s` |
+| `pytest "tests/api/test_rag_retrieval.py::test_tc_451_filters_and_must_visit_are_unchanged_by_the_semantic_part" -q` (from `apps/backend`, `DATABASE_URL`/`TEST_DATABASE_URL` = compose database `travel_fix`, migrated to 0007 with the auth stub) | `1 passed in 0.82s` |
 | `ruff check tests/api/test_rag_retrieval.py` | `All checks passed!` |
 | `ruff format --check tests/api/test_rag_retrieval.py` | `1 file already formatted` |
 

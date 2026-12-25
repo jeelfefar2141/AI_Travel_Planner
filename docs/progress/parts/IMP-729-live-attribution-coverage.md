@@ -22,9 +22,9 @@ Found by searching the web code for every component that renders a place name.
 
 ## Changed files
 
-- `apps/web/app/(app)/trips/[tripId]/summary/page.tsx`, `apps/web/components/versions/PrintLayout.tsx` (a `footer` inside the printed part)
-- `apps/web/components/trips/TripWizard.tsx`
-- `apps/web/tests/unit/labels/LiveAttribution.screens.test.tsx` (created)
+- `apps/frontend-sample/app/(app)/trips/[tripId]/summary/page.tsx`, `apps/frontend-sample/components/versions/PrintLayout.tsx` (a `footer` inside the printed part)
+- `apps/frontend-sample/components/trips/TripWizard.tsx`
+- `apps/frontend-sample/tests/unit/labels/LiveAttribution.screens.test.tsx` (created)
 - `docs/progress/parts/IMP-729-live-attribution-coverage.md` (this record)
 
 The texts come from API-79 through the existing `LiveAttribution`; no text was written or changed. With the switch OFF there is no API-79 request.

@@ -38,7 +38,7 @@ Audit date: 3 December 2026. Target: the production API (signed out only) and th
 | `make test-authz` | Route inventory: every `/api/v1` route needs a token; user B gets 404 for user A's trips, items, versions, saved places and generations; RLS policies; headers | `91 passed, 14 skipped` (skips are cut extensions) |
 | `make test-contract` | Adapter contracts and the committed OpenAPI file match the code | `126 passed` |
 
-On this branch `tests/authz/test_security_headers.py` was run locally: `9 passed`.
+On this branch `tests/authorization/test_security_headers.py` was run locally: `9 passed`.
 
 ## Not tested
 

@@ -4,9 +4,9 @@
 | --- | --- |
 | Course document | 04 of the IT314 set ([index](README.md)), IMD-221 |
 | Owner | Manal Patel |
-| Built from | `apps/api/app/` at `77e52ba` (every class and function name below is in that code) |
+| Built from | `apps/backend/app/` at `77e52ba` (every class and function name below is in that code) |
 | Related | [03 System design](03-system-design.md), [11 Design diagrams](11-design-diagrams.md), [srs.md §9](../srs.md) (columns, constraints, indexes) |
-| Web tier | §6 covers the final frontend `apps/demo-web` at `e9424c9` (IMD-225); `apps/web` is kept as the tested reference |
+| Web tier | §6 covers the final frontend `apps/frontend` at `e9424c9` (IMD-225); `apps/frontend-sample` is kept as the tested reference |
 | Final refresh | RUN-138, 2 December 2026, `main` at `7b3658d`: the photo provider (§2.2), photos and notability in places and ranking (§3.3, §3.4), the new `Place` columns of migration `0010` (§4), `components/place-photo.tsx` (§6.1) and §7, the list of object-design changes since `77e52ba`. Every added name was checked against the code at `7b3658d` |
 
 ## 1. How to read the diagrams
@@ -1074,9 +1074,9 @@ All models inherit `Base` (`app/db/models/base.py`). The full column list, const
 | Middleware | `app/core/request_id.py` `RequestIdMiddleware` | A request ID on every log line and error |
 | Test double (fake) | `MockProvider` scenarios, `FakeGeocoder`, `FakePlaces`, `FakeGuides` | Tests never call Gemini or the live services |
 
-## 6. Web tier: the final frontend `apps/demo-web` (IMD-225)
+## 6. Web tier: the final frontend `apps/frontend` (IMD-225)
 
-The deployed frontend is `apps/demo-web` ([03 §9](03-system-design.md#9-web-tier-the-final-frontend-appsdemo-web-imd-225)). It is written as React function components and plain modules, so the diagram shows modules as classes with their exported functions. Names are from `apps/demo-web` at `e9424c9`.
+The deployed frontend is `apps/frontend` ([03 §9](03-system-design.md#9-web-tier-the-final-frontend-appsdemo-web-imd-225)). It is written as React function components and plain modules, so the diagram shows modules as classes with their exported functions. Names are from `apps/frontend` at `e9424c9`.
 
 ### 6.1 Pages, components and the API client
 
@@ -1211,7 +1211,7 @@ stateDiagram-v2
 
 ![Rendered diagram: 6.2 Import progress state machine (`lib/import-progress.ts`, A2 §9.1)](img/04-object-design-state.png)
 
-Unit tests: `apps/demo-web/tests/unit/import-progress.test.ts` (6 tests) cover the delays, the terminal states and each view.
+Unit tests: `apps/frontend/tests/unit/import-progress.test.ts` (6 tests) cover the delays, the terminal states and each view.
 
 ## 7. Object-design changes from `77e52ba` to `7b3658d` (RUN-138)
 

@@ -1,6 +1,6 @@
 # GUI testing
 
-RUN-122B · IMD-225 · owner: Krrish; final refresh RUN-138 (2 December 2026, `7b3658d`). The final frontend is `apps/demo-web`; `apps/web` remains the
+RUN-122B · IMD-225 · owner: Krrish; final refresh RUN-138 (2 December 2026, `7b3658d`). The final frontend is `apps/frontend`; `apps/frontend-sample` remains the
 tested reference. Browser results below were retrieved from the cited E2E jobs during this run.
 No local full E2E run or hosted manual session was performed for this evidence update.
 Latest results: 3 December 2026 at `bda83b7` (first section below).
@@ -24,7 +24,7 @@ The demo-web job of [E2E 46970724690](https://github.com/het-lathiya/Group12/act
 9 passed (47.5s)
 ```
 
-The reference `apps/web` GUI specs passed in the `e2e` job of the same run: journey `4 passed (52.4s)`, map `8 passed (25.2s)`, itinerary-edit `8 passed (1.1m)`, auth to keyboard group `12 passed (33.4s)` with `9 skipped` (cut extensions). The demo-web unit and component tests passed in CI: `Tests  270 passed (270)`.
+The reference `apps/frontend-sample` GUI specs passed in the `e2e` job of the same run: journey `4 passed (52.4s)`, map `8 passed (25.2s)`, itinerary-edit `8 passed (1.1m)`, auth to keyboard group `12 passed (33.4s)` with `9 skipped` (cut extensions). The demo-web unit and component tests passed in CI: `Tests  270 passed (270)`.
 
 ### Browser check of the production site (3 December 2026)
 
@@ -71,11 +71,11 @@ The curated smoke test (`smoke.spec.ts:21`) goes on from the itinerary to `/expl
 - `cad31bb`: unsaved map pins were white text on `#ff5a36` (3.1:1). They are now slate `#475569` (7.6:1).
 - `7b3658d`: `label-content-name-mismatch` on "Near here". The accessible name is now "Near here: sort by distance from <place>".
 
-`apps/demo-web/tests/unit/must-requirements.test.tsx` checks the new name. The E2E run above, on `7b3658d`, includes both fixes.
+`apps/frontend/tests/unit/must-requirements.test.tsx` checks the new name. The E2E run above, on `7b3658d`, includes both fixes.
 
 ### Browser checks with real providers (RUN-129, RUN-132)
 
-[live-final-2026-12-01.md](../test-reports/live-final-2026-12-01.md), section G, ran Playwright and axe against a production build of `apps/demo-web` with the real API:
+[live-final-2026-12-01.md](../test-reports/live-final-2026-12-01.md), section G, ran Playwright and axe against a production build of `apps/frontend` with the real API:
 
 - **axe serious or critical:** 0 on 10 of 11 pages. Sign-up had 1 `color-contrast` finding (D-F6). It was fixed in `e7b9ecc` and re-checked as 0 in RUN-132.
 - **Keyboard:** new trip has 25 tab stops and itinerary 30, each with 0 unlabelled and 0 without visible focus.
@@ -97,7 +97,7 @@ The sections below are the RUN-122B record, kept as history.
 
 ## Final frontend Playwright coverage
 
-Paths are relative to [apps/demo-web/e2e](../../apps/demo-web/e2e/). The local inventory command
+Paths are relative to [apps/frontend/e2e](../../apps/frontend/e2e/). The local inventory command
 `FEATURES_DISABLED='!any_city_mode' NEXT_PUBLIC_FEATURES_DISABLED='!any_city_mode' npx playwright test --list`
 reports `Total: 5 tests in 2 files`.
 
@@ -106,7 +106,7 @@ reports `Total: 5 tests in 2 files`.
 | `smoke.spec.ts` | Web-origin `/health/ready` proxies readiness to the API and returns ready; landing page axe check; sign-in → dashboard → curated Sampleton trip → privacy acknowledgement → generation → itinerary | No explicit tag; `npx playwright test smoke.spec.ts` |
 | `any-city.spec.ts` | Search Liveton → resolve/import → completed destination selected → generation → live itinerary labels, unknown prices and source attribution; Tinyham insufficient-data message, nearby Bigtown option and disabled Continue | `@live` in the describe title, selectable with `--grep @live`; both API/build switches must be ON or the describe is skipped |
 
-[playwright.config.ts](../../apps/demo-web/playwright.config.ts) selects Desktop Chrome with a
+[playwright.config.ts](../../apps/frontend/playwright.config.ts) selects Desktop Chrome with a
 configured viewport and reduced-motion preference, disables retries, rejects `test.only` in CI,
 and retains failure traces. The CI job starts a production build with `next start`, uses the local
 auth/database stack, `AI_PROVIDER=MOCK` and `LIVE_DATA_PROVIDER=FAKE`, and enables any-city mode.
@@ -115,7 +115,7 @@ auth/database stack, `AI_PROVIDER=MOCK` and `LIVE_DATA_PROVIDER=FAKE`, and enabl
 ## Executed final frontend result lines
 
 Both workflow runs and their `demo-web` jobs concluded `success`. The staging job was skipped in
-each run. The result lines are copied from the individual demo-web job logs, not from `apps/web`.
+each run. The result lines are copied from the individual demo-web job logs, not from `apps/frontend-sample`.
 
 | E2E run / demo-web job | Tested revision | Exact result line |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ comments and coverage-only configuration; this PR's CI separately verifies those
 
 ## Axe pages, states and limits
 
-The final frontend's [fixtures.ts](../../apps/demo-web/e2e/fixtures.ts) runs `AxeBuilder.analyze()`
+The final frontend's [fixtures.ts](../../apps/frontend/e2e/fixtures.ts) runs `AxeBuilder.analyze()`
 with layout rules enabled after entry animations settle (with a bounded wait). It logs affected
 nodes for serious/critical findings and asserts that the serious/critical list is empty. It does
 not disable contrast, and it does not assert that moderate/minor findings are absent.
@@ -181,12 +181,12 @@ deployment work is separate from this evidence update.
 Editing, costs, versions, ownership and provider-failure journeys are not claimed as automated
 demo-web coverage by the cited smoke/any-city specs. This checklist records the remaining work.
 
-## Historical apps/web reference evidence
+## Historical apps/frontend-sample reference evidence
 
 The earlier RUN-099 report used `77e52ba` and
 [E2E 45678353192](https://github.com/het-lathiya/Group12/actions/runs/45678353192), conclusion
 `success`; [baseline-ci-summary.txt](../test-reports/course/baseline-ci-summary.txt) preserves its
-journey/map/edit/regression/provider results. Those tests remain under `apps/web/e2e/`, with their
+journey/map/edit/regression/provider results. Those tests remain under `apps/frontend-sample/e2e/`, with their
 own viewport projects and axe helpers. Their results do not establish execution of the final
 frontend's screens. The [accessibility report](../test-reports/accessibility-sprint7.md) and
 [gates](../progress/gates.md) retain their historical scope and outstanding manual evidence.

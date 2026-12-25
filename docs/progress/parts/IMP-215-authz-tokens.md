@@ -10,7 +10,7 @@
 
 ## Why
 
-RUN-054: `tests/authz/test_ownership.py[API-07 POST /api/v1/trips]` failed once in 8 runs. In `a_state`, one token passed the first two reads and got 401 on the third.
+RUN-054: `tests/authorization/test_ownership.py[API-07 POST /api/v1/trips]` failed once in 8 runs. In `a_state`, one token passed the first two reads and got 401 on the third.
 
 ## Cause
 
@@ -27,8 +27,8 @@ The rejection reason of the RUN-054 failure itself was not logged, so this is a 
 
 ## Changed files
 
-- `apps/api/tests/fixtures/auth.py`: valid test tokens have `iat` 5 seconds in the past; `exp` stays 600 seconds ahead.
-- `apps/api/tests/unit/auth/test_tokens.py`: `test_a_helper_token_outlasts_a_backward_clock_step`.
+- `apps/backend/tests/fixtures/auth.py`: valid test tokens have `iat` 5 seconds in the past; `exp` stays 600 seconds ahead.
+- `apps/backend/tests/unit/auth/test_tokens.py`: `test_a_helper_token_outlasts_a_backward_clock_step`.
 
 Product verification is unchanged: neither the specification nor Amendment A1 states a leeway.
 

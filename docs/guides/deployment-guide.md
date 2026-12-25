@@ -13,7 +13,7 @@ This guide brings together how the AI Travel Planner is deployed and operated: t
 - [aws-setup.md](aws-setup.md): the one-time AWS set-up, step by step (IMP-217);
 - [deployment.md](deployment.md): images, deploy workflows, staging windows and the rollback alarm (IMP-112, IMP-218, IMD-137, IMD-139).
 
-Only Kirtan, the owner of the AWS account, runs AWS commands and holds AWS credentials (A1 §4.1). Nobody else runs the `infra/aws/` scripts.
+Only Kirtan, the owner of the AWS account, runs AWS commands and holds AWS credentials (A1 §4.1). Nobody else runs the `infrastructure/aws/` scripts.
 
 ## 0. How commands are marked
 
@@ -31,8 +31,8 @@ Commands copied from [aws-setup.md](aws-setup.md) and [deployment.md](deployment
 
 | Part | Where it runs | Source |
 | --- | --- | --- |
-| Web app | Amazon ECS Express Mode service `group12-web-<env>` (Fargate, 0.25 vCPU, 512 MiB, exactly one task), container port 3000, health check `/` | `apps/web/Dockerfile`, `infra/aws/services/web.staging.json.tmpl` |
-| API | Express Mode service `group12-api-<env>`, same size, container port 8000, health check `/health` | `apps/api/Dockerfile`, `infra/aws/services/api.staging.json.tmpl` |
+| Web app | Amazon ECS Express Mode service `group12-web-<env>` (Fargate, 0.25 vCPU, 512 MiB, exactly one task), container port 3000, health check `/` | `apps/frontend-sample/Dockerfile`, `infrastructure/aws/services/web.staging.json.tmpl` |
+| API | Express Mode service `group12-api-<env>`, same size, container port 8000, health check `/health` | `apps/backend/Dockerfile`, `infrastructure/aws/services/api.staging.json.tmpl` |
 | Load balancer | One internet-facing Application Load Balancer shared by the services, created by Express Mode; AWS-generated HTTPS URLs, no custom domain | A1 §3 |
 | Database | Amazon RDS PostgreSQL 16 `group12-rds` (`db.t4g.micro`, 20 GB gp3, single-AZ, private, TLS required, deletion protection, 1 day of backups); databases `travel_staging` and, from IMP-801, `travel_production`; holds the auth stub | A1 §4.1, §5.1 |
 | Images | Amazon ECR `group12-api` and `group12-web`, scan on push, newest 10 images kept | A1 §4.1 |
@@ -41,7 +41,7 @@ Commands copied from [aws-setup.md](aws-setup.md) and [deployment.md](deployment
 | Sign-in | One hosted Supabase project, Auth only, for both environments; the API verifies tokens through JWKS | IMD-101, IMD-123 |
 | Network | Default VPC and its public subnets; tasks have a public IP; **no NAT gateway** | A1 §4.1 |
 
-The region is `ap-south-1`. Production (services, database and the `PRODUCTION_*` variables) is created in IMP-801, which has not been done at this version: `infra/aws/services/` holds only the two staging templates.
+The region is `ap-south-1`. Production (services, database and the `PRODUCTION_*` variables) is created in IMP-801, which has not been done at this version: `infrastructure/aws/services/` holds only the two staging templates.
 
 **Recorded state.** The staging set-up has been done and deployed: [gates.md](../progress/gates.md) records a green **Deploy staging** run and the staging `/health` answer `{"status":"ok","version":"ec6973ad25d7…","environment":"staging","provider":"GEMINI"}` on 13 November 2026. That commit ID predates the history rewrite of 18 November 2026 (IMD-208, [commit-map.md](../progress/commit-map.md)). Staging is switched off between staging windows (IMD-137, section 7.3).
 
@@ -52,15 +52,15 @@ Follow [aws-setup.md](aws-setup.md) in order, from the repository root on an up-
 | Step | Command | aws-setup.md | Mark |
 | --- | --- | --- | --- |
 | Account checks and tools | `aws --version`, `python3 --version`, `envsubst --version`, `aws sts get-caller-identity --query Account --output text` | §1 | Not verified — run by Kirtan |
-| Fill in the untracked `infra/aws/env.sh` | `cp infra/aws/env.sh.example infra/aws/env.sh`, then add `SUPABASE_JWKS_URL` | §2 | Not verified — run by Kirtan |
-| Budget USD 50 with alerts at USD 25 and USD 50 | `infra/aws/01_budget.sh` | §3 | Not verified — run by Kirtan |
-| RDS instance and security group | `infra/aws/02_rds.sh` (master password at a hidden prompt) | §4 | Not verified — run by Kirtan |
-| ECR repositories, then SSM parameters | `infra/aws/03_ecr.sh`, `infra/aws/04_ssm.sh` (values at hidden prompts; `--overwrite` to replace) | §5 | Not verified — run by Kirtan |
-| Roles and the GitHub OIDC deploy role | `infra/aws/05_iam.sh` | §6 | Not verified — run by Kirtan |
-| First API image by hand | `docker build ... -f apps/api/Dockerfile ...`, `docker push ...` | §7 | Not verified — run by Kirtan |
-| API service | `infra/aws/06_services.sh api` | §8 | Not verified — run by Kirtan |
-| First web image by hand | `docker build ... apps/web`, `docker push ...` | §9 | Not verified — run by Kirtan |
-| Web service and allowed origin | `infra/aws/06_services.sh web` | §10 | Not verified — run by Kirtan |
+| Fill in the untracked `infrastructure/aws/env.sh` | `cp infrastructure/aws/env.sh.example infrastructure/aws/env.sh`, then add `SUPABASE_JWKS_URL` | §2 | Not verified — run by Kirtan |
+| Budget USD 50 with alerts at USD 25 and USD 50 | `infrastructure/aws/01_budget.sh` | §3 | Not verified — run by Kirtan |
+| RDS instance and security group | `infrastructure/aws/02_rds.sh` (master password at a hidden prompt) | §4 | Not verified — run by Kirtan |
+| ECR repositories, then SSM parameters | `infrastructure/aws/03_ecr.sh`, `infrastructure/aws/04_ssm.sh` (values at hidden prompts; `--overwrite` to replace) | §5 | Not verified — run by Kirtan |
+| Roles and the GitHub OIDC deploy role | `infrastructure/aws/05_iam.sh` | §6 | Not verified — run by Kirtan |
+| First API image by hand | `docker build ... -f apps/backend/Dockerfile ...`, `docker push ...` | §7 | Not verified — run by Kirtan |
+| API service | `infrastructure/aws/06_services.sh api` | §8 | Not verified — run by Kirtan |
+| First web image by hand | `docker build ... apps/frontend-sample`, `docker push ...` | §9 | Not verified — run by Kirtan |
+| Web service and allowed origin | `infrastructure/aws/06_services.sh web` | §10 | Not verified — run by Kirtan |
 | Supabase URL settings | Dashboard (section 3 below) | §11 | Not verified — run by Kirtan |
 | Repository variables (Actions variables, not secrets) | `gh variable set ...` | §12 | Not verified — run by Kirtan |
 | Verify and record | `curl`, `make smoke`, `aws rds describe-db-instances`, `nc`, `aws ecs describe-task-definition`, `aws logs describe-log-groups` | §13 | Not verified — run by Kirtan |
@@ -69,9 +69,9 @@ Local checks of the same files, **Run (RUN-083)**:
 
 | Command | Result |
 | --- | --- |
-| `for f in infra/aws/0*.sh; do bash -n "$f" \|\| echo "FAIL $f"; done` | no output, exit 0 (all six scripts parse) |
-| `jq -e . infra/aws/services/api.staging.json.tmpl >/dev/null && echo api-ok` | `api-ok` |
-| `jq -e . infra/aws/services/web.staging.json.tmpl > /dev/null && echo web-ok` | `web-ok` |
+| `for f in infrastructure/aws/0*.sh; do bash -n "$f" \|\| echo "FAIL $f"; done` | no output, exit 0 (all six scripts parse) |
+| `jq -e . infrastructure/aws/services/api.staging.json.tmpl >/dev/null && echo api-ok` | `api-ok` |
+| `jq -e . infrastructure/aws/services/web.staging.json.tmpl > /dev/null && echo web-ok` | `web-ok` |
 
 The AWS CLI and `envsubst` are not installed in the container used for this guide, so none of the scripts could be tried there.
 
@@ -97,12 +97,12 @@ The web image receives the project URL and anon key as build arguments (both pub
 | Auth | Local Supabase Auth (JWKS mode on newer CLI stacks, see [local-setup.md](local-setup.md) §4) | Minted test tokens; E2E uses the local stack | Hosted Supabase Auth, JWKS | Same project as staging |
 | `AI_PROVIDER` | `MOCK` | `MOCK` only, no key in PR CI | `GEMINI`; `MOCK` only for the failure demo (IMD-33) | `GEMINI`; the API refuses `MOCK` at start-up |
 | RAG index | `make rag-index` after `make seed`, MOCK embeddings | Built by test fixtures with MOCK embeddings | Built by the release task with Gemini embeddings | Same as staging |
-| Secrets live in | Untracked `apps/api/.env`, `apps/web/.env.local` | GitHub Actions (none for PR jobs) | SSM Parameter Store | SSM Parameter Store |
+| Secrets live in | Untracked `apps/backend/.env`, `apps/frontend-sample/.env.local` | GitHub Actions (none for PR jobs) | SSM Parameter Store | SSM Parameter Store |
 | Deployed by | The member | The pipeline | `deploy-staging.yml` after CI on `main` | Kirtan, by hand from a tag, `deploy-production.yml` |
 
 ### 4.2 API service values (staging template)
 
-`infra/aws/services/api.staging.json.tmpl` sets, at this version:
+`infrastructure/aws/services/api.staging.json.tmpl` sets, at this version:
 
 | Kind | Variables and values |
 | --- | --- |
@@ -133,11 +133,11 @@ Every deploy runs a one-off ECS task with the new API image before any service c
 
 The workflow prints the task's CloudWatch log and fails on any non-zero exit; nothing is updated after a failure. The release task runs with the service's **current** environment, so a new template value (for example `SEED_DIRS`) reaches the release task one deploy after the deploy that sets it ([deployment.md](deployment.md) §6).
 
-Checks of these commands, **Run (RUN-083)**, with `PYTHONPATH=apps/api` and the API virtual environment:
+Checks of these commands, **Run (RUN-083)**, with `PYTHONPATH=apps/backend` and the API virtual environment:
 
 | Command | Result |
 | --- | --- |
-| `sh -n apps/api/scripts/release.sh` | no output, exit 0 |
+| `sh -n apps/backend/scripts/release.sh` | no output, exit 0 |
 | `python -m app.db.auth_stub --help` | exit 0; `usage: auth_stub.py [-h] --if-missing` |
 | `python -m app.places.seed --help` | exit 0; `usage: python -m app.places.seed [-h] [--check] [--strict]` |
 | `python -m app.rag.index --help` | exit 0; `usage: python -m app.rag.index [-h] [--destination SLUG] [--check] [--strict]` |
@@ -177,7 +177,7 @@ gh workflow run deploy-production.yml --ref main -f tag=v1.0.0
 After a deploy, **Not verified — run by Kirtan** (the deploy workflow also runs `make smoke`):
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 curl -sS "$STAGING_API_URL/health"
 curl -sS -o /dev/null -w '%{http_code}\n' "$STAGING_WEB_ORIGIN/"
 make smoke URL="$STAGING_API_URL" ARGS="--web-origin $STAGING_WEB_ORIGIN"
@@ -231,7 +231,7 @@ There is no delete-account screen. When a traveller asks for their account to be
 A one-off task for step 2, following the release-task invocation of the deploy workflows (it needs the AWS CLI v2 and `jq`). **Not verified — run by Kirtan** (written for this guide; not tried against AWS):
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 user_id="<uuid from step 1>"
 td="$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$API_SERVICE" \
   --query "services[0].deployments[?status=='PRIMARY'].taskDefinition | [0]" --output text)"
@@ -260,12 +260,12 @@ The command's database behaviour is covered by the IMP-219 tests on the compose 
 
 ## 10. Commands run while writing this guide
 
-All in this repository at `f75aa94`, in a Linux container, with `PYTHONPATH=apps/api` and the proxy variables unset:
+All in this repository at `f75aa94`, in a Linux container, with `PYTHONPATH=apps/backend` and the proxy variables unset:
 
 | Command | Result line |
 | --- | --- |
 | `make help` | exit 0 |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make lint` | `All checks passed!`; `All matched files use Prettier code style!` |
 | `make typecheck` | `Success: no issues found in 123 source files` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
@@ -276,8 +276,8 @@ All in this repository at `f75aa94`, in a Linux container, with `PYTHONPATH=apps
 Found while writing this guide. None was checked against AWS.
 
 1. **The card text and the hosting.** The IMP-707 card in specification §10.8 (step 4) still names Vercel, Render and Supabase; Amendment A1 and the amended card in TASK_REGISTER.md replace them with AWS (IMD-99), as this guide does.
-2. **Production templates.** A1 §4.3 and `deploy-production.yml` expect production service templates; `infra/aws/services/` has only `api.staging.json.tmpl` and `web.staging.json.tmpl` (IMP-801 not done).
-3. **`file:///dev/stdin` in the set-up scripts.** A1 §4.5 and the deploy workflows say AWS CLI v2 does not read `--cli-input-json file:///dev/stdin` and write a file instead (FIX-IMP-218). `infra/aws/02_rds.sh`, `04_ssm.sh` and `06_services.sh` still pipe into `--cli-input-json file:///dev/stdin`. Staging exists, so how these scripts behaved on Kirtan's machine is not recorded in the repository; Kirtan should confirm.
+2. **Production templates.** A1 §4.3 and `deploy-production.yml` expect production service templates; `infrastructure/aws/services/` has only `api.staging.json.tmpl` and `web.staging.json.tmpl` (IMP-801 not done).
+3. **`file:///dev/stdin` in the set-up scripts.** A1 §4.5 and the deploy workflows say AWS CLI v2 does not read `--cli-input-json file:///dev/stdin` and write a file instead (FIX-IMP-218). `infrastructure/aws/02_rds.sh`, `04_ssm.sh` and `06_services.sh` still pipe into `--cli-input-json file:///dev/stdin`. Staging exists, so how these scripts behaved on Kirtan's machine is not recorded in the repository; Kirtan should confirm.
 4. **Task definition query in aws-setup.md §13.** The TC-434 check reads `services[0].taskDefinition`, which Express Mode leaves empty ([deployment.md](deployment.md) §6, A1 §4.5). Section 9 above uses the `PRIMARY` deployment instead; the same change applies to the TC-434 check.
 5. **Local auth in A1 §4.2.** A1 §4.2 names an HS256 secret for the local stack; newer Supabase CLI stacks need JWKS mode ([local-setup.md](local-setup.md) §4, IMD-123).
 6. **Staging windows.** A1 §4.7 expects the staging services to run all the time with one task; IMD-137 switches staging off between windows, and the start, stop and scaling commands are not yet confirmed ([deployment.md](deployment.md) §8).

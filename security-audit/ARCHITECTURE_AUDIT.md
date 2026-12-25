@@ -8,19 +8,19 @@ Everything below was read from the code, the migrations, the workflows and the l
 
 | Layer | What runs | Evidence |
 | --- | --- | --- |
-| Frontend (deployed) | `apps/demo-web`: Next.js 16 (App Router), React, TypeScript; `next start` in a `node:22-slim` container as user `node` | `apps/demo-web/Dockerfile`, `next.config.ts`; production answers `X-Powered-By: Next.js` |
-| Frontend (reference, rollback) | `apps/web`: Next.js standalone build, TanStack Query, shadcn/ui, MapLibre | `apps/web/next.config.ts`; deploy default when `PRODUCTION_WEB_APP_DIR` is unset (`deploy-production.yml`) |
-| Browser → API | demo-web calls same-origin `/api/v1`, rewritten by Next.js to `API_ORIGIN`; apps/web calls `NEXT_PUBLIC_API_BASE_URL` directly | `apps/demo-web/next.config.ts` rewrites |
-| Backend | FastAPI on uvicorn, Python 3.12, Pydantic v2, SQLAlchemy 2 async + psycopg 3; container user `app` (uid 10001) | `apps/api/Dockerfile`, `app/main.py` |
-| Database | PostgreSQL 16 + pgvector on Amazon RDS (production), Supabase CLI stack locally | `infra/aws/02_rds.sh`, `migrations/sql/0001`–`0010` |
+| Frontend (deployed) | `apps/frontend`: Next.js 16 (App Router), React, TypeScript; `next start` in a `node:22-slim` container as user `node` | `apps/frontend/Dockerfile`, `next.config.ts`; production answers `X-Powered-By: Next.js` |
+| Frontend (reference, rollback) | `apps/frontend-sample`: Next.js standalone build, TanStack Query, shadcn/ui, MapLibre | `apps/frontend-sample/next.config.ts`; deploy default when `PRODUCTION_WEB_APP_DIR` is unset (`deploy-production.yml`) |
+| Browser → API | demo-web calls same-origin `/api/v1`, rewritten by Next.js to `API_ORIGIN`; apps/frontend-sample calls `NEXT_PUBLIC_API_BASE_URL` directly | `apps/frontend/next.config.ts` rewrites |
+| Backend | FastAPI on uvicorn, Python 3.12, Pydantic v2, SQLAlchemy 2 async + psycopg 3; container user `app` (uid 10001) | `apps/backend/Dockerfile`, `app/main.py` |
+| Database | PostgreSQL 16 + pgvector on Amazon RDS (production), Supabase CLI stack locally | `infrastructure/aws/02_rds.sh`, `migrations/sql/0001`–`0010` |
 | Authentication | Supabase Auth (email/password, Google OAuth) issues JWTs; the API verifies them with JWKS (ES256/RS256/EdDSA) or HS256 | `app/auth/tokens.py` |
-| Authorization | Every `/api/v1` route depends on `current_user`; repositories filter by the token's user id; Postgres RLS policies as a second layer | `app/main.py` (router-level `Depends(current_user)`), `migrations/sql/0005_mvp_security.sql`, `tests/authz/` |
+| Authorization | Every `/api/v1` route depends on `current_user`; repositories filter by the token's user id; Postgres RLS policies as a second layer | `app/main.py` (router-level `Depends(current_user)`), `migrations/sql/0005_mvp_security.sql`, `tests/authorization/` |
 | AI | `ModelProvider` interface: GEMINI (primary + optional fallback model), optional GROQ, MOCK; rule-based fallback planner | `app/ai/factory.py`, `app/ai/providers/` |
 | RAG | Curated place records and team-written guides embedded with Gemini embeddings into `rag_chunks` (pgvector); lexical fallback | `app/rag/`, `migrations/sql/0007_rag_store.sql` |
 | Any-city live data | Nominatim (city search), Overpass (places), MediaWiki/Wikidata/Commons (descriptions, photos), imported by a background job | `app/livedata/`, `app/places/live_jobs.py` |
 | Routing | OpenRouteService with a database route cache and a distance estimate fallback | `app/routing/` |
 | Background work | In-process asyncio tasks: stale-generation reaper and live-import reaper; generations run as in-process tasks (2 at a time) | `app/main.py` lifespan, `app/generation/jobs.py` |
-| Hosting | AWS ap-south-1: ECS Express Mode (Fargate) for web and API, ECR images, RDS, SSM Parameter Store for secrets, CloudWatch logs | `infra/aws/`, `infra/aws/services/*.json.tmpl` |
+| Hosting | AWS ap-south-1: ECS Express Mode (Fargate) for web and API, ECR images, RDS, SSM Parameter Store for secrets, CloudWatch logs | `infrastructure/aws/`, `infrastructure/aws/services/*.json.tmpl` |
 | CI/CD | GitHub Actions: `ci.yml` (lint, types, unit, API, authz, contract, audit, guards, attribution), `e2e.yml`, `course-reports.yml`, `deploy-staging.yml`, `deploy-production.yml` (OIDC role, no stored AWS keys) | `.github/workflows/` |
 | Logging | JSON lines on stdout with a redaction filter for keys, tokens, secrets, passwords and Authorization; access log stores a 12-character user hash, never the user id | `app/core/logging.py`, `app/core/request_id.py` |
 

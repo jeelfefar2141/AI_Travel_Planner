@@ -12,7 +12,7 @@
 
 ## Changed files
 
-- `apps/api/app/trips/preference_mapping.py` (created, step 4): pure (imports only the standard library), with `MAPPING_VERSION = "pm-1"`.
+- `apps/backend/app/trips/preference_mapping.py` (created, step 4): pure (imports only the standard library), with `MAPPING_VERSION = "pm-1"`.
   - `map_preferences(prefs, trip) -> MappedPreferences(filters, weights, pace_limits, mapping_version)`.
   - **Filters** (`HardFilters`):
     - `step_free_required`;
@@ -29,7 +29,7 @@
   - **Pace limits** (§8.9, FR-029): relaxed 3 items / 300 min, balanced 5 / 480, busy 7 / 600.
   - **Effects** (`FIELD_EFFECTS`, FR-009 AC3): interests, pace and budget_priority are `rank`; step_free_required and must_visit_place_ids are `filter`; notes, transport_pref and accommodation_type are `note` (PD-IMP-204-2).
   - Notes are never read by the mapping.
-- `apps/api/app/trips/schemas.py` (modified, step 1):
+- `apps/backend/app/trips/schemas.py` (modified, step 1):
   - `PreferencesIn` (API-14 body, full replacement):
     - `extra="forbid"`;
     - `interests` are `OfferedCategory` from `vocabulary.py` (every category except `stay`, IMD-40), with no duplicates;
@@ -37,14 +37,14 @@
     - `notes` at most 1,000 characters, with control characters removed (line breaks and tabs kept; §6.5);
     - `must_visit_place_ids` at most 10 (IMD-40), with no duplicates.
   - `PreferencesOut`: the same fields, plus `must_visit_places [{id, name}]`, `effects [{field, effect}]` and `saved`.
-- `apps/api/app/trips/repository.py` (modified, step 2): these functions take a `trip_id` the service has just read with the owner-scoped `get_owned` in the same transaction.
+- `apps/backend/app/trips/repository.py` (modified, step 2): these functions take a `trip_id` the service has just read with the owner-scoped `get_owned` in the same transaction.
   - `get_preferences`.
   - `upsert_preferences`: insert … on conflict update.
   - `must_visit_place_ids`.
   - `replace_must_visit`: deletes must-visit rows no longer listed, then upserts the listed places as `must_visit`, so a saved or rejected row of the same place becomes `must_visit` (one row per place, `unique (trip_id, place_id)`).
   - `mark_preferences_saved`: sets `status ready` from `draft` (IMD-25) and `plan_stale` when an itinerary exists.
   - MOD-B03 stays the only writer of `trip_preferences` and `trip_places`.
-- `apps/api/app/trips/service.py` (modified, steps 2, 3 and 5):
+- `apps/backend/app/trips/service.py` (modified, steps 2, 3 and 5):
   - `save_preferences`, all in the request's one transaction:
     - owned trip, else 404;
     - an archived trip gets 409 `CONFLICT` (§6.2);
@@ -53,11 +53,11 @@
     - it returns the API-15 shape.
   - `get_preferences`: owned trip, else 404. It returns the stored values or the defaults with `saved: false`, the must-visit ids and active places by name, and the pm-1 effects.
   - Notes are stored as written, minus control characters.
-- `apps/api/app/trips/router.py` (modified): API-14 `PUT /api/v1/trips/{trip_id}/preferences` and API-15 `GET` (200 `PreferencesOut`), behind the `/api/v1` CurrentUser guard.
-- `apps/api/app/places/repository.py` and `apps/api/app/places/service.py` (modified; Jeel's module): one read-only function each, `repository.active_places_by_ids(session, destination_id, place_ids)` and `service.active_place_names(...) -> {id: name}`.
+- `apps/backend/app/trips/router.py` (modified): API-14 `PUT /api/v1/trips/{trip_id}/preferences` and API-15 `GET` (200 `PreferencesOut`), behind the `/api/v1` CurrentUser guard.
+- `apps/backend/app/places/repository.py` and `apps/backend/app/places/service.py` (modified; Jeel's module): one read-only function each, `repository.active_places_by_ids(session, destination_id, place_ids)` and `service.active_place_names(...) -> {id: name}`.
   - **Reason:** the existing service has only `list_destinations` and `search_places` (paged search by name and category); neither can check a given list of ids against the trip's destination or name them. The trips module reads places only through `places/service.py`.
-- `apps/api/tests/unit/trips/test_preference_mapping.py` (created): 15 tests (TC-077, TC-078, TC-079, effects, purity).
-- `apps/api/tests/api/test_preferences.py` (created): 27 tests (TC-074, TC-075, TC-076, validation, trip state, archived, ownership, token).
+- `apps/backend/tests/unit/trips/test_preference_mapping.py` (created): 15 tests (TC-077, TC-078, TC-079, effects, purity).
+- `apps/backend/tests/api/test_preferences.py` (created): 27 tests (TC-074, TC-075, TC-076, validation, trip state, archived, ownership, token).
 
 Not changed: `auth/`, `core/`, the db models, migrations, `vocabulary.py`, the IMP-203 routes and the Makefile.
 

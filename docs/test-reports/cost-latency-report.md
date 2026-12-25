@@ -2,17 +2,17 @@
 
 US-131 AC2; NFR-004, NFR-039, NFR-041. Owner: Nidhi. Date: 19 November 2026; rule-based run added 20 November 2026 (RUN-083b, IMD-213); final GEMINI prompt v2 run (run by the operator) added in RUN-083c. Candidate commit: `f75aa949fe306361d2f515ede632504518d19b63` (`f75aa94`).
 
-Every number in this report comes from a run record under `eval/results/`. The card also allows `ai_generations` rows as a source. None were available: the evaluation harness writes no `ai_generations` rows, the local evaluation database held 0 rows (`select count(*) from ai_generations` returned `(0,)`), and the staging database cannot be reached from this run environment. Anything without a record is marked "not measured".
+Every number in this report comes from a run record under `evaluation/results/`. The card also allows `ai_generations` rows as a source. None were available: the evaluation harness writes no `ai_generations` rows, the local evaluation database held 0 rows (`select count(*) from ai_generations` returned `(0,)`), and the staging database cannot be reached from this run environment. Anything without a record is marked "not measured".
 
 ## Sources
 
 | Run id | Provider · model | Commit | Prompt version (from the record) | Fields used |
 | --- | --- | --- | --- | --- |
-| [`20261119T182737Z-mock`](../../eval/results/20261119T182737Z-mock/scores.json) | MOCK · `mock-v1` | `f75aa94` | v1 | `latency_ms`, `input_tokens`, `output_tokens`, `error` of 45 attempts |
-| [`20261119T182745Z-mock`](../../eval/results/20261119T182745Z-mock/scores.json) | MOCK · `mock-v1` | `f75aa94` | v1 | same |
-| [`20261120T155153Z-rule_based`](../../eval/results/20261120T155153Z-rule_based/scores.json) | RULE_BASED · `rule-based` (`rule_based_planner_v1`) | `6993197` (harness change only since `f75aa94`) | not applicable (no prompt) | same |
-| [`20261120T165222Z-gemini`](../../eval/results/20261120T165222Z-gemini/scores.json) | GEMINI · `gemini-3.5-flash-lite` | `6993197` (harness change only since `f75aa94`) | v2 (active, IMD-200; overridden with `--prompt-version v2`, IMD-213) | same; 23 attempts with a value |
-| [`20261116T042246Z-gemini`](../../eval/results/20261116T042246Z-gemini/scores.json) | GEMINI · `gemini-3.5-flash-lite` | `3a68439` (old ID, before IMD-208) | v3 (not active, IMD-200) | same; earlier run, not the candidate |
+| [`20261119T182737Z-mock`](../../evaluation/results/20261119T182737Z-mock/scores.json) | MOCK · `mock-v1` | `f75aa94` | v1 | `latency_ms`, `input_tokens`, `output_tokens`, `error` of 45 attempts |
+| [`20261119T182745Z-mock`](../../evaluation/results/20261119T182745Z-mock/scores.json) | MOCK · `mock-v1` | `f75aa94` | v1 | same |
+| [`20261120T155153Z-rule_based`](../../evaluation/results/20261120T155153Z-rule_based/scores.json) | RULE_BASED · `rule-based` (`rule_based_planner_v1`) | `6993197` (harness change only since `f75aa94`) | not applicable (no prompt) | same |
+| [`20261120T165222Z-gemini`](../../evaluation/results/20261120T165222Z-gemini/scores.json) | GEMINI · `gemini-3.5-flash-lite` | `6993197` (harness change only since `f75aa94`) | v2 (active, IMD-200; overridden with `--prompt-version v2`, IMD-213) | same; 23 attempts with a value |
+| [`20261116T042246Z-gemini`](../../evaluation/results/20261116T042246Z-gemini/scores.json) | GEMINI · `gemini-3.5-flash-lite` | `3a68439` (old ID, before IMD-208) | v3 (not active, IMD-200) | same; earlier run, not the candidate |
 
 `latency_ms` is the provider call's latency as the adapter measures it (`ProviderResult.latency_ms`); for RULE_BASED it is the planner's own run time, measured by the harness around `plan_rule_based`. It is not the end-to-end generation time of NFR-004, which also includes ranking, validation, saving and queueing. The statistics below were computed from the listed `scores.json` files with a short Python calculation: mean, median, and p95 by the nearest-rank method over the attempts that have a value.
 
@@ -26,7 +26,7 @@ Every number in this report comes from a run record under `eval/results/`. The c
 | Output tokens per attempt | not measured: null in 45 of 45 attempts | not measured: null in 45 of 45 attempts | not measured: no model (null in 45 of 45 attempts) | mean 993.0 (314 to 1957); 22838 in total; reported in 23 of 23 completed attempts |
 | Thinking tokens | not measured: the harness does not record them | not measured | not measured: no model | not measured: the harness does not record them |
 | Failed attempts | 0 / 45 | 0 / 45 | 0 / 45 | 22 / 45, all `provider_unavailable` (no latency recorded) |
-| Fallback rate | not measured: the harness scores the provider's answer alone, without repair or the rule-based fallback (`eval/metrics_v2.md`) | not measured | not applicable: this run is the fallback planner itself | not measured: the harness runs no fallback after a provider failure |
+| Fallback rate | not measured: the harness scores the provider's answer alone, without repair or the rule-based fallback (`evaluation/metrics_v2.md`) | not measured | not applicable: this run is the fallback planner itself | not measured: the harness runs no fallback after a provider failure |
 | Cost (USD) | not measured: no dated price table exists (§8.16; numbered metric 12 is null in every record) | not measured | not applicable: no model call | not measured: no dated price table |
 
 MOCK latency only shows that the harness ran without delay. It says nothing about Gemini latency. The rule-based latency shows the planner itself takes at most 2 ms per request on the Mac it ran on; it excludes ranking, validation and saving.
@@ -35,7 +35,7 @@ The GEMINI v2 latency and tokens cover only the 23 completed attempts; the 22 `p
 
 ## Earlier recorded Gemini run (not the release candidate)
 
-Before RUN-083c, the only Gemini run record in the repository with per-attempt latency and tokens was [`20261116T042246Z-gemini`](../../eval/results/20261116T042246Z-gemini/run.json) (RUN-079, 16 November 2026, commit `3a68439`, prompt v3, structured output, thinking level minimal, timeout 35 s). It used a prompt version that is not active and an earlier commit. It is reported here only as a recorded fact, not as the release-candidate figure.
+Before RUN-083c, the only Gemini run record in the repository with per-attempt latency and tokens was [`20261116T042246Z-gemini`](../../evaluation/results/20261116T042246Z-gemini/run.json) (RUN-079, 16 November 2026, commit `3a68439`, prompt v3, structured output, thinking level minimal, timeout 35 s). It used a prompt version that is not active and an earlier commit. It is reported here only as a recorded fact, not as the release-candidate figure.
 
 | Measure (44 attempts with a value; 1 attempt failed) | Value |
 | --- | --- |
@@ -46,7 +46,7 @@ Before RUN-083c, the only Gemini run record in the repository with per-attempt l
 | Fallback rate | not measured: the harness does not run the fallback |
 | Cost (USD) | not measured: no dated price table |
 
-The baseline-1 run [`20261114T104200Z-gemini`](../../eval/results/20261114T104200Z-gemini/run.json) has no committed `scores.json`, so its latency and tokens are not measured in this report.
+The baseline-1 run [`20261114T104200Z-gemini`](../../evaluation/results/20261114T104200Z-gemini/run.json) has no committed `scores.json`, so its latency and tokens are not measured in this report.
 
 ## Not measured
 

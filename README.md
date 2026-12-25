@@ -58,7 +58,7 @@ The web app and the API run as containers on Amazon ECS. The browser only displa
 ## Quality
 
 - API line coverage: 93.64% (10194/10886 lines), measured at the production commit ([05-unit-testing.md](docs/course/05-unit-testing.md)).
-- Web line coverage: 88.62% for the reference app `apps/web` and 79.62% for the deployed frontend `apps/demo-web` ([05-unit-testing.md](docs/course/05-unit-testing.md)).
+- Web line coverage: 88.62% for the reference app `apps/frontend-sample` and 79.62% for the deployed frontend `apps/frontend` ([05-unit-testing.md](docs/course/05-unit-testing.md)).
 - Mutation scores: 92.22% for the scoped API modules and 93.18% for the scoped web modules ([08-mutation-testing.md](docs/course/08-mutation-testing.md)).
 - CI on every pull request: lint, types, import rules, unit, API, authorization and end-to-end tests, secret scan, dependency audit.
 
@@ -90,19 +90,19 @@ make api          # API on http://localhost:8000
 make web          # web app on http://localhost:3000
 ```
 
-`make test` runs all tests except end-to-end, `make e2e` runs the Playwright journeys with the MOCK provider, and `make check` runs everything a pull request needs. `make help` lists every target. Environment variable names are in `.env.example`; real values go in untracked `apps/api/.env` and `apps/web/.env.local`.
+`make test` runs all tests except end-to-end, `make e2e` runs the Playwright journeys with the MOCK provider, and `make check` runs everything a pull request needs. `make help` lists every target. Environment variable names are in `.env.example`; real values go in untracked `apps/backend/.env` and `apps/frontend-sample/.env.local`.
 
 ## Repository structure
 
 ```text
-apps/api/        FastAPI backend: modules in app/, tests, SQL migrations
-apps/demo-web/   Final Next.js web app (deployed frontend)
-apps/web/        First Next.js web app (MVP screens)
+apps/backend/        FastAPI backend: modules in app/, tests, SQL migrations
+apps/frontend/   Final Next.js web app (deployed frontend)
+apps/frontend-sample/        First Next.js web app (MVP screens)
 contracts/       OpenAPI contract and AI JSON Schemas
 data/            Sample fixture destination, curated places and destination guides
 docs/            Specification, course documents, guides, progress and test reports
-eval/            Evaluation datasets, results and reports
-infra/aws/       AWS set-up scripts and ECS service templates
+evaluation/            Evaluation datasets, results and reports
+infrastructure/aws/       AWS set-up scripts and ECS service templates
 security-audit/  Security and quality audit reports
 ```
 

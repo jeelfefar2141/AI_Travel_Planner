@@ -21,7 +21,7 @@
   - a new "any-city live data" block with `LIVE_DATA_PROVIDER=FAKE` and the §7.2 names at their defaults, with comments.
   No value is a secret, and names and defaults are as in `app/core/config.py`.
 
-No `infra/` template and no workflow changed.
+No `infrastructure/` template and no workflow changed.
 
 ## Commands
 
@@ -32,7 +32,7 @@ No `infra/` template and no workflow changed.
 ## Acceptance
 
 - The A2 §7.2 names and defaults are documented, and `.env.example` holds names with default or placeholder values only: **verified** by comparing with `app/core/config.py` lines 94 to 103.
-- Nothing in `infra/` or the workflows changed in this part: **verified** (`git diff --stat`: `.env.example`, `docs/guides/deployment.md` and this record).
+- Nothing in `infrastructure/` or the workflows changed in this part: **verified** (`git diff --stat`: `.env.example`, `docs/guides/deployment.md` and this record).
 
 ## Proposed decisions
 
@@ -41,7 +41,7 @@ none
 ## Open issues
 
 - `WIKI_USER_AGENT` for staging: Kirtan sets the app name and team contact.
-- Adding the live-data variables to `infra/aws/services/api.staging.json.tmpl` is Kirtan's change in the staging window, only if the switch is ON at the cutoff.
+- Adding the live-data variables to `infrastructure/aws/services/api.staging.json.tmpl` is Kirtan's change in the staging window, only if the switch is ON at the cutoff.
 
 ## Blockers
 

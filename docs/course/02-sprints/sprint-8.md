@@ -249,12 +249,12 @@ Merged pull requests, from `gh pr list --state merged` (RUN-122A). RUN numbers w
 | 29 Nov | #320, #321 | RUN-114A, RUN-114B | Tests force MOCK (N5); SG-7 pre-close, sprint records |
 | 30 Nov | #322 | RUN-111b | Prompt v5 live gate met (3/3 Pushkar) and activated (IMD-224); Groq probe |
 | 30 Nov | #323, #324 | RUN-117A, RUN-117B | Main E2E fix, v5 in templates, route-cache deadlock skip (#323); Groq schema fix (#324) |
-| 30 Nov | #325 | RUN-119 | Team's final frontend added as `apps/demo-web` |
+| 30 Nov | #325 | RUN-119 | Team's final frontend added as `apps/frontend` |
 | 30 Nov | #326 | RUN-120A | Deploy switch `<ENV>_WEB_APP_DIR`; decision IMD-225 |
-| 30 Nov | #327 | RUN-120B | `apps/demo-web` any-city screens, 18 unit tests, 5 E2E tests with axe, CI job |
+| 30 Nov | #327 | RUN-120B | `apps/frontend` any-city screens, 18 unit tests, 5 E2E tests with axe, CI job |
 | 30 Nov | #328 | RUN-121 | Live import no longer conflicts with a curated Wikivoyage guide source |
 
-## Sequence diagram: the any-city flow through `apps/demo-web`
+## Sequence diagram: the any-city flow through `apps/frontend`
 
 ```mermaid
 sequenceDiagram
@@ -293,7 +293,7 @@ sequenceDiagram
     IP-->>U: chip "AI plan • provider" or "Rule-based plan", "OpenStreetMap" badges, "Price unknown", Sources, "Data sources" footer
 ```
 
-![Rendered diagram: Sequence diagram: the any-city flow through `apps/demo-web`](img/sprint-8-sequence-2.png)
+![Rendered diagram: Sequence diagram: the any-city flow through `apps/frontend`](img/sprint-8-sequence-2.png)
 
 Every request carries the Supabase bearer token from `lib/api.ts`. The CI job `demo-web` runs this flow against the MOCK API with `LIVE_DATA_PROVIDER=FAKE` (`e2e/any-city.spec.ts`).
 

@@ -22,17 +22,17 @@ Adding a dependency needs a reason in the pull request; adding a framework, serv
 
 | Path | Contents |
 | --- | --- |
-| `apps/api/app/<module>/` | Backend modules: core, auth, trips, places, ai, rag, generation, validation, itinerary, budget, routing, evaluation (the extension modules prep, weather and context are cut, IMD-65); each with router.py, service.py, repository.py, schemas.py and, for pure rules, domain or engine files |
-| `apps/api/app/schemas/` | Shared contracts: `ai.py` (gr-1 and io-1; gr-2 and io-2 added by IMP-316; ProviderResult, EmbeddingResult, findings), `common.py` (Money, Page, error envelope), `labels.py` |
-| `apps/api/app/db/models/` | ORM models mirroring the SQL migrations, one file per owning module |
-| `apps/api/migrations/sql/` and `versions/` | Schema source of truth (SQL) and the Alembic revisions that execute it |
-| `apps/api/tests/` | unit/, contract/, api/, authz/, smoke/, fixtures/ |
-| `apps/web/app/` | Routes: `(public)/` landing, sign-in, sign-up; `(app)/` dashboard, profile, trips/... |
-| `apps/web/components/<area>/`, `apps/web/lib/` | Components by area; API client, query hooks, auth, formatting, zod schemas |
-| `apps/web/tests/unit/`, `apps/web/e2e/` | Vitest component tests; Playwright specs |
+| `apps/backend/app/<module>/` | Backend modules: core, auth, trips, places, ai, rag, generation, validation, itinerary, budget, routing, evaluation (the extension modules prep, weather and context are cut, IMD-65); each with router.py, service.py, repository.py, schemas.py and, for pure rules, domain or engine files |
+| `apps/backend/app/schemas/` | Shared contracts: `ai.py` (gr-1 and io-1; gr-2 and io-2 added by IMP-316; ProviderResult, EmbeddingResult, findings), `common.py` (Money, Page, error envelope), `labels.py` |
+| `apps/backend/app/db/models/` | ORM models mirroring the SQL migrations, one file per owning module |
+| `apps/backend/migrations/sql/` and `versions/` | Schema source of truth (SQL) and the Alembic revisions that execute it |
+| `apps/backend/tests/` | unit/, contract/, api/, authorization/, smoke/, fixtures/ |
+| `apps/frontend-sample/app/` | Routes: `(public)/` landing, sign-in, sign-up; `(app)/` dashboard, profile, trips/... |
+| `apps/frontend-sample/components/<area>/`, `apps/frontend-sample/lib/` | Components by area; API client, query hooks, auth, formatting, zod schemas |
+| `apps/frontend-sample/tests/unit/`, `apps/frontend-sample/e2e/` | Vitest component tests; Playwright specs |
 | `contracts/` | Generated `openapi.v1.json` and AI JSON Schemas (committed, never edited by hand) |
 | `data/fixtures/sampleton/`, `data/places/<slug>/`, `data/guides/<slug>/` | SAMPLE test destination (with synthetic guides); curated destinations; destination guides for the RAG corpus (written by members, Amendment A1 §6.3) |
-| `infra/aws/` | AWS set-up scripts and service templates; run only by the AWS account owner, never by anyone else (Amendment A1 §4) |
+| `infrastructure/aws/` | AWS set-up scripts and service templates; run only by the AWS account owner, never by anyone else (Amendment A1 §4) |
 | `docs/spec/` | The specification (`IMPLEMENTATION_SPEC.md` and `AMENDMENT_A1_AWS_RAG.md`), the registers (TASK_REGISTER, DECISION_REGISTER, TRACEABILITY_MATRIX), SPRINT_EXECUTION_GUIDE and `sql/` (the reference migrations of Appendix A); placed by the operator and committed unchanged in IMP-101 |
 | `docs/progress/sprint-N.md`, `docs/progress/gates.md` | Task status and evidence; gate results |
 
@@ -66,11 +66,11 @@ Adding a dependency needs a reason in the pull request; adding a framework, serv
 
 ## 6. Environment variables
 
-- Names and placeholders are in `.env.example` only; real values live in untracked `apps/api/.env`, `apps/web/.env.local`, the hosting dashboards and the CI secret store.
+- Names and placeholders are in `.env.example` only; real values live in untracked `apps/backend/.env`, `apps/frontend-sample/.env.local`, the hosting dashboards and the CI secret store.
 - Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_FEATURES_DISABLED` may reach the browser.
 - `AI_PROVIDER` is MOCK in local and test, GEMINI in staging and production. The API refuses to start in staging or production if a required `GEMINI_*` value (including `GEMINI_EMBEDDING_MODEL_ID`) is empty or a placeholder, or if production uses MOCK.
 - `DB_AUTH_STUB` is true wherever the database holds the Appendix A.1 auth stub (compose test database, AWS RDS) and false on the Supabase CLI local stack.
-- Staging and production secrets live only in AWS SSM Parameter Store and reach containers as ECS `secrets` references. No one other than the AWS account owner holds AWS credentials or runs the `infra/aws/` scripts against the account.
+- Staging and production secrets live only in AWS SSM Parameter Store and reach containers as ECS `secrets` references. No one other than the AWS account owner holds AWS credentials or runs the `infrastructure/aws/` scripts against the account.
 - Never print, log, commit or paste a key, a token, a connection string, a prompt body or personal data. Do not set `GOOGLE_API_KEY`.
 
 ## 7. Database and API rules
@@ -111,8 +111,8 @@ Adding a dependency needs a reason in the pull request; adding a framework, serv
 - Changing an API shape, table, finding code, error code or environment variable name without updating the specification registers and the contract files in the same pull request.
 - Rewriting working modules that the task does not name; large refactors without a task.
 - Adding LangChain, LlamaIndex or any other LLM or RAG framework, or a separate vector database service (IMD-105).
-- Putting a secret in an image, a workflow file, `infra/aws/` or a task definition's plain environment (IMD-102).
-- Committing screen-draft files as they are, connecting a drafting tool to this repository, or adding a draft's dependencies without a reason; drafts are look-and-layout references that the screen part's run ports into `apps/web` (IMD-117, `docs/guides/screen-drafts.md`).
+- Putting a secret in an image, a workflow file, `infrastructure/aws/` or a task definition's plain environment (IMD-102).
+- Committing screen-draft files as they are, connecting a drafting tool to this repository, or adding a draft's dependencies without a reason; drafts are look-and-layout references that the screen part's run ports into `apps/frontend-sample` (IMD-117, `docs/guides/screen-drafts.md`).
 
 ## 11. Definition of Done for a task part
 

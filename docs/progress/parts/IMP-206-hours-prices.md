@@ -37,8 +37,8 @@ All commands ran against the compose database (`make db-up`, `Container group12-
 | Command | Result line |
 | --- | --- |
 | `cmp` of `places.csv` and `opening_hours.csv` against `~/data_inputs/IMP-206/ahmedabad/` | identical (no output, exit 0) |
-| `cd apps/api && .venv/bin/python -m app.places.seed ../../data/places/ahmedabad --check --strict` | `seed ahmedabad: read 103 places, 364 opening-hours rows, 29 source(s)` / `seed ahmedabad: gate loaded 103, rejected 0, flagged 0` (exit 0) |
-| `cd apps/api && .venv/bin/python -m app.places.seed ../../data/places/ahmedabad` (load) | `seed ahmedabad: opening hours replaced for 48 places, unchanged for 55` |
+| `cd apps/backend && .venv/bin/python -m app.places.seed ../../data/places/ahmedabad --check --strict` | `seed ahmedabad: read 103 places, 364 opening-hours rows, 29 source(s)` / `seed ahmedabad: gate loaded 103, rejected 0, flagged 0` (exit 0) |
+| `cd apps/backend && .venv/bin/python -m app.places.seed ../../data/places/ahmedabad` (load) | `seed ahmedabad: opening hours replaced for 48 places, unchanged for 55` |
 | the same load, second run | `seed ahmedabad: opening hours replaced for 0 places, unchanged for 103` |
 | `make check` | see the lead-curation part record and the pull request |
 

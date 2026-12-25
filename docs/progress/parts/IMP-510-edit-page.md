@@ -8,10 +8,10 @@
 
 ## Files changed
 
-- apps/web/app/(app)/trips/[tripId]/edit/page.tsx: reuses TripWizard in explicit edit mode, prefilling API-10 details and API-15 preferences.
-- apps/web/components/itinerary/StalePlanBanner.tsx: renders only server plan_stale, with Regenerate linking to the generate page; respects the regeneration switch.
-- apps/web/app/(app)/trips/[tripId]/itinerary/page.tsx: banner mount only for this part.
-- apps/web/tests/unit/itinerary/StalePlanBanner.test.tsx; this record.
+- apps/frontend-sample/app/(app)/trips/[tripId]/edit/page.tsx: reuses TripWizard in explicit edit mode, prefilling API-10 details and API-15 preferences.
+- apps/frontend-sample/components/itinerary/StalePlanBanner.tsx: renders only server plan_stale, with Regenerate linking to the generate page; respects the regeneration switch.
+- apps/frontend-sample/app/(app)/trips/[tripId]/itinerary/page.tsx: banner mount only for this part.
+- apps/frontend-sample/tests/unit/itinerary/StalePlanBanner.test.tsx; this record.
 - Necessary minimal extra scope: TripWizard.tsx previously only created trips and locked existing details, so it gains editId, starts at Details, unlocks that form, and calls API-11. queries.ts adds useUpdateTrip in // IMP-510 block with the specified trip/itinerary/cost/summary invalidation; TripWizard.test.tsx verifies prefill/PATCH and no client stale flag. Without these changes reusing the existing wizard would silently skip saving edits.
 
 ## Commands and results

@@ -10,14 +10,14 @@
 
 ## Changed files
 
-- `apps/web/lib/flags.ts`: `DEFAULT_OFF_FEATURES = ["any_city_mode"]` kept outside `FEATURE_NAMES`, type `DefaultOffFeatureName`. `isEnabled` accepts both kinds of name; a default-off name is ON only with `!any_city_mode` listed and `any_city_mode` not listed. Every other name behaves as before. `flags.test.ts` and `playwright.config.ts` are unchanged.
-- `apps/web/lib/api/anyCityClient.ts` (create): a second openapi-fetch client typed by `any-city-schema.d.ts`. It reuses `apiOrigin` and `authFetch` from `client.ts` (bearer token, request id, 401 handling).
-- `apps/web/lib/api/queries.ts`: `useCitySearch` (only for a submitted term), `useResolveCity` (seeds the import-status cache), `useImportStatus` (polls at 2/3/4/5 s, then 5 s, and stops at `completed`, `insufficient_data` or `failed`) and `useDestinationDetail` (API-79). Each is enabled only when `isEnabled("any_city_mode")`, so with the switch OFF no any-city request is made.
-- `apps/web/components/trips/CitySearch.tsx` (create): the "Any city (live data)" field and Search button below the existing select. Search runs on submit only (button or Enter; Enter does not submit the trip form), with result buttons like "Udaipur, Rajasthan, India · city", the line "Search by Nominatim · © OpenStreetMap contributors", the exact §9.1 hint, and 422/503 messages from the error envelope. It renders nothing when OFF.
-- `apps/web/components/trips/ImportProgress.tsx` (create): the §9.1 states with exact copy in a polite `role="status"` region, with an icon and text (no colour-only meaning). `insufficient_data` offers a button that searches `nearby_city`; `failed` offers "Try again" (resolve queues a failed import again, A2 §6.1).
-- `apps/web/components/trips/TripDetailsStep.tsx`: with the switch ON, `CitySearch` sits below the select. A completed live destination is added to the select as "{name} (live data)" and chosen, and the currency comes from `LiveDestinationOut.currency` (IMD-128). OFF: same output and behaviour as before (the "Sampleton (sample)" pick is tested).
-- `apps/web/components/trips/PlacesStep.tsx`: when API-79 says the destination is live and its import is not completed, the step shows "Places can be chosen once your city is ready: its live data is still being built." and nothing else. OFF: unchanged (API-79 is not called).
-- `apps/web/tests/unit/trips/CitySearch.test.tsx` (create, 18 tests), `apps/web/tests/unit/trips/ImportProgress.test.tsx` (create, 12 tests), `apps/web/tests/unit/lib/flags.default-off.test.ts` (create, 7 tests): TC-482, TC-483, the token rule, keyboard operation and the repository's axe helper on both components.
+- `apps/frontend-sample/lib/flags.ts`: `DEFAULT_OFF_FEATURES = ["any_city_mode"]` kept outside `FEATURE_NAMES`, type `DefaultOffFeatureName`. `isEnabled` accepts both kinds of name; a default-off name is ON only with `!any_city_mode` listed and `any_city_mode` not listed. Every other name behaves as before. `flags.test.ts` and `playwright.config.ts` are unchanged.
+- `apps/frontend-sample/lib/api/anyCityClient.ts` (create): a second openapi-fetch client typed by `any-city-schema.d.ts`. It reuses `apiOrigin` and `authFetch` from `client.ts` (bearer token, request id, 401 handling).
+- `apps/frontend-sample/lib/api/queries.ts`: `useCitySearch` (only for a submitted term), `useResolveCity` (seeds the import-status cache), `useImportStatus` (polls at 2/3/4/5 s, then 5 s, and stops at `completed`, `insufficient_data` or `failed`) and `useDestinationDetail` (API-79). Each is enabled only when `isEnabled("any_city_mode")`, so with the switch OFF no any-city request is made.
+- `apps/frontend-sample/components/trips/CitySearch.tsx` (create): the "Any city (live data)" field and Search button below the existing select. Search runs on submit only (button or Enter; Enter does not submit the trip form), with result buttons like "Udaipur, Rajasthan, India · city", the line "Search by Nominatim · © OpenStreetMap contributors", the exact §9.1 hint, and 422/503 messages from the error envelope. It renders nothing when OFF.
+- `apps/frontend-sample/components/trips/ImportProgress.tsx` (create): the §9.1 states with exact copy in a polite `role="status"` region, with an icon and text (no colour-only meaning). `insufficient_data` offers a button that searches `nearby_city`; `failed` offers "Try again" (resolve queues a failed import again, A2 §6.1).
+- `apps/frontend-sample/components/trips/TripDetailsStep.tsx`: with the switch ON, `CitySearch` sits below the select. A completed live destination is added to the select as "{name} (live data)" and chosen, and the currency comes from `LiveDestinationOut.currency` (IMD-128). OFF: same output and behaviour as before (the "Sampleton (sample)" pick is tested).
+- `apps/frontend-sample/components/trips/PlacesStep.tsx`: when API-79 says the destination is live and its import is not completed, the step shows "Places can be chosen once your city is ready: its live data is still being built." and nothing else. OFF: unchanged (API-79 is not called).
+- `apps/frontend-sample/tests/unit/trips/CitySearch.test.tsx` (create, 18 tests), `apps/frontend-sample/tests/unit/trips/ImportProgress.test.tsx` (create, 12 tests), `apps/frontend-sample/tests/unit/lib/flags.default-off.test.ts` (create, 7 tests): TC-482, TC-483, the token rule, keyboard operation and the repository's axe helper on both components.
 - `docs/progress/parts/IMP-728-whole-task.md` (this record).
 
 ## Commands
@@ -26,9 +26,9 @@
 | --- | --- |
 | `make test-web ARGS='CitySearch ImportProgress flags'` | `Test Files  4 passed (4)` · `Tests  40 passed (40)` |
 | `make test-web` | `Test Files  46 passed (46)` · `Tests  325 passed (325)` |
-| `npm run lint --prefix apps/web` | no findings |
-| `npm run format:check --prefix apps/web` | `All matched files use Prettier code style!` |
-| `npm run typecheck --prefix apps/web` | `✓ Types generated successfully` (tsc: no errors) |
+| `npm run lint --prefix apps/frontend-sample` | no findings |
+| `npm run format:check --prefix apps/frontend-sample` | `All matched files use Prettier code style!` |
+| `npm run typecheck --prefix apps/frontend-sample` | `✓ Types generated successfully` (tsc: no errors) |
 
 `make check` and the other run checks ran once on the branch head; result lines in the SYNC REPORT of RUN-090.
 

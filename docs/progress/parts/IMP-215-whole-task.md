@@ -11,8 +11,8 @@
 
 ## Changed files
 
-- `apps/api/tests/authz/route_matrix.py` (created, step 1). `MATRIX` has one `RouteCase` per implemented owned route: API ID, method, path template as FastAPI declares it, access (`foreign` or `scoped`), and how to build a valid body from A's resources (`Owned`). `unlisted_routes(app)` walks `app.routes` and returns every `/api/v1` route that is not in the matrix, not reference data (API-06, 16, 17, §6.2) and not a 501 stub. A route counts as a stub when its handler body is only `raise EndpointNotImplemented()` (IMD-37). This is read from the source, so the check calls no handler.
-- `apps/api/tests/authz/test_ownership.py` (created, steps 2 to 4).
+- `apps/backend/tests/authorization/route_matrix.py` (created, step 1). `MATRIX` has one `RouteCase` per implemented owned route: API ID, method, path template as FastAPI declares it, access (`foreign` or `scoped`), and how to build a valid body from A's resources (`Owned`). `unlisted_routes(app)` walks `app.routes` and returns every `/api/v1` route that is not in the matrix, not reference data (API-06, 16, 17, §6.2) and not a 501 stub. A route counts as a stub when its handler body is only `raise EndpointNotImplemented()` (IMD-37). This is read from the source, so the check calls no handler.
+- `apps/backend/tests/authorization/test_ownership.py` (created, steps 2 to 4).
   - Fixture: users A and B (rows in `auth.users`; the `CurrentUser` dependency creates their profiles; HS256 test tokens). The SAMPLE destination is seeded. A creates a trip (API-07), saves preferences with one must-visit place (API-14) and starts a generation (API-22) with the MOCK provider (`ok`). The submitted job is captured and run with `jobs.run` on the test's rolled-back session, as in `tests/api/test_generations.py`. The fixture asserts that the generation is `completed` and that `trip_places`, `ai_generations`, `itinerary_days` and `itinerary_items` hold rows for A's trip. The job path could be driven in the test, so no rows were seeded through repositories.
   - `test_tc_063_tc_064_user_b_cannot_read_or_change_user_a`, parametrized over the matrix:
     - B calls each route with A's identifiers. A `foreign` route must answer 404 `NOT_FOUND`. A `scoped` route must answer 200 or 201.
@@ -71,7 +71,7 @@ All commands were run on this branch with `make db-up` first and `make db-down` 
 | `make typecheck` | `Success: no issues found in 85 source files`; `✓ Types generated successfully` |
 | `make imports` | `Contracts: 4 kept, 0 broken.` |
 | `make test` | unit `385 passed, 1 warning in 6.87s`; contract `35 passed, 1 warning in 0.77s`; api `223 passed, 1 warning in 43.93s`; authz `25 passed in 8.86s`; web `Test Files  10 passed (10)`, `Tests  54 passed (54)` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 
 ## Not run
 

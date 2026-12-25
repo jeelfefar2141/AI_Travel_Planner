@@ -11,13 +11,13 @@ Curated places carry no OSM `wikidata` or `wikipedia` link, so the IMD-230 photo
 
 ## What changed
 
-- `apps/api/app/livedata/providers/geoapify.py`: `GeoapifyLinks` finds the OSM feature with the place's name within 1 km of its coordinates (Geoapify geocoding), refuses a different name (`same_place`), and returns that feature's `wikipedia` and `wikidata` values, validated by the existing `osm_wikipedia` and `osm_wikidata` rules. Two requests per place, 0.25 s apart (free plan: 5 a second). Errors name the HTTP status only, never the key.
-- `apps/api/app/places/photos.py`: with `GEOAPIFY_API_KEY` set, `python -m app.places.photos --destination <slug>` first links the destination's unlinked places (`link_places`, at most 300 per run), then runs the unchanged Commons step. `--no-links` skips the lookup; a Geoapify error is a warning and the photo step still runs. Live imports are unchanged (they get links from Overpass).
-- `apps/api/app/places/repository.py`: `unlinked_places` (active, not stay, no link, no photo) and `set_place_links`; both lookups take an optional list of place IDs.
+- `apps/backend/app/livedata/providers/geoapify.py`: `GeoapifyLinks` finds the OSM feature with the place's name within 1 km of its coordinates (Geoapify geocoding), refuses a different name (`same_place`), and returns that feature's `wikipedia` and `wikidata` values, validated by the existing `osm_wikipedia` and `osm_wikidata` rules. Two requests per place, 0.25 s apart (free plan: 5 a second). Errors name the HTTP status only, never the key.
+- `apps/backend/app/places/photos.py`: with `GEOAPIFY_API_KEY` set, `python -m app.places.photos --destination <slug>` first links the destination's unlinked places (`link_places`, at most 300 per run), then runs the unchanged Commons step. `--no-links` skips the lookup; a Geoapify error is a warning and the photo step still runs. Live imports are unchanged (they get links from Overpass).
+- `apps/backend/app/places/repository.py`: `unlinked_places` (active, not stay, no link, no photo) and `set_place_links`; both lookups take an optional list of place IDs.
 - Itinerary generation: `pipeline.run` starts `photos.start_photos_for_places` for the request's shortlist, in the background, for every generation (AI and rule-based). It links the shortlisted places that have none (Geoapify) and stores their Commons photos, within a 90 s budget; the plan never waits for it and a failure only logs. Each place is looked up once per process. It runs only with `LIVE_DATA_PROVIDER=LIVE` (staging, production), so the fakes' SAMPLE photos never reach real places. The photos are on the place rows, so the itinerary (API-24) shows them as soon as they are stored, and every later trip reuses them.
-- `apps/api/app/core/config.py`, `apps/api/app/livedata/factory.py`: optional `GEOAPIFY_API_KEY`; `get_link_finder` gives None when it is empty or a placeholder.
-- `apps/api/.importlinter`: the new adapter is the third allowed `httpx` importer in `app.livedata`.
-- `apps/demo-web/components/ui.tsx`, `apps/demo-web/app/privacy/page.tsx`: "Powered by Geoapify" and OpenStreetMap credit in the footer (required by the free plan); Geoapify listed among outside services.
+- `apps/backend/app/core/config.py`, `apps/backend/app/livedata/factory.py`: optional `GEOAPIFY_API_KEY`; `get_link_finder` gives None when it is empty or a placeholder.
+- `apps/backend/.importlinter`: the new adapter is the third allowed `httpx` importer in `app.livedata`.
+- `apps/frontend/components/ui.tsx`, `apps/frontend/app/privacy/page.tsx`: "Powered by Geoapify" and OpenStreetMap credit in the footer (required by the free plan); Geoapify listed among outside services.
 - `.env.example`, `docs/secrets.md`: the new variable.
 
 No migration, no API shape change: the links go into the existing `osm_wikidata` and `osm_wikipedia` columns (0010), and the seed never writes those columns, so a re-seed keeps them.

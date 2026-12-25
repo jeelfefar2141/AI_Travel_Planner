@@ -27,7 +27,7 @@ python -m app.places.live_import --query "<small town>"
 **The one-off task.** It follows the release-task invocation of the deploy workflows, like the account-deletion task in [deployment-guide.md](deployment-guide.md) section 9 (it needs the AWS CLI v2 and `jq`). **Not verified — run by Kirtan** (written for this runbook; not tried against AWS). Run it after the deploy that turned the switch ON, so the service's task definition has the live values:
 
 ```sh
-. infra/aws/env.sh
+. infrastructure/aws/env.sh
 city="Jaipur, Rajasthan, India"        # one city per run; the small town last
 td="$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$API_SERVICE" \
   --query "services[0].deployments[?status=='PRIMARY'].taskDefinition | [0]" --output text)"

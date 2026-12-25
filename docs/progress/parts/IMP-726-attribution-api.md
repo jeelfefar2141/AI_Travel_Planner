@@ -10,14 +10,14 @@
 
 ## Changed files
 
-- `apps/api/app/places/repository.py`: `live_guide_pages(session, destination_id)`, a read-only query. It returns the source name, licence, title and page URL of the destination's active guide documents.
-- `apps/api/app/places/live_service.py`:
+- `apps/backend/app/places/repository.py`: `live_guide_pages(session, destination_id)`, a read-only query. It returns the source name, licence, title and page URL of the destination's active guide documents.
+- `apps/backend/app/places/live_service.py`:
   - `destination_detail` (API-79): for a live destination, the shared Wikivoyage and Wikipedia rows are replaced by one entry per active guide page, built by `guide_page_attribution`.
   - Each entry is `{source_name, licence "CC BY-SA 4.0", attribution_text "Guide text from <Source> (<page title>), by its contributors, under CC BY-SA 4.0; excerpts, some sections left out", url <page URL>}`.
   - The page title is read from the stored document title `<Source>: <page title> — <section>` (IMP-726): the text between the source prefix and the last " — ".
   - Entries are deduplicated per page (source and URL).
   - The OpenStreetMap entry and curated destinations are unchanged.
-- `apps/api/tests/api/test_live_destinations.py`: two cases added:
+- `apps/backend/tests/api/test_live_destinations.py`: two cases added:
   - `test_tc_476_live_detail_attributes_each_guide_page`: two documents of one Wikivoyage page give one entry, a Wikipedia page gives one, an inactive page gives none, and OpenStreetMap stays;
   - `test_tc_476_guide_page_attribution_reads_the_page_title_and_skips_other_sources`.
 
@@ -35,7 +35,7 @@ No migration. The response shape and all four contract files are unchanged.
 | --- | --- |
 | `.venv/bin/python -m pytest tests/api/test_live_destinations.py -q` | 31 passed in 3.06s |
 | `make test-api ARGS='-m any_city'` | 65 passed, 613 deselected, 1 warning in 9.83s |
-| `make openapi-check` | openapi-check: contracts/, apps/web/lib/api/schema.d.ts and apps/web/lib/api/any-city-schema.d.ts are up to date |
+| `make openapi-check` | openapi-check: contracts/, apps/frontend-sample/lib/api/schema.d.ts and apps/frontend-sample/lib/api/any-city-schema.d.ts are up to date |
 
 ## Acceptance
 

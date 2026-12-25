@@ -11,13 +11,13 @@
 
 ## Changed files
 
-- `apps/api/app/budget/engine.py` (created): BF-01 to BF-12, pure, integers in minor units.
-- `apps/api/app/budget/service.py` (created), `router.py`, `repository.py`: API-33 as declared. API-34 stays a 501 stub for IMP-411.
-- `apps/api/app/budget/schemas.py`: F-3, a validator on `BudgetStatus`. The exported shape is unchanged.
-- `apps/api/app/generation/pipeline.py`: `add_costs` in step 9 prices every item from its `places` row.
-- `apps/api/app/itinerary/schemas.py`, `repository.py`, `service.py`: the save writes `cost_min`, `cost_max`, `cost_currency` and `cost_label`; `cost_summary` runs the engine; API-24's `totals` now come from it.
-- `apps/api/.importlinter`: `app.budget.engine` in the pure-domain contract.
-- Tests: `tests/unit/budget/test_engine.py`, `tests/api/test_costs.py` (created); `tests/authz/route_matrix.py` (API-33 joins the two-user suite); `tests/contract/test_openapi_contract.py` (its 501 example moves from API-33 to API-34); `tests/api/test_generations.py`, `test_itinerary.py`, `tests/unit/validation/test_injection_cases.py`, `tests/fixtures/pipeline.py` (items now carry costs).
+- `apps/backend/app/budget/engine.py` (created): BF-01 to BF-12, pure, integers in minor units.
+- `apps/backend/app/budget/service.py` (created), `router.py`, `repository.py`: API-33 as declared. API-34 stays a 501 stub for IMP-411.
+- `apps/backend/app/budget/schemas.py`: F-3, a validator on `BudgetStatus`. The exported shape is unchanged.
+- `apps/backend/app/generation/pipeline.py`: `add_costs` in step 9 prices every item from its `places` row.
+- `apps/backend/app/itinerary/schemas.py`, `repository.py`, `service.py`: the save writes `cost_min`, `cost_max`, `cost_currency` and `cost_label`; `cost_summary` runs the engine; API-24's `totals` now come from it.
+- `apps/backend/.importlinter`: `app.budget.engine` in the pure-domain contract.
+- Tests: `tests/unit/budget/test_engine.py`, `tests/api/test_costs.py` (created); `tests/authorization/route_matrix.py` (API-33 joins the two-user suite); `tests/contract/test_openapi_contract.py` (its 501 example moves from API-33 to API-34); `tests/api/test_generations.py`, `test_itinerary.py`, `tests/unit/validation/test_injection_cases.py`, `tests/fixtures/pipeline.py` (items now carry costs).
 
 ## Operator rulings
 
@@ -152,7 +152,7 @@ From the test database: a three-day SAMPLE trip, 2 adults and 1 child, budget 15
 | `make test-api ARGS='-k costs'` | `12 passed, 311 deselected, 1 warning` |
 | `pytest tests/unit/budget tests/api/test_costs.py --cov=app.budget` (TC-334; `pytest-cov` installed outside the repository, see Open issues) | `TOTAL                        259      7    97%` |
 | `make test-authz` | `31 passed` |
-| `make lint`, `make typecheck`, `make imports`, `make openapi-check` | `All checks passed!`; `Success: no issues found in 105 source files`; `Contracts: 6 kept, 0 broken.`; `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` |
+| `make lint`, `make typecheck`, `make imports`, `make openapi-check` | `All checks passed!`; `Success: no issues found in 105 source files`; `Contracts: 6 kept, 0 broken.`; `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` |
 | `make check` (all three parts in the tree, `TEST_DATABASE_URL` on `pgvector/pgvector:pg16`) | exit 0: unit `755 passed, 1 warning`; contract `87 passed, 2 deselected, 1 warning`; api `323 passed, 1 warning`; authz `31 passed`; web `Tests  88 passed (88)` |
 | `make e2e ARGS='journey'` (steps of `.github/workflows/e2e.yml`; web on port 3100 because another server held 3000) | `4 passed (7.2s)`. Run before the last three test-only edits; no application code changed after it |
 

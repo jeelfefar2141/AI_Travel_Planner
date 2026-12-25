@@ -1,7 +1,7 @@
 # Backup video plan: 7 minutes
 
 **RUN-122A · IMD-225 · Nidhi Chauhan · DRAFT · 0 points until rehearsal.**
-Recorded on the final frontend `apps/demo-web` (TripBook), using the same account, cities and
+Recorded on the final frontend `apps/frontend` (TripBook), using the same account, cities and
 labels as the [live script](demo-script.md). Target **6–8 minutes**, edit plan **7:00**. These are
 proposed shot times, not a recording. Nidhi records and edits; Jeel prepares the account and
 saved plans; Kirtan confirms the deployed release and both switches.

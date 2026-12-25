@@ -16,18 +16,18 @@ API-34 was a 501 stub. `app/budget/repository.py` already existed with `upsert_s
 
 ## Changed files
 
-- `apps/api/app/schemas/labels.py` (created): `SourceLabel` = exactly {curated, estimate, unavailable}, plus `SOURCE_LABELS`. This is now the only definition.
-- `apps/api/app/places/vocabulary.py`: re-exports `SourceLabel` and `SOURCE_LABELS` from `app/schemas/labels.py` instead of defining them. The places module and its callers are unchanged. This file is not in the card's list, but it is needed to keep one definition.
-- `apps/api/app/budget/repository.py`: adds `save_settings`, which upserts exactly the columns given, so a `null` clears an allowance. `upsert_settings` now calls it. `get_settings` reads with `populate_existing`, so a row saved earlier in the same transaction is read back as stored.
-- `apps/api/app/budget/service.py`: `update_budget_settings` (API-34).
-- `apps/api/app/budget/router.py`: API-34 now calls the service instead of answering 501.
-- `apps/api/tests/unit/budget/test_allowances.py` (created): TC-223, TC-224, TC-232 and the patch body rules.
-- `apps/api/tests/api/test_costs.py`: API-34 API tests. §6.6.6 puts TC-223 and TC-224 in this file.
-- `apps/api/tests/authz/route_matrix.py`: API-34 is listed as `foreign`.
-- `apps/api/tests/contract/test_openapi_contract.py`: the sample "declared route answers 501" test used API-34. It now uses API-12, which stays a stub until IMP-602.
+- `apps/backend/app/schemas/labels.py` (created): `SourceLabel` = exactly {curated, estimate, unavailable}, plus `SOURCE_LABELS`. This is now the only definition.
+- `apps/backend/app/places/vocabulary.py`: re-exports `SourceLabel` and `SOURCE_LABELS` from `app/schemas/labels.py` instead of defining them. The places module and its callers are unchanged. This file is not in the card's list, but it is needed to keep one definition.
+- `apps/backend/app/budget/repository.py`: adds `save_settings`, which upserts exactly the columns given, so a `null` clears an allowance. `upsert_settings` now calls it. `get_settings` reads with `populate_existing`, so a row saved earlier in the same transaction is read back as stored.
+- `apps/backend/app/budget/service.py`: `update_budget_settings` (API-34).
+- `apps/backend/app/budget/router.py`: API-34 now calls the service instead of answering 501.
+- `apps/backend/tests/unit/budget/test_allowances.py` (created): TC-223, TC-224, TC-232 and the patch body rules.
+- `apps/backend/tests/api/test_costs.py`: API-34 API tests. §6.6.6 puts TC-223 and TC-224 in this file.
+- `apps/backend/tests/authorization/route_matrix.py`: API-34 is listed as `foreign`.
+- `apps/backend/tests/contract/test_openapi_contract.py`: the sample "declared route answers 501" test used API-34. It now uses API-12, which stays a stub until IMP-602.
 - `docs/progress/parts/IMP-411-budget-labels-api.md`: this record.
 
-`apps/api/app/budget/engine.py` is unchanged, because BF-05 and BF-06 already do what the card asks.
+`apps/backend/app/budget/engine.py` is unchanged, because BF-05 and BF-06 already do what the card asks.
 
 ## Behaviour (API-34, §6.6.6)
 
@@ -52,8 +52,8 @@ Card step 3 says "curated carries checked_on date". IMD-130 (PD-IMP-309-1) decid
 | `make typecheck` | `Success: no issues found in 111 source files` |
 | `make imports` | `Contracts: 6 kept, 0 broken.` |
 | `make test-web` | `Tests  119 passed (119)` |
-| `make openapi-check` | `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date` (API-34 was already declared with its final shape, so nothing was regenerated) |
-| `.venv/bin/pytest tests/authz/test_route_inventory.py` | `7 passed, 1 error`: the error is the one case that needs PostgreSQL |
+| `make openapi-check` | `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date` (API-34 was already declared with its final shape, so nothing was regenerated) |
+| `.venv/bin/pytest tests/authorization/test_route_inventory.py` | `7 passed, 1 error`: the error is the one case that needs PostgreSQL |
 | `make test-contract` | `87 passed, 2 deselected, 1 warning in 5.94s` |
 
 Not run: `make test-api ARGS='-k budget'` and `make test-authz`. This machine has no Docker and no PostgreSQL, so they rely on the CI `api` job.

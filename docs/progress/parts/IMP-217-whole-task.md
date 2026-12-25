@@ -12,19 +12,19 @@
 
 ## Changed files
 
-- `infra/aws/README.md` (created): what each file does and the rules.
-- `infra/aws/env.sh.example` (created): names and placeholders for the untracked `env.sh`.
-- `infra/aws/01_budget.sh` (created): USD 50 monthly budget, alerts at USD 25 and USD 50.
-- `infra/aws/02_rds.sh` (created): security group `group12-rds` with no inbound rule, and RDS instance `group12-rds` with the settings of A1 §4.1. The master password is typed at a hidden prompt and reaches the CLI on standard input.
-- `infra/aws/03_ecr.sh` (created): `group12-api` and `group12-web`, scan on push, newest 10 kept.
-- `infra/aws/04_ssm.sh` (created): the four SecureString parameters, read with `read -s` and passed on standard input. It builds `DATABASE_URL` from the RDS endpoint with the password percent-encoded. `--overwrite` replaces values.
-- `infra/aws/05_iam.sh` (created): the two ECS roles, the OIDC provider and `group12-github-deploy`, with the three subjects and the permissions of A1 §4.4.
-- `infra/aws/06_services.sh` (created): phases `api` and `web`, because the web image is built with the API URL.
-- `infra/aws/services/api.staging.json.tmpl`, `infra/aws/services/web.staging.json.tmpl` (created): full service configuration.
+- `infrastructure/aws/README.md` (created): what each file does and the rules.
+- `infrastructure/aws/env.sh.example` (created): names and placeholders for the untracked `env.sh`.
+- `infrastructure/aws/01_budget.sh` (created): USD 50 monthly budget, alerts at USD 25 and USD 50.
+- `infrastructure/aws/02_rds.sh` (created): security group `group12-rds` with no inbound rule, and RDS instance `group12-rds` with the settings of A1 §4.1. The master password is typed at a hidden prompt and reaches the CLI on standard input.
+- `infrastructure/aws/03_ecr.sh` (created): `group12-api` and `group12-web`, scan on push, newest 10 kept.
+- `infrastructure/aws/04_ssm.sh` (created): the four SecureString parameters, read with `read -s` and passed on standard input. It builds `DATABASE_URL` from the RDS endpoint with the password percent-encoded. `--overwrite` replaces values.
+- `infrastructure/aws/05_iam.sh` (created): the two ECS roles, the OIDC provider and `group12-github-deploy`, with the three subjects and the permissions of A1 §4.4.
+- `infrastructure/aws/06_services.sh` (created): phases `api` and `web`, because the web image is built with the API URL.
+- `infrastructure/aws/services/api.staging.json.tmpl`, `infrastructure/aws/services/web.staging.json.tmpl` (created): full service configuration.
 - `docs/guides/aws-setup.md` (created): account checks, run order, first images by hand, repository variables, what to record, cost table to fill in, teardown.
 - `docs/secrets.md` (modified): stores moved to SSM and the template, RDS master password row, repository variables section.
 - `docs/guides/deployment.md` (modified): Render and Vercel sections are pointers to the AWS guide. The workflow section still describes IMP-112, and says so, because IMP-218 replaces the workflows.
-- `.gitignore` (modified): `infra/aws/env.sh`.
+- `.gitignore` (modified): `infrastructure/aws/env.sh`.
 - `docs/progress/parts/IMP-217-whole-task.md` (created): this record.
 
 Not changed: application code, migrations, `contracts/`, environment variable names, Make targets, workflows, `docs/decisions/accounts.md`.
@@ -36,7 +36,7 @@ Not changed: application code, migrations, `contracts/`, environment variable na
 - **Log groups** are pinned to `/ecs/group12-api-staging` and `/ecs/group12-web-staging` in the templates and created by the script. The Express Mode default name ends in a generated suffix, so the deploy role's `logs:GetLogEvents` could not be scoped and retention could not be set before the first task.
 - **`RDS_MASTER_USER`** is `group12_owner`. A1 does not name it.
 - **No shared script library:** the card's Files list has none, so the short preamble is repeated in each script.
-- **The temporary web Dockerfile** of guide section 9 lives outside the repository and is built from `git archive`, so an untracked `.env.local` cannot reach the image. `apps/web` has no `output: standalone`, so it runs `next start`.
+- **The temporary web Dockerfile** of guide section 9 lives outside the repository and is built from `git archive`, so an untracked `.env.local` cannot reach the image. `apps/frontend-sample` has no `output: standalone`, so it runs `next start`.
 
 ## Commands run
 
@@ -44,8 +44,8 @@ AWS CLI installed for the current user without sudo (`~/.local/aws-cli`): `aws-c
 
 | Command | Result line |
 | --- | --- |
-| `bash -n infra/aws/*.sh` | `bash -n: ok (6 scripts)` |
-| `shellcheck -x *.sh` (in `infra/aws`) | no errors, no warnings; `2 SC2016 (info)` |
+| `bash -n infrastructure/aws/*.sh` | `bash -n: ok (6 scripts)` |
+| `shellcheck -x *.sh` (in `infrastructure/aws`) | no errors, no warnings; `2 SC2016 (info)` |
 | `envsubst` of both templates with `env.sh.example` values, then `python3 -m json.tool` | `api: valid JSON; unrendered placeholders: 0` / `web: valid JSON; unrendered placeholders: 0` |
 | Rendered keys against `aws ecs create-express-gateway-service --generate-cli-skeleton` and the update skeleton | `api keys not in create skeleton: []`, `api keys not in update skeleton: []`, the same for web; no secret name in plain environment |
 | Keys of the two standard-input payloads against the `rds create-db-instance` and `ssm put-parameter` skeletons | `rds keys unknown: []` / `ssm keys unknown: []` |
@@ -55,7 +55,7 @@ AWS CLI installed for the current user without sudo (`~/.local/aws-cli`): `aws-c
 | `make lint` | `All checks passed!` / `All matched files use Prettier code style!` (exit 0) |
 | `make check`, first run, during the web image build | `1 failed, 230 passed, 1 warning in 66.82s (0:01:06)` in `make test-api`: `test_the_job_timeout_fails_with_internal_and_says_timed_out` (see open issues). Exit 2 |
 | `make test-api ARGS='-k test_the_job_timeout_fails -q'`, five times | `1 passed, 230 deselected, 1 warning` each time |
-| `make check`, second run, nothing else running | `All checks passed!`; ESLint `✖ 1 problem (0 errors, 1 warning)` (the existing warning in `apps/web/lib/api/client.ts`); `Success: no issues found in 85 source files`; `Contracts: 4 kept, 0 broken.`; `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`; unit `385 passed, 1 warning in 8.94s`; contract `35 passed, 1 warning in 0.85s`; api `231 passed, 1 warning in 61.99s (0:01:01)`; authz `28 passed in 14.97s`; web `Tests  80 passed (80)` (exit 0) |
+| `make check`, second run, nothing else running | `All checks passed!`; ESLint `✖ 1 problem (0 errors, 1 warning)` (the existing warning in `apps/frontend-sample/lib/api/client.ts`); `Success: no issues found in 85 source files`; `Contracts: 4 kept, 0 broken.`; `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`; unit `385 passed, 1 warning in 8.94s`; contract `35 passed, 1 warning in 0.85s`; api `231 passed, 1 warning in 61.99s (0:01:01)`; authz `28 passed in 14.97s`; web `Tests  80 passed (80)` (exit 0) |
 
 SC2016 is kept twice in `06_services.sh`: both strings are meant literally (the `${}` characters given to `tr`, and the backticks of a JMESPath number in `--query`).
 
@@ -135,7 +135,7 @@ The IAM managed policy names, the trust principals (`ecs-tasks.amazonaws.com`, `
 | The deploy role's trust admits only main, `v*` tags and the `production` environment (TC-436) | not verified | needs the live account. The policy the script sends holds exactly the three subjects |
 | First-request time recorded (NFR-005) | not verified | needs the live account; `deployment.md` section 7 |
 | Every live criterion is verified from Kirtan's recorded output; until it exists it is reported as "not verified" | verified | this table |
-| `bash -n infra/aws/*.sh` (card test) | verified | `bash -n: ok (6 scripts)` |
+| `bash -n infrastructure/aws/*.sh` (card test) | verified | `bash -n: ok (6 scripts)` |
 | `make smoke URL=<staging API URL>` (card test) | not verified | no staging URL yet |
 
 ## Blockers
@@ -159,5 +159,5 @@ Live steps pending, all Kirtan's after merge: run the guide, set the repository 
 - `GEMINI_MODEL_ID` stays empty until IMP-316 switches staging to GEMINI (`AI_PROVIDER=MOCK` needs no model). `SEED_DIRS` stays empty until IMP-218 fixes the image paths.
 - `ecs:CreateCluster` and the service-linked roles are created on the first service, under Kirtan's own credentials. The Free plan's limits on RDS and Express Mode are unknown (A1 §12); the guide stops on any refusal (IMD-104).
 - `StorageEncrypted` is left at the API default because A1 §4.1 does not set it. Decide before production (IMP-801).
-- `apps/api/Dockerfile` and the deploy workflows still mention Render; IMP-218 owns both.
+- `apps/backend/Dockerfile` and the deploy workflows still mention Render; IMP-218 owns both.
 - `docs/decisions/accounts.md` still lists Render and Vercel; it belongs to IMP-113.

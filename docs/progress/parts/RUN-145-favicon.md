@@ -10,15 +10,15 @@
 | Base commit | `af77e8f77ba18bf8640b670766babd6741f49496` (`origin/main` when the branch was made) |
 | Date | 3 December 2026 |
 
-Only `apps/demo-web/**` and this record are touched. There is no backend, contract, migration, environment-variable, CSP or secret change.
+Only `apps/frontend/**` and this record are touched. There is no backend, contract, migration, environment-variable, CSP or secret change.
 
 ## Files by owner
 
 | Owner | Files | Change |
 | --- | --- | --- |
-| Manasvi Rathore | `apps/demo-web/app/icon.svg` (new), `apps/demo-web/app/apple-icon.png` (new), `apps/demo-web/app/favicon.ico` (deleted) | TripBook logo as the tab icon and the Apple touch icon |
-| Manasvi Rathore | `apps/demo-web/app/page.tsx` | Landing preview thumbnails cropped to the illustration's icon tile |
-| Krrish Kamani | `apps/demo-web/tests/unit/tab-icon.test.ts` (new), `apps/demo-web/tests/unit/landing-cards.test.tsx`, `apps/demo-web/e2e/smoke.spec.ts` | Tests |
+| Manasvi Rathore | `apps/frontend/app/icon.svg` (new), `apps/frontend/app/apple-icon.png` (new), `apps/frontend/app/favicon.ico` (deleted) | TripBook logo as the tab icon and the Apple touch icon |
+| Manasvi Rathore | `apps/frontend/app/page.tsx` | Landing preview thumbnails cropped to the illustration's icon tile |
+| Krrish Kamani | `apps/frontend/tests/unit/tab-icon.test.ts` (new), `apps/frontend/tests/unit/landing-cards.test.tsx`, `apps/frontend/e2e/smoke.spec.ts` | Tests |
 | Nidhi Chauhan | `docs/progress/parts/RUN-145-favicon.md` | This record |
 
 ## Task 1 · Tab icon
@@ -65,7 +65,7 @@ Checked against the production build (`next build && next start -p 3145`, securi
 
 | Command | Result |
 | --- | --- |
-| `cd apps/demo-web && npm run lint` | exit 0, no output from eslint |
+| `cd apps/frontend && npm run lint` | exit 0, no output from eslint |
 | `npx tsc --noEmit` | exit 0, no output |
 | `npm test` | `Test Files  19 passed (19)` · `Tests  287 passed (287)` |
 | `npm run build` | `✓ Compiled successfully in 1507ms` |

@@ -1,6 +1,6 @@
 # Error catalogue
 
-FR-116, IMP-412. The web app shows every failed request through `ErrorState`, using this catalogue. The same text is in `apps/web/lib/api/errors.ts` (`ERROR_CATALOGUE`). Change both together.
+FR-116, IMP-412. The web app shows every failed request through `ErrorState`, using this catalogue. The same text is in `apps/frontend-sample/lib/api/errors.ts` (`ERROR_CATALOGUE`). Change both together.
 
 There is one entry per error code of specification §6.3, plus "network error" for requests that never reached the API. A new code needs a §6.3 change first, so do not add a code here on your own.
 

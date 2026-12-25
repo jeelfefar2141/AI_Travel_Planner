@@ -20,16 +20,16 @@ Vitest `5.0.5`. These development tools implement the requested experiments, wit
 | Command | Exact result line / evidence |
 | --- | --- |
 | `scripts/run_course_mutation.sh '*'` after focused regressions | exit 0; `mutmut export-cicd-stats`: killed `569`, survived `28`, total `617`, no_tests `20`, timeout `0`; [raw API summary](../../test-reports/course/mutation-api-summary.txt) |
-| `python3 scripts/course_mutation_summary.py api apps/api/mutants/app` | `API_TOTAL killed=569 survived=28 timeout=0 no_coverage=20 error=0 not_run=0 score=92.22%` |
-| `timeout --signal=INT --kill-after=20s 15m npm run mutation --prefix apps/web` | exit 0; [raw web summary](../../test-reports/course/mutation-web-summary.txt) |
-| `python3 scripts/course_mutation_summary.py web apps/web/reports/mutation/mutation.json` | `WEB_TOTAL killed=41 survived=1 timeout=0 no_coverage=2 error=0 not_run=0 score=93.18%` |
-| `apps/api/.venv/bin/pytest apps/api/tests/unit/trips apps/api/tests/unit/budget apps/api/tests/unit/routing -q` | `185 passed in 0.76s` |
-| `npm run test --prefix apps/web -- tests/unit/auth/redirect.test.ts tests/unit/lib/format.test.ts` | `Test Files  2 passed (2)`; `Tests  20 passed (20)` |
+| `python3 scripts/course_mutation_summary.py api apps/backend/mutants/app` | `API_TOTAL killed=569 survived=28 timeout=0 no_coverage=20 error=0 not_run=0 score=92.22%` |
+| `timeout --signal=INT --kill-after=20s 15m npm run mutation --prefix apps/frontend-sample` | exit 0; [raw web summary](../../test-reports/course/mutation-web-summary.txt) |
+| `python3 scripts/course_mutation_summary.py web apps/frontend-sample/reports/mutation/mutation.json` | `WEB_TOTAL killed=41 survived=1 timeout=0 no_coverage=2 error=0 not_run=0 score=93.18%` |
+| `apps/backend/.venv/bin/pytest apps/backend/tests/unit/trips apps/backend/tests/unit/budget apps/backend/tests/unit/routing -q` | `185 passed in 0.76s` |
+| `npm run test --prefix apps/frontend-sample -- tests/unit/auth/redirect.test.ts tests/unit/lib/format.test.ts` | `Test Files  2 passed (2)`; `Tests  20 passed (20)` |
 | `make lint` | exit 0; `All checks passed!`; `All matched files use Prettier code style!` |
-| `apps/api/.venv/bin/ruff check scripts/course_coverage_summary.py scripts/course_mutation_summary.py` | `All checks passed!` |
-| `apps/api/.venv/bin/ruff format --check scripts/course_coverage_summary.py scripts/course_mutation_summary.py` | `2 files already formatted` |
-| `uv lock --check --project apps/api` | `Resolved 93 packages in 16ms` |
-| `npm ci --prefix apps/web` | exit 0; `added 900 packages, and audited 901 packages in 26s`; `15 moderate severity vulnerabilities` (final PR audit remains the merge check) |
+| `apps/backend/.venv/bin/ruff check scripts/course_coverage_summary.py scripts/course_mutation_summary.py` | `All checks passed!` |
+| `apps/backend/.venv/bin/ruff format --check scripts/course_coverage_summary.py scripts/course_mutation_summary.py` | `2 files already formatted` |
+| `uv lock --check --project apps/backend` | `Resolved 93 packages in 16ms` |
+| `npm ci --prefix apps/frontend-sample` | exit 0; `added 900 packages, and audited 901 packages in 26s`; `15 moderate severity vulnerabilities` (final PR audit remains the merge check) |
 | `bash -n scripts/run_course_mutation.sh`; `make -n mutation`; `actionlint .github/workflows/course-reports.yml`; `git diff --check` | exit 0 |
 | Course link/placeholder and summary/export validation | `Course document links and placeholders: PASS`; `Mutation summary matches official export; temporary fixture link removed: PASS` |
 

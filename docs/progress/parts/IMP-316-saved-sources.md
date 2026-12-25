@@ -11,12 +11,12 @@
 
 ## Changed files
 
-- `apps/api/app/itinerary/schemas.py`: `PlannedItem.source_chunk_ids`. `SourceRef` and `Item` are unchanged, so contract v1 is too.
-- `apps/api/app/generation/schedule.py`: step 9 carries the citations that step 8 validated (not in the card's file list, see PD-IMP-316-6).
-- `apps/api/app/itinerary/repository.py`: `replace_plan` writes `source_chunk_ids` to the item and to the `snap-1` item as strings; only a plan with origin `model` keeps its notes.
-- `apps/api/app/itinerary/service.py`: API-24 fills `sources[]` from one `resolve_sources` call for the whole plan, in the saved citation order.
-- `apps/api/app/rag/service.py`, `apps/api/app/rag/repository.py`: `resolve_sources` and `source_rows`, one query over chunk, document and data source.
-- `apps/api/tests/api/test_itinerary.py`: TC-456 and the tests below. `tests/unit/validation/test_injection_cases.py`: the item field list gains `source_chunk_ids`.
+- `apps/backend/app/itinerary/schemas.py`: `PlannedItem.source_chunk_ids`. `SourceRef` and `Item` are unchanged, so contract v1 is too.
+- `apps/backend/app/generation/schedule.py`: step 9 carries the citations that step 8 validated (not in the card's file list, see PD-IMP-316-6).
+- `apps/backend/app/itinerary/repository.py`: `replace_plan` writes `source_chunk_ids` to the item and to the `snap-1` item as strings; only a plan with origin `model` keeps its notes.
+- `apps/backend/app/itinerary/service.py`: API-24 fills `sources[]` from one `resolve_sources` call for the whole plan, in the saved citation order.
+- `apps/backend/app/rag/service.py`, `apps/backend/app/rag/repository.py`: `resolve_sources` and `source_rows`, one query over chunk, document and data source.
+- `apps/backend/tests/api/test_itinerary.py`: TC-456 and the tests below. `tests/unit/validation/test_injection_cases.py`: the item field list gains `source_chunk_ids`.
 
 ## Commands
 
@@ -193,4 +193,4 @@ None.
 ## Open issues
 
 - The contract descriptions of `SourceRef` and `Item.sources` still say "(IMP-316)" and "Empty until retrieval is built". Changing them changes `openapi.v1.json`, which this run must keep unchanged. The next contract change should correct them, with PD-IMP-315-2.
-- IMP-317 shows the sources on the screen; nothing in `apps/web` changed here.
+- IMP-317 shows the sources on the screen; nothing in `apps/frontend-sample` changed here.

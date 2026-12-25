@@ -8,15 +8,15 @@
 
 ## Files changed
 
-- apps/api/app/itinerary/versions.py: `restore` (API-38) in the request's one transaction: lock the trip, 409 GENERATION_IN_PROGRESS before 409 STALE_PLAN, 404 for a version of another trip, write a `restore` version of the current plan (the replaced plan stays in history), then rebuild through the edit core and answer API-24's current `ItineraryOut`. Every snapshot write ends with retention.
-- apps/api/app/itinerary/service.py: `retain_versions` (IMD-18): past 20 versions per trip the oldest automatic versions are deleted; named versions and the newest version never are. With the switch `versions` off only two automatic versions stay (the current plan's version and one backup copy of the previous plan). Called after the generation save.
-- apps/api/app/itinerary/edits.py (not in the part's file list; reused instead of copying the recalculation): a `Restore(snapshot)` operation that replaces days and items from snap-1 (locks, notes, origins and `source_chunk_ids` come back; dates follow the trip's start date; prices from the budget engine) and recalculates positions and travel on every day without moving start times; `apply_edit` takes `reason` (default `edit`, restore passes `restore`) and calls `retain_versions` after its version write. So a restore validates the whole plan, saves the new revision's warnings, bumps plan_revision once and writes a `restore` version of the result.
-- apps/api/app/itinerary/repository.py (SQL for the above): `version_heads`, `delete_versions`, `delete_days`.
-- apps/api/tests/api/test_versions.py: restore and retention cases.
+- apps/backend/app/itinerary/versions.py: `restore` (API-38) in the request's one transaction: lock the trip, 409 GENERATION_IN_PROGRESS before 409 STALE_PLAN, 404 for a version of another trip, write a `restore` version of the current plan (the replaced plan stays in history), then rebuild through the edit core and answer API-24's current `ItineraryOut`. Every snapshot write ends with retention.
+- apps/backend/app/itinerary/service.py: `retain_versions` (IMD-18): past 20 versions per trip the oldest automatic versions are deleted; named versions and the newest version never are. With the switch `versions` off only two automatic versions stay (the current plan's version and one backup copy of the previous plan). Called after the generation save.
+- apps/backend/app/itinerary/edits.py (not in the part's file list; reused instead of copying the recalculation): a `Restore(snapshot)` operation that replaces days and items from snap-1 (locks, notes, origins and `source_chunk_ids` come back; dates follow the trip's start date; prices from the budget engine) and recalculates positions and travel on every day without moving start times; `apply_edit` takes `reason` (default `edit`, restore passes `restore`) and calls `retain_versions` after its version write. So a restore validates the whole plan, saves the new revision's warnings, bumps plan_revision once and writes a `restore` version of the result.
+- apps/backend/app/itinerary/repository.py (SQL for the above): `version_heads`, `delete_versions`, `delete_days`.
+- apps/backend/tests/api/test_versions.py: restore and retention cases.
 
 ## Commands and results
 
-Database: a throwaway local PostgreSQL 16.2 + pgvector on 127.0.0.1:55432 (database travel_test_i), with PYTHONPATH set to the worktree's apps/api.
+Database: a throwaway local PostgreSQL 16.2 + pgvector on 127.0.0.1:55432 (database travel_test_i), with PYTHONPATH set to the worktree's apps/backend.
 
 - `make test-api ARGS='-k versions -q -p no:warnings'`: `23 passed, 461 deselected in 11.77s`
 - `make test-api ARGS='-q -p no:warnings'`: `484 passed in 158.17s (0:02:38)`

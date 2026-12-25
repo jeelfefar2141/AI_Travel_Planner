@@ -24,7 +24,7 @@ SG-7 gate record, **provisional**: the criteria do not all hold, so the gate is 
 
 | Command | Result line (quoted exactly) |
 | --- | --- |
-| `make check` (this branch, local) | exit 0 on branch commit `f6715c1` (22 Nov 2026): `All checks passed!`, `All matched files use Prettier code style!`, `Success: no issues found in 123 source files`, `Contracts: 6 kept, 0 broken.`, `openapi-check: contracts/ and apps/web/lib/api/schema.d.ts are up to date`, unit `1219 passed, 1 warning in 7.97s`, contract `91 passed, 2 deselected, 1 warning in 18.45s`, api `590 passed, 1 warning in 114.68s (0:01:54)`, authz `87 passed, 14 skipped, 1 warning in 22.60s`, web `Tests  288 passed (288)` |
+| `make check` (this branch, local) | exit 0 on branch commit `f6715c1` (22 Nov 2026): `All checks passed!`, `All matched files use Prettier code style!`, `Success: no issues found in 123 source files`, `Contracts: 6 kept, 0 broken.`, `openapi-check: contracts/ and apps/frontend-sample/lib/api/schema.d.ts are up to date`, unit `1219 passed, 1 warning in 7.97s`, contract `91 passed, 2 deselected, 1 warning in 18.45s`, api `590 passed, 1 warning in 114.68s (0:01:54)`, authz `87 passed, 14 skipped, 1 warning in 22.60s`, web `Tests  288 passed (288)` |
 | `make e2e ARGS='smoke'` (this branch, local) | `12 passed (16.9s)` (exit 0, local Supabase stack, MOCK provider, branch commit `f6715c1`; the first attempt gave `12 failed` because the Next.js dev server stopped at start-up to print an upgrade notice, and the unchanged retry passed) |
 | `gh run view 45037634091 --json jobs,headSha,conclusion,event` | `4fe514cfa015f0b9ebd87c4a96c7daa04a4a2958 completed success push`; jobs `audit`, `lint-types`, `unit`, `api`, `guards` success, `attribution` skipped |
 | `gh run view 45037634091 --log` (summary lines) | `1215 passed, 1 warning in 13.52s`; `91 passed, 2 deselected, 1 warning in 18.14s`; `Test Files  43 passed (43)`; `Tests  288 passed (288)`; `590 passed, 1 warning in 214.57s (0:03:34)`; `87 passed, 14 skipped, 1 warning in 44.23s`; `445 commits scanned.`; `no leaks found` |
@@ -33,11 +33,11 @@ SG-7 gate record, **provisional**: the criteria do not all hold, so the gate is 
 | `gh run list --workflow live-smoke.yml --limit 5` | `HTTP 404: workflow live-smoke.yml not found on the default branch` |
 | `git tag` | `contract-v1` (no `v1.0-rc1`) |
 | `gh issue list --state open --label bug --limit 50` | no output |
-| `git grep -n "EndpointNotImplemented\|status_code=501\|HTTP_501" apps/api/app` | `apps/api/app/core/errors.py:105:class EndpointNotImplemented(DomainError):`, `apps/api/app/core/errors.py:128:    EndpointNotImplemented,` (defined, raised nowhere) |
+| `git grep -n "EndpointNotImplemented\|status_code=501\|HTTP_501" apps/backend/app` | `apps/backend/app/core/errors.py:105:class EndpointNotImplemented(DomainError):`, `apps/backend/app/core/errors.py:128:    EndpointNotImplemented,` (defined, raised nowhere) |
 | Python count over `contracts/openapi.v1.json` | `36` operations, `0` declaring 501 |
-| `git grep -n FEATURES_DISABLED -- infra .github .env.example apps/api/app/core/config.py docs/guides apps/web/lib/flags.ts` | no file lists an extension switch; staging and production read `STAGING_FEATURES_DISABLED` / `PRODUCTION_FEATURES_DISABLED` |
+| `git grep -n FEATURES_DISABLED -- infra .github .env.example apps/backend/app/core/config.py docs/guides apps/frontend-sample/lib/flags.ts` | no file lists an extension switch; staging and production read `STAGING_FEATURES_DISABLED` / `PRODUCTION_FEATURES_DISABLED` |
 | `git diff --stat 6993197..4fe514c -- apps/` | no output |
-| `ls apps/api/tests/unit/evaluation/`; `grep -rn "TC-388\|TC-389" apps/api/tests` | no `test_metrics.py`; no match |
+| `ls apps/backend/tests/unit/evaluation/`; `grep -rn "TC-388\|TC-389" apps/backend/tests` | no `test_metrics.py`; no match |
 | `gh pr view <287, 289, 290, 291> --json reviewDecision,reviews,mergedBy,statusCheckRollup` | no review on any; see the audit in gates.md |
 
 ## Not run
@@ -57,7 +57,7 @@ SG-7 gate record, **provisional**: the criteria do not all hold, so the gate is 
 | docs/progress/gates.md records SG-7 with date, commit SHA and each criterion as met or not met | verified | gates.md SG-7: 22 November 2026, `4fe514c`, 27 rows each met / not met / not verifiable / not applicable |
 | ACC-01 to ACC-18 results recorded on staging (CHK-21) | not verified | not run on staging; `docs/acceptance/rc1.md` lists all 18 as pending with local and CI coverage as supporting evidence |
 | no severity-1 defect open (CHK-22) | verified on the records to date | `docs/test-reports/defects.md`; staging, device and usability results pending |
-| Final evaluation report and cost report exist (US-131) | verified | `eval/reports/final-baseline.md`, `docs/test-reports/cost-latency-report.md` |
+| Final evaluation report and cost report exist (US-131) | verified | `evaluation/reports/final-baseline.md`, `docs/test-reports/cost-latency-report.md` |
 | document set drafted (US-145, US-146) | verified (drafted); US-146 trials not verified | six documents of IMP-707 exist; step 6 trials pending |
 | Tag v1.0-rc1 exists on a commit whose CI and staging smoke are green | not verified (not met) | `git tag` shows only `contract-v1`; staging smoke not run |
 | No criterion is recorded as met without a linked artefact | verified | every met row in gates.md SG-7 links its artefact |

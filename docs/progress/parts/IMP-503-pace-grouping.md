@@ -6,22 +6,22 @@
 - Base commit: 26bac9d
 - Branch: part/IMP-503-pace-grouping
 - Traces to: US-054, US-055; FR-029, FR-030; NFR-030
-- Card steps built: 1, 2, 3, 5 and 6. Step 4 (PreferenceForm, apps/web) is Manasvi's part and is not touched.
+- Card steps built: 1, 2, 3, 5 and 6. Step 4 (PreferenceForm, apps/frontend-sample) is Manasvi's part and is not touched.
 
 ## Changed files
 
-- `apps/api/app/generation/presets.py` (created): `PACE_PRESETS` (IMD-29; relaxed 3 / 300, balanced 5 / 480, busy 7 / 600) and the one accessor `pace_limits(pace)`. The numbers are read from pm-2's `PACE_LIMITS` so they are written once (PD-IMP-503-1).
-- `apps/api/app/generation/grouping.py` (created, pure): `group_days(shortlist, must_visit, num_days, max_items) -> list[DayHint]`. Farthest-point seeding (must-visit first, then the shortlist), then each remaining place (must-visit first, then descending score) to the open day (< pace max items) whose centroid is nearest by haversine; seed ties break on place_id, day ties on day number; a place with no room is left out.
-- `apps/api/app/generation/request_builder.py`: `build_generation_request` takes its limits from `presets.pace_limits` and fills gr-1 `day_hints` from `group_days`, capped at the pace maximum per day.
-- `apps/api/app/evaluation/metrics.py` (step 6): `avg_daily_travel_min`, the mean over every planned day of all attempts of the day's summed travel minutes (FR-030 AC2).
-- `apps/api/app/evaluation/run.py` (step 6; not in the card's file list, needed to feed the metric): each score carries `daily_travel_min`; a frozen request with no `day_hints` gets them from `group_days` with its own `limits.max_items_per_day`, so the scored plans are grouped as in production.
-- `apps/api/.importlinter`: `app.generation.grouping` added to the Pure domain contract (§4.4 lists it; the file's convention is that the card creating a pure module adds it). Not in the card's file list.
-- `apps/api/tests/unit/generation/test_pace.py`, `apps/api/tests/unit/generation/test_grouping.py` (created).
-- `apps/api/app/core/config.py`: not changed. IMD-29 makes the presets code constants, and the card names no setting (PD-IMP-503-2).
+- `apps/backend/app/generation/presets.py` (created): `PACE_PRESETS` (IMD-29; relaxed 3 / 300, balanced 5 / 480, busy 7 / 600) and the one accessor `pace_limits(pace)`. The numbers are read from pm-2's `PACE_LIMITS` so they are written once (PD-IMP-503-1).
+- `apps/backend/app/generation/grouping.py` (created, pure): `group_days(shortlist, must_visit, num_days, max_items) -> list[DayHint]`. Farthest-point seeding (must-visit first, then the shortlist), then each remaining place (must-visit first, then descending score) to the open day (< pace max items) whose centroid is nearest by haversine; seed ties break on place_id, day ties on day number; a place with no room is left out.
+- `apps/backend/app/generation/request_builder.py`: `build_generation_request` takes its limits from `presets.pace_limits` and fills gr-1 `day_hints` from `group_days`, capped at the pace maximum per day.
+- `apps/backend/app/evaluation/metrics.py` (step 6): `avg_daily_travel_min`, the mean over every planned day of all attempts of the day's summed travel minutes (FR-030 AC2).
+- `apps/backend/app/evaluation/run.py` (step 6; not in the card's file list, needed to feed the metric): each score carries `daily_travel_min`; a frozen request with no `day_hints` gets them from `group_days` with its own `limits.max_items_per_day`, so the scored plans are grouped as in production.
+- `apps/backend/.importlinter`: `app.generation.grouping` added to the Pure domain contract (§4.4 lists it; the file's convention is that the card creating a pure module adds it). Not in the card's file list.
+- `apps/backend/tests/unit/generation/test_pace.py`, `apps/backend/tests/unit/generation/test_grouping.py` (created).
+- `apps/backend/app/core/config.py`: not changed. IMD-29 makes the presets code constants, and the card names no setting (PD-IMP-503-2).
 
 ## Commands and results
 
-Run from `apps/api` with `PYTHONPATH=.` (the shared virtual environment's editable install points at the main checkout; without it `make test-unit` imports the main checkout's `app` and fails to collect the new tests).
+Run from `apps/backend` with `PYTHONPATH=.` (the shared virtual environment's editable install points at the main checkout; without it `make test-unit` imports the main checkout's `app` and fails to collect the new tests).
 
 | Command | Result |
 | --- | --- |
@@ -55,7 +55,7 @@ none
 
 - **PD-IMP-503-1: where the pace numbers live.** IMD-29 puts the presets in `app/generation/presets.py`, but pm-2's `PACE_LIMITS` in `app/trips/preference_mapping.py` (IMP-315) already holds them and ranking and `itinerary/service.py` read it. Moving the literals into `presets.py` would make `app.trips` import `app.generation`, a cycle (the project rules (docs/guides/project-rules.md) §4 rule 6). `PACE_PRESETS` is therefore derived from `PACE_LIMITS`, so the numbers are written once. The team may instead move the literals and have trips read presets if it accepts that dependency, or amend IMD-29 to name preference_mapping as the source.
 - **PD-IMP-503-2: config.py.** The card lists `core/config.py` (modify), but IMD-29 says the presets are not environment settings and no setting is named in the specification; nothing was added.
-- **PD-IMP-503-3: metric definition file.** `avg_daily_travel_min` is added to metrics version v1, but `eval/metrics_v1.md` (hashed into each run record) is not in this part's files; it should get one line defining the metric, or the metric should start v2.
+- **PD-IMP-503-3: metric definition file.** `avg_daily_travel_min` is added to metrics version v1, but `evaluation/metrics_v1.md` (hashed into each run record) is not in this part's files; it should get one line defining the metric, or the metric should start v2.
 
 ## Open issues
 

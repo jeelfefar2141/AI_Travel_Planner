@@ -8,8 +8,8 @@
 
 ## Files changed
 
-- apps/web/components/trips/PreferenceForm.tsx: clear pace guidance and field-error presentation; existing controlled selector and full preference save already include pace.
-- apps/web/tests/unit/trips/TripWizard.test.tsx: resumed form changes balanced to busy and verifies API-14 PUT carries pace and no plan_stale field. The existing complete journey also verifies relaxed pace survives both preference and must-visit saves.
+- apps/frontend-sample/components/trips/PreferenceForm.tsx: clear pace guidance and field-error presentation; existing controlled selector and full preference save already include pace.
+- apps/frontend-sample/tests/unit/trips/TripWizard.test.tsx: resumed form changes balanced to busy and verifies API-14 PUT carries pace and no plan_stale field. The existing complete journey also verifies relaxed pace survives both preference and must-visit saves.
 - This record.
 
 ## Commands and results

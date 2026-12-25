@@ -14,12 +14,12 @@ Audit date: 3 December 2026. **No load, stress or soak test was run**: productio
 
 | Item | Value | Where | Note |
 | --- | --- | --- | --- |
-| API task size | 0.25 vCPU, 512 MB, 1 task (min = max = 1) | `infra/aws/services/api.production.json.tmpl:7-12` | No autoscaling; one task failure means downtime until ECS replaces it |
+| API task size | 0.25 vCPU, 512 MB, 1 task (min = max = 1) | `infrastructure/aws/services/api.production.json.tmpl:7-12` | No autoscaling; one task failure means downtime until ECS replaces it |
 | Web task size | 0.25 vCPU, 512 MB, 1 task | `web.production.json.tmpl` | Same |
 | Concurrent generations | 2 per task, others queue | `app/generation/jobs.py:28-34` | A generation can take up to ~70 s (35 s timeout × 2 attempts) |
 | Concurrent live imports | 1 per task | `app/places/live_jobs.py:69-82` | Overpass can take up to 90 s |
 | Outbound timeouts | Gemini 35 s, ORS 8 s, Nominatim 10 s, Overpass 90 s/45 s, MediaWiki 10 s | `app/core/config.py` | Every external call is bounded |
-| Database | Single-AZ RDS, 20 GB gp3 | `infra/aws/02_rds.sh` | Instance class set by the owner |
+| Database | Single-AZ RDS, 20 GB gp3 | `infrastructure/aws/02_rds.sh` | Instance class set by the owner |
 | Route cache | Travel times cached in `route_cache` | `0004_ai_and_plan.sql:139` | Cuts ORS calls on regeneration |
 | Request body size | Unlimited | SEC-05 | Memory risk on a 512 MB task |
 

@@ -1,12 +1,12 @@
 """Build the saved SAMPLE itineraries of Sampleton (IMP-402, §8.15, IMD-145).
 
 Each sample is the rule-based planner's io-1 answer to one frozen trip case of
-eval/datasets/trips/v1, with every place_id replaced by the place's {source_name, external_ref}
+evaluation/datasets/trips/v1, with every place_id replaced by the place's {source_name, external_ref}
 from data/fixtures/sampleton/places.csv. Nothing is written by hand.
 
 Run from the repository root:
-  apps/api/.venv/bin/python scripts/build_sample_itineraries.py          # write the files
-  apps/api/.venv/bin/python scripts/build_sample_itineraries.py --check  # exit 1 if stale
+  apps/backend/.venv/bin/python scripts/build_sample_itineraries.py          # write the files
+  apps/backend/.venv/bin/python scripts/build_sample_itineraries.py --check  # exit 1 if stale
 """
 
 import argparse
@@ -18,12 +18,12 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "apps" / "api"))
+sys.path.insert(0, str(ROOT / "apps" / "backend"))
 
 from app.generation.fallback_planner import MODEL_ID, plan_rule_based  # noqa: E402
 from app.schemas.ai import GenerationRequest  # noqa: E402
 
-CASES = ROOT / "eval" / "datasets" / "trips" / "v1" / "cases.jsonl"
+CASES = ROOT / "evaluation" / "datasets" / "trips" / "v1" / "cases.jsonl"
 SAMPLETON = ROOT / "data" / "fixtures" / "sampleton"
 OUT = SAMPLETON / "sample_itineraries"
 # The frozen cases use stable IDs derived from external_ref (tests/unit/evaluation/test_dataset.py).

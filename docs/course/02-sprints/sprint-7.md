@@ -87,7 +87,7 @@ sequenceDiagram
     end
     RUN->>MT: compute(scores)
     RUN->>MF: build(record), write run.json (an incomplete run writes nothing)
-    RUN->>RUN: report(record) to eval/reports/
+    RUN->>RUN: report(record) to evaluation/reports/
 ```
 
 ![Rendered diagram: Sequence diagram: final evaluation run (IMP-705, IMD-213)](img/sprint-7-sequence-1.png)
@@ -126,18 +126,18 @@ classDiagram
 
 Sprint 7 also added:
 
-- The E2E regression suite in `apps/web/e2e/` (IMP-701).
+- The E2E regression suite in `apps/frontend-sample/e2e/` (IMP-701).
 - The authorization and security pass, which added the token issuer check of IMD-204 to `auth/tokens.py` (IMP-702).
-- The Stage 2 readiness package in `docs/stage2/` (IMP-706).
+- The Stage 2 readiness package in `docs/stage-2/` (IMP-706).
 - The SRS, architecture, test plan, user guide and deployment guide (IMP-707).
 
 ## Final-state diagrams (RUN-138)
 
-The course asks for one sequence diagram and one class diagram per sprint. In the final product, the Sprint 7 week's work that is still in use is any-city import (A2), its RAG indexing (A1 with A2 §6.2) and the final frontend `apps/demo-web` (IMD-225). These two diagrams show that work as it is at `7b3658d`. The evaluation diagrams above remain as the history of IMP-705.
+The course asks for one sequence diagram and one class diagram per sprint. In the final product, the Sprint 7 week's work that is still in use is any-city import (A2), its RAG indexing (A1 with A2 §6.2) and the final frontend `apps/frontend` (IMD-225). These two diagrams show that work as it is at `7b3658d`. The evaluation diagrams above remain as the history of IMP-705.
 
-Every name below is a real class, function or file in `apps/api/app/` or `apps/demo-web/` at `7b3658d`.
+Every name below is a real class, function or file in `apps/backend/app/` or `apps/frontend/` at `7b3658d`.
 
-### Sequence diagram: a live city import with RAG indexing, from `apps/demo-web`
+### Sequence diagram: a live city import with RAG indexing, from `apps/frontend`
 
 ```mermaid
 sequenceDiagram
@@ -180,7 +180,7 @@ sequenceDiagram
     IP-->>IP: importView: "Ready: N places from OpenStreetMap" or the nearby-city choice
 ```
 
-![Rendered diagram: Sequence diagram: a live city import with RAG indexing, from `apps/demo-web`](img/sprint-7-sequence-2.png)
+![Rendered diagram: Sequence diagram: a live city import with RAG indexing, from `apps/frontend`](img/sprint-7-sequence-2.png)
 
 Chunks that were not embedded within the budget stay queued. `live_jobs.reembed_queued` embeds them in a later round (D3). Until then, retrieval for that city falls back to lexical ranking (FR-137 AC3).
 
